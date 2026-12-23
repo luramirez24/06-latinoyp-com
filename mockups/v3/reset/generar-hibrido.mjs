@@ -294,7 +294,7 @@ const ficha = documento('ficha', 'Taquería El Sol de Houston · LatinoYP.com', 
   <button class="bf" type="button">${ico('compartir', 20)}<span>Compartir</span></button>
 </div>`);
 
-/* ------------------------------ Alta de negocio ------------------------------ */
+/* ------------------------------ Alta · paso 1 (correo) ------------------------------ */
 const alta = documento('alta', 'Agrega tu negocio gratis · LatinoYP.com', 'Alta de negocio en LatinoYP.com: verifica tu correo y publica tu ficha gratis (mockup noindex).', `<main class="wrap pagina-alta">
   <div class="pasos" aria-label="Paso 1 de 3">
     <p class="pasos-txt"><strong>Paso 1 de 3</strong><span>Verifica tu correo</span></p>
@@ -303,7 +303,7 @@ const alta = documento('alta', 'Agrega tu negocio gratis · LatinoYP.com', 'Alta
   <h1 class="alta-titulo">Agrega tu negocio gratis</h1>
   <p class="alta-sub">Gratis y sin tarjeta. Publicas en 2 minutos.</p>
   <div class="alta-grid">
-    <form class="alta-form" action="alta.html" method="get">
+    <form class="alta-form" action="alta-codigo.html" method="get">
       <h2>Verifica tu correo</h2>
       <div class="campo">
         <label for="a-nombre">Tu nombre</label>
@@ -317,21 +317,293 @@ const alta = documento('alta', 'Agrega tu negocio gratis · LatinoYP.com', 'Alta
       <button class="cta-enviar" type="submit">Enviar código</button>
       <p class="ayuda">¿Ya tienes cuenta? <a href="#">Entra aquí</a>.</p>
     </form>
-    <aside class="alta-propina" aria-label="Apoya la comunidad">
+  </div>
+  <p class="fin wrap">Alta · Paso 1 de 3 · mockup noindex · datos dummy</p>
+</main>`);
+
+/* ------------------------------ Alta · paso 1b (código) ------------------------------ */
+const altaCodigo = documento('alta', 'Verifica tu correo · LatinoYP.com', 'Verificación por código de 6 dígitos en el alta de LatinoYP.com (mockup noindex).', `<main class="wrap pagina-alta">
+  <div class="pasos" aria-label="Paso 1 de 3">
+    <p class="pasos-txt"><strong>Paso 1 de 3</strong><span>Verifica tu correo</span></p>
+    <div class="pasos-barra" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+  </div>
+  <h1 class="alta-titulo">Escribe el código que te enviamos</h1>
+  <p class="alta-sub">Va a tucorreo@ejemplo.com. Si ya tienes una ficha con este correo, la nueva se suma a tu cuenta.</p>
+  <div class="alta-grid">
+    <form class="alta-form" action="alta-negocio.html" method="get">
+      <h2>Verifica tu correo</h2>
+      <div class="campo">
+        <label for="a-codigo">Código de 6 dígitos</label>
+        <input class="codigo" id="a-codigo" name="codigo" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="482913">
+        <p class="ayuda">Código de demostración: 482913. En el sitio real llega a tu correo.</p>
+      </div>
+      <button class="cta-enviar" type="submit">Verificar código</button>
+      <p class="ayuda"><a href="alta.html">Cambiar correo</a> · <a href="#">Reenviar código</a></p>
+    </form>
+  </div>
+  <p class="fin wrap">Alta · Paso 1 de 3 · verificación por código · mockup noindex · datos dummy</p>
+</main>`);
+
+/* ------------------------------ Alta · paso 2 (datos) ------------------------------ */
+const altaNegocio = documento('alta', 'Datos de tu negocio · LatinoYP.com', 'Formulario de datos del negocio en el alta de LatinoYP.com (mockup noindex).', `<main class="wrap pagina-alta">
+  <div class="pasos" aria-label="Paso 2 de 3">
+    <p class="pasos-txt"><strong>Paso 2 de 3</strong><span>Datos de tu negocio</span></p>
+    <div class="pasos-barra" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div>
+  </div>
+  <h1 class="alta-titulo">Datos de tu negocio</h1>
+  <p class="alta-sub">Así se verá tu ficha. Puedes editar todo después.</p>
+  <div class="alta-grid">
+    <form class="alta-form" action="alta-listo.html" method="get">
+      <div class="campo">
+        <label for="n-nombre">Nombre del negocio</label>
+        <input id="n-nombre" name="nombre" type="text" value="Taquería El Sol de Houston">
+      </div>
+      <div class="campos-dos">
+        <div class="campo">
+          <label for="n-cat">Categoría</label>
+          <select id="n-cat" name="categoria"><option>Restaurante / comida</option><option>Taller / Autos</option><option>Construcción / Handyman</option><option>Servicios</option><option>Tiendas</option></select>
+        </div>
+        <div class="campo">
+          <label for="n-tel">Teléfono</label>
+          <input id="n-tel" name="telefono" type="tel" value="(713) 555-0101">
+        </div>
+      </div>
+      <div class="campos-dos">
+        <div class="campo">
+          <label for="n-wa">WhatsApp (opcional)</label>
+          <input id="n-wa" name="whatsapp" type="tel" value="(713) 555-0101">
+          <p class="ayuda">Si lo dejas vacío, usamos tu teléfono.</p>
+        </div>
+        <div class="campo">
+          <label for="n-precio">Precio desde (opcional)</label>
+          <div class="prefijo"><span>$</span><input id="n-precio" name="precio" type="text" inputmode="numeric" value="12"></div>
+          <p class="ayuda">Se muestra «Desde $12».</p>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="n-desc">Descripción corta</label>
+        <textarea id="n-desc" name="descripcion" maxlength="280">Tacos al pastor, quesabirria y antojitos.</textarea>
+        <p class="ayuda">Una línea: lo que más vendes o haces.</p>
+      </div>
+      <div class="campos-dos">
+        <div class="campo">
+          <label for="n-dir">Dirección (opcional)</label>
+          <input id="n-dir" name="direccion" type="text" value="1001 Navigation Blvd">
+          <p class="ayuda">Si la pones, tus clientes verán «Cómo llegar».</p>
+        </div>
+        <div class="campo">
+          <label for="n-zip">Código postal</label>
+          <input id="n-zip" name="zip" type="text" inputmode="numeric" maxlength="5" value="77023">
+          <p class="ayuda">77023 · Houston, TX</p>
+        </div>
+      </div>
+      <div class="marcas">
+        <label class="marca"><input type="checkbox" name="domicilio" checked> A domicilio</label>
+        <label class="marca"><input type="checkbox" name="veinticuatro"> Abierto 24/7</label>
+      </div>
+      <div class="alta-acciones">
+        <button class="cta-enviar" type="submit">Publicar mi negocio</button>
+        <a class="alta-volver" href="alta-codigo.html">← Atrás</a>
+      </div>
+    </form>
+  </div>
+  <p class="fin wrap">Alta · Paso 2 de 3 · mockup noindex · datos de ejemplo precargados</p>
+</main>`);
+
+/* ------------------------------ Alta · paso 3 (publicada) ------------------------------ */
+const PUBLICADA = { ...NEG[0], dest: false, apoyo: false };
+
+const altaListo = documento('alta-listo', 'Tu ficha ya está publicada · LatinoYP.com', 'Ficha publicada y apoyo comunitario opcional en LatinoYP.com (mockup noindex).', `<main class="wrap pagina-listo">
+  <div class="pasos" aria-label="Paso 3 de 3">
+    <p class="pasos-txt"><strong>Paso 3 de 3</strong><span>¡Publicada!</span></p>
+    <div class="pasos-barra" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  </div>
+  <h1 class="alta-titulo">Tu ficha ya está publicada</h1>
+  <p class="alta-sub">Así la verán los clientes en LatinoYP.com.</p>
+  <div class="listo-preview">${tarjeta(PUBLICADA)}</div>
+  <p class="listo-nota">Puedes editarla, pausarla o ver tus clics en tu panel.</p>
+  <section class="apoyo-bloque" aria-label="Apoya la comunidad">
+    <p class="apoyo-kicker">Opcional</p>
+    <h2>¿Te gustó? Así funciona LatinoYP.com</h2>
+    <div class="alta-propina">
       <p class="propina-lema">De latinos para latinos en EE. UU.</p>
       <h2>${ico('cafe', 20)}<span>¿Nos invitas un café?</span></h2>
       <p>Tu ficha ya está activa gratis. LatinoYP no tiene anuncios invasivos y se sostiene gracias a nuestra comunidad: ¿nos invitas un café de $5 USD/mes para mantener tu ficha con insignia de Apoyo Comunitario?</p>
       <div class="montos"><button type="button">$3 USD</button><button type="button" class="on" aria-pressed="true">$5 USD</button><button type="button">$10 USD</button><button type="button">$25 USD</button></div>
       <button class="btn-propina" type="button">Invitar un café de $5 USD/mes</button>
-      <p class="ayuda">Tú eliges el monto (mínimo $3 USD). Cancelas cuando quieras.</p>
-    </aside>
+      <p class="demo-nota" data-demo-stripe hidden>Demostración: aquí se abriría Stripe Checkout; no se hace ningún cobro.</p>
+      <p class="ayuda">No es obligatorio. Tú eliges el monto (mínimo $3 USD). Cancelas cuando quieras.</p>
+      <a class="btn-ahora" href="panel.html">Ahora no, gracias</a>
+    </div>
+  </section>
+  <p class="fin wrap">Alta · Paso 3 de 3 · ficha publicada y apoyo opcional · mockup noindex</p>
+</main>
+<script>
+(function () {
+  var botones = document.querySelectorAll('.montos button');
+  var cta = document.querySelector('.btn-propina');
+  botones.forEach(function (b) {
+    b.addEventListener('click', function () {
+      botones.forEach(function (o) { o.classList.remove('on'); o.removeAttribute('aria-pressed'); });
+      b.classList.add('on');
+      b.setAttribute('aria-pressed', 'true');
+      if (cta) cta.textContent = 'Invitar un café de ' + b.textContent.trim() + '/mes';
+    });
+  });
+  var nota = document.querySelector('[data-demo-stripe]');
+  if (cta) cta.addEventListener('click', function () { if (nota) nota.hidden = false; });
+})();
+</script>`);
+
+/* ------------------------------ Panel del dueño ------------------------------ */
+const OP = {
+  7: [
+    ['plomero', 5, 'hoy', 'sube'],
+    ['tapicero', 4, 'hace 2 días', 'sube'],
+    ['cerrajero 24 horas', 3, 'hace 3 días', 'sube'],
+    ['comida hondureña', 2, 'hace 5 días', 'igual'],
+  ],
+  30: [
+    ['tapicero', 14, 'hace 2 días', 'sube'],
+    ['plomero', 11, 'hoy', 'sube'],
+    ['comida hondureña', 8, 'hace 5 días', 'igual'],
+    ['lavado de autos a domicilio', 6, 'hace 1 semana', 'sube'],
+    ['cerrajero 24 horas', 5, 'hace 3 días', 'igual'],
+    ['bicicletas eléctricas', 3, 'hace 2 semanas', 'baja'],
+  ],
+  90: [
+    ['tapicero', 31, 'hace 2 días', 'sube'],
+    ['plomero', 24, 'hoy', 'sube'],
+    ['comida hondureña', 19, 'hace 5 días', 'igual'],
+    ['lavado de autos a domicilio', 12, 'hace 1 semana', 'sube'],
+    ['cerrajero 24 horas', 11, 'hace 3 días', 'igual'],
+    ['bicicletas eléctricas', 7, 'hace 2 semanas', 'baja'],
+    ['costurera', 5, 'hace 3 semanas', 'sube'],
+    ['clases de inglés', 4, 'hace 1 mes', 'igual'],
+  ],
+};
+const FLECHA = { sube: '↑', igual: '→', baja: '↓' };
+const opRows = (dias) => OP[dias].map(([q, v, u, t]) => `<tr><td>${q}</td><td>${v}</td><td>${u}</td><td><span class="${t}" title="${t === 'sube' ? 'Al alza' : t === 'baja' ? 'A la baja' : 'Estable'}">${FLECHA[t]}</span></td></tr>`).join('');
+
+const panel = documento('panel', 'Panel de tu negocio · LatinoYP.com', 'Panel del dueño en LatinoYP.com: posición, impulsos, oportunidades de negocio y tu ficha (mockup noindex con datos dummy).', `<main class="wrap pagina-panel">
+  <header class="panel-cab">
+    <div>
+      <p class="panel-kicker">Panel de tu negocio <span class="demo-badge">Demo con datos dummy</span></p>
+      <h1>Taquería El Sol de Houston</h1>
+      <p class="panel-sub"><span class="pill-estado">Publicada</span><a href="ficha.html">Ver mi ficha →</a></p>
+    </div>
+  </header>
+  <section class="p-card p-pos" aria-label="Posición e impulsos">
+    <div>
+      <h2>Tu posición hoy</h2>
+      <p class="p-pos-num"><strong data-pos>#4</strong> de 18 negocios en 77023, a 10 mi</p>
+      <p class="p-ayuda">Los destacados y los impulsos activos aparecen primero; luego, los más recientes.</p>
+    </div>
+    <div class="p-impulsos">
+      <p class="p-saldo">Te quedan <strong data-saldo>3</strong> impulsos</p>
+      <div class="p-acciones">
+        <button class="btn-pill btn-pill--acento" type="button" data-impulso>Usar 1 impulso (24 h)</button>
+        <button class="btn-pill" type="button" data-comprar="5">Comprar 5 por $5</button>
+        <button class="btn-pill" type="button" data-comprar="10">Comprar 10 por $10</button>
+      </div>
+      <p class="demo-nota" data-demo hidden></p>
+      <div class="p-destacado">
+        <p><strong>Destacado</strong> · $29 USD/mes. Siempre en el bloque superior mientras dure tu mes.</p>
+        <button class="btn-link" type="button" data-destacado>Activar Destacado</button>
+      </div>
+    </div>
+  </section>
+  <div class="panel-cols">
+    <section class="p-card p-op" aria-label="Oportunidades de negocio">
+      <div class="p-card-cab">
+        <div><h2>Lo que buscan en tu zona y no encuentran</h2><p class="p-meta">77023 · 10 mi · <span data-periodo>últimos 30 días</span></p></div>
+        <div class="op-tabs" aria-label="Periodo">
+          <button type="button" data-dias="7" aria-pressed="false">7 días</button>
+          <button type="button" data-dias="30" class="on" aria-pressed="true">30 días</button>
+          <button type="button" data-dias="90" aria-pressed="false">90 días</button>
+        </div>
+      </div>
+      <table class="op-tabla">
+        <thead><tr><th scope="col">Búsqueda</th><th scope="col">Veces</th><th scope="col">Última vez</th><th scope="col">Tend.</th></tr></thead>
+        <tbody data-op-body>${opRows(30)}</tbody>
+      </table>
+      <p class="p-ayuda">Búsquedas sin resultados en tu zona, contadas de forma anónima.</p>
+    </section>
+    <section class="p-card p-ficha" aria-label="Tu ficha">
+      <h2>Tu ficha</h2>
+      <p class="p-meta">Clics de contacto · últimos 30 días</p>
+      <dl class="p-stats">
+        <div><dt>WhatsApp</dt><dd>34</dd></div>
+        <div><dt>Llamadas</dt><dd>18</dd></div>
+        <div><dt>Cómo llegar</dt><dd>9</dd></div>
+      </dl>
+      <div class="p-acciones">
+        <a class="btn-pill" href="alta-negocio.html">Editar ficha</a>
+        <a class="btn-pill" href="ficha.html">Ver mi ficha</a>
+        <button class="btn-link" type="button">Pausar</button>
+      </div>
+    </section>
   </div>
-  <p class="fin wrap">Alta · Paso 1 de 3 · mockup noindex · el cobro con Stripe se activa al aprobar la ruta</p>
-</main>`);
+  <p class="fin wrap">Panel del dueño · datos dummy · mockup noindex</p>
+</main>
+<script>
+(function () {
+  var OP = ${JSON.stringify(OP)};
+  var FLECHA = { sube: '↑', igual: '→', baja: '↓' };
+  var tbody = document.querySelector('[data-op-body]');
+  var tabs = document.querySelectorAll('.op-tabs button');
+  var periodo = document.querySelector('[data-periodo]');
+  function filas(dias) {
+    return (OP[String(dias)] || []).map(function (f) {
+      return '<tr><td>' + f[0] + '</td><td>' + f[1] + '</td><td>' + f[2] + '</td><td><span class="' + f[3] + '">' + FLECHA[f[3]] + '</span></td></tr>';
+    }).join('');
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (o) { o.classList.remove('on'); o.setAttribute('aria-pressed', 'false'); });
+      t.classList.add('on');
+      t.setAttribute('aria-pressed', 'true');
+      var d = t.getAttribute('data-dias');
+      if (periodo) periodo.textContent = d === '7' ? 'últimos 7 días' : d === '90' ? 'últimos 90 días' : 'últimos 30 días';
+      if (tbody) tbody.innerHTML = filas(d);
+    });
+  });
+  var saldoEl = document.querySelector('[data-saldo]');
+  var posEl = document.querySelector('[data-pos]');
+  var demo = document.querySelector('[data-demo]');
+  var usar = document.querySelector('[data-impulso]');
+  var saldo = 3;
+  function pintar() { if (saldoEl) saldoEl.textContent = String(saldo); if (usar) usar.disabled = saldo <= 0; }
+  function avisar(txt) { if (demo) { demo.hidden = false; demo.textContent = txt; } }
+  pintar();
+  if (usar) usar.addEventListener('click', function () {
+    if (saldo <= 0) return;
+    saldo -= 1;
+    pintar();
+    if (posEl) posEl.textContent = '#1';
+    avisar('Impulso activado (demo): aparecerías en el lugar #1 de tu zona durante 24 h.');
+  });
+  document.querySelectorAll('[data-comprar]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      saldo += Number(b.getAttribute('data-comprar'));
+      pintar();
+      avisar('Demo: aquí se abriría Stripe Checkout para «' + b.textContent.trim() + '»; no se cobra nada.');
+    });
+  });
+  var dest = document.querySelector('[data-destacado]');
+  if (dest) dest.addEventListener('click', function () {
+    avisar('Demo: aquí se abriría la suscripción de Destacado ($29 USD/mes); no se cobra nada.');
+  });
+})();
+</script>`);
 
 writeFileSync(join(RAIZ, 'hibrido.html'), inicio, 'utf8');
 writeFileSync(join(RAIZ, 'buscar.html'), buscar, 'utf8');
 writeFileSync(join(RAIZ, 'buscar-vacio.html'), buscarVacio, 'utf8');
 writeFileSync(join(RAIZ, 'ficha.html'), ficha, 'utf8');
 writeFileSync(join(RAIZ, 'alta.html'), alta, 'utf8');
-console.log('Generados: hibrido.html, buscar.html, buscar-vacio.html, ficha.html, alta.html');
+writeFileSync(join(RAIZ, 'alta-codigo.html'), altaCodigo, 'utf8');
+writeFileSync(join(RAIZ, 'alta-negocio.html'), altaNegocio, 'utf8');
+writeFileSync(join(RAIZ, 'alta-listo.html'), altaListo, 'utf8');
+writeFileSync(join(RAIZ, 'panel.html'), panel, 'utf8');
+console.log('Generados: hibrido, buscar, buscar-vacio, ficha, alta, alta-codigo, alta-negocio, alta-listo, panel');

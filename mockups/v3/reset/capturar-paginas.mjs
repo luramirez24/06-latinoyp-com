@@ -86,7 +86,7 @@ const MEDIR = `(() => {
   return { iw, sw, overflow: sw > iw + 1, malos };
 })()`;
 
-const PAGINAS = ['buscar', 'buscar-vacio', 'ficha', 'alta'];
+const PAGINAS = ['buscar', 'buscar-vacio', 'ficha', 'alta', 'alta-codigo', 'alta-negocio', 'alta-listo', 'panel'];
 const ANCHOS = [320, 360, 390, 430, 768, 1024, 1440];
 
 const { proceso, wsUrl } = await iniciar();
@@ -142,6 +142,16 @@ try {
       await cdp.enviar('Runtime.evaluate', { expression: "document.querySelector('.f-horario').open = true; document.querySelector('.f-horario').scrollIntoView({ block: 'center' });" });
       await dormir(320);
       await captura('ficha-390-horario.jpg');
+    }
+    if (p === 'panel') {
+      await navegar(url, 390, 844);
+      await cdp.enviar('Runtime.evaluate', { expression: "document.querySelector('[data-impulso]').click(); document.querySelector('.p-pos').scrollIntoView({ block: 'start' });" });
+      await dormir(250);
+      await captura('panel-390-impulso.jpg');
+      await navegar(url, 390, 844);
+      await cdp.enviar('Runtime.evaluate', { expression: "document.querySelector('[data-dias=\"7\"]').click(); document.querySelector('.p-op').scrollIntoView({ block: 'start' });" });
+      await dormir(250);
+      await captura('panel-390-oportunidades.jpg');
     }
   }
 } finally {

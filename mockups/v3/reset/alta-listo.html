@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Ficha publicada y apoyo comunitario opcional en LatinoYP.com (mockup noindex).">
+<title>Tu ficha ya está publicada · LatinoYP.com</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="vibrante.css">
+<link rel="stylesheet" href="hibrido.css">
+<link rel="stylesheet" href="paginas.css">
+</head>
+<body class="dir-hibrido pag-alta-listo">
+<header class="cab">
+  <div class="wrap cab-in">
+    <a class="logo" href="hibrido.html" aria-label="LatinoYP.com"><span class="word">LatinoYP<span class="com"><span class="dot">.</span>com</span></span></a>
+    <div class="cab-centro">
+      <p class="cab-lema">De latinos para latinos en EE. UU.</p>
+      <form class="cab-busca" role="search" action="buscar.html">
+        <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><label class="sr" for="q-cab">Buscar negocios</label><input id="q-cab" name="q" type="search" placeholder="Busca tacos, plomero, taller…"><button class="btn-buscar" type="submit">Buscar</button>
+      </form>
+    </div>
+    <button class="cab-lupa" type="button" data-abrir-busca aria-label="Abrir búsqueda"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></button>
+    <a class="cta" href="alta.html"><span class="mas" aria-hidden="true">+</span><span>Mi negocio</span></a>
+  </div>
+</header>
+<main class="wrap pagina-listo">
+  <div class="pasos" aria-label="Paso 3 de 3">
+    <p class="pasos-txt"><strong>Paso 3 de 3</strong><span>¡Publicada!</span></p>
+    <div class="pasos-barra" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  </div>
+  <h1 class="alta-titulo">Tu ficha ya está publicada</h1>
+  <p class="alta-sub">Así la verán los clientes en LatinoYP.com.</p>
+  <div class="listo-preview"><article class="t">
+  <div class="t-cab"><h3><a href="ficha.html">Taquería El Sol de Houston</a></h3><div class="t-dist" aria-label="A 0.8 millas"><strong>0.8</strong><span>mi</span></div></div>
+  <p class="t-meta"><span>Restaurante / comida</span><span class="t-precio">Desde $12</span></p>
+  <p class="t-desc">Tacos al pastor, quesabirria y antojitos.</p>
+  <p class="t-pie"><span class="abierto"><i></i>Abierto ahora</span><span class="etq">A domicilio</span><span class="t-ver">Ver ficha <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></p>
+</article></div>
+  <p class="listo-nota">Puedes editarla, pausarla o ver tus clics en tu panel.</p>
+  <section class="apoyo-bloque" aria-label="Apoya la comunidad">
+    <p class="apoyo-kicker">Opcional</p>
+    <h2>¿Te gustó? Así funciona LatinoYP.com</h2>
+    <div class="alta-propina">
+      <p class="propina-lema">De latinos para latinos en EE. UU.</p>
+      <h2><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M16 10h1.4a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v2.2M12 3v2.2"/></svg><span>¿Nos invitas un café?</span></h2>
+      <p>Tu ficha ya está activa gratis. LatinoYP no tiene anuncios invasivos y se sostiene gracias a nuestra comunidad: ¿nos invitas un café de $5 USD/mes para mantener tu ficha con insignia de Apoyo Comunitario?</p>
+      <div class="montos"><button type="button">$3 USD</button><button type="button" class="on" aria-pressed="true">$5 USD</button><button type="button">$10 USD</button><button type="button">$25 USD</button></div>
+      <button class="btn-propina" type="button">Invitar un café de $5 USD/mes</button>
+      <p class="demo-nota" data-demo-stripe hidden>Demostración: aquí se abriría Stripe Checkout; no se hace ningún cobro.</p>
+      <p class="ayuda">No es obligatorio. Tú eliges el monto (mínimo $3 USD). Cancelas cuando quieras.</p>
+      <a class="btn-ahora" href="panel.html">Ahora no, gracias</a>
+    </div>
+  </section>
+  <p class="fin wrap">Alta · Paso 3 de 3 · ficha publicada y apoyo opcional · mockup noindex</p>
+</main>
+<script>
+(function () {
+  var botones = document.querySelectorAll('.montos button');
+  var cta = document.querySelector('.btn-propina');
+  botones.forEach(function (b) {
+    b.addEventListener('click', function () {
+      botones.forEach(function (o) { o.classList.remove('on'); o.removeAttribute('aria-pressed'); });
+      b.classList.add('on');
+      b.setAttribute('aria-pressed', 'true');
+      if (cta) cta.textContent = 'Invitar un café de ' + b.textContent.trim() + '/mes';
+    });
+  });
+  var nota = document.querySelector('[data-demo-stripe]');
+  if (cta) cta.addEventListener('click', function () { if (nota) nota.hidden = false; });
+})();
+</script>
+<div class="busca-overlay" id="overlay" hidden>
+  <div class="bo-cab">
+    <form class="hero-busca bo-busca" role="search" action="buscar.html">
+      <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><label class="sr" for="q-over">Buscar negocios</label><input id="q-over" name="q" type="search" placeholder="¿Qué necesitas?"><button class="btn-buscar" type="submit">Buscar</button>
+    </form>
+    <button class="bo-cerrar" type="button" data-cerrar aria-label="Cerrar búsqueda"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <p class="bo-tit">Búsquedas rápidas en tu zona</p>
+  <div class="bo-chips"><button type="button">tacos</button><button type="button">plomero</button><button type="button">taller</button><button type="button">handyman</button><button type="button">tienda</button></div>
+</div>
+<script>
+(function () {
+  var body = document.body;
+  var toggle = function () { body.classList.toggle('is-scrolled', window.scrollY > 180); };
+  window.addEventListener('scroll', toggle, { passive: true });
+  toggle();
+  var ov = document.getElementById('overlay');
+  var abrir = function () { ov.hidden = false; body.style.overflow = 'hidden'; var i = ov.querySelector('input'); if (i) i.focus(); };
+  var cerrar = function () { ov.hidden = true; body.style.overflow = ''; };
+  document.querySelectorAll('[data-abrir-busca]').forEach(function (b) { b.addEventListener('click', abrir); });
+  var c = document.querySelector('[data-cerrar]');
+  if (c) c.addEventListener('click', cerrar);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) cerrar(); });
+})();
+</script>
+</body>
+</html>
