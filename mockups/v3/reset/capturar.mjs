@@ -85,7 +85,7 @@ const MEDIR = `(() => {
   return { iw, sw, overflow: sw > iw + 1, malos };
 })()`;
 
-const PROPS = ['faro', 'indice', 'vibrante'];
+const PROPS = ['faro', 'indice', 'vibrante', 'hibrido'];
 const ANCHOS = [320, 360, 390, 430, 768, 1024, 1440];
 
 const { proceso, wsUrl } = await iniciar();
@@ -124,7 +124,8 @@ try {
 
     await navegar(url, 1440, 900);
     await captura(`${p}-1440.jpg`);
-    await cdp.enviar('Runtime.evaluate', { expression: 'window.scrollTo(0, 700)' });
+    // Se alarga el documento solo para la captura y así el buscador del hero sale de pantalla
+    await cdp.enviar('Runtime.evaluate', { expression: "document.body.style.paddingBottom = '85vh'; window.scrollTo(0, 760);" });
     await dormir(320);
     await captura(`${p}-1440-scroll.jpg`);
 
