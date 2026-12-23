@@ -120,9 +120,12 @@ try {
     console.log(`  ${fallos.length ? 'FALLA' : 'ok   '} propuesta ${p.toUpperCase()} · 320–1440 px${fallos.length ? ' · ' + fallos.join(' ; ') : ''}`);
     fallas += fallos.length;
 
-    // Desktop 1440
+    // Desktop 1440: arriba (lema en cabecera) y con scroll (buscador en cabecera)
     await navegar(url, 1440, 900);
     await captura(`${p}-1440.jpg`);
+    await cdp.enviar('Runtime.evaluate', { expression: 'window.scrollTo(0, 700)' });
+    await dormir(320);
+    await captura(`${p}-1440-scroll.jpg`);
 
     // Móvil 390: parte superior, con scroll (barra fija con lupa) y overlay de búsqueda
     await navegar(url, 390, 844);

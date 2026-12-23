@@ -32,9 +32,9 @@ const ico = (n, t = 18, cls = '') =>
 const copa = `<span class="copa" aria-hidden="true">${ico('cafe', 14)}</span>`;
 
 const LOGOS = {
-  a: `<span class="la">Latino</span><span class="escudo" aria-hidden="true">YP</span><span class="com">.com</span>`,
-  b: `<span class="lat">Latino</span><span class="yp">YP<span class="ruta" aria-hidden="true"></span></span><span class="com">.com</span>`,
-  c: `<span class="badge" aria-hidden="true">YP</span><span class="word"><span class="lat">Latino</span><span class="yp">YP</span><span class="com">.com</span></span>`,
+  a: `<span class="word">LatinoYP<span class="com"><span class="dot">.</span>com</span></span>`,
+  b: `<span class="word">Latino<span class="yp">YP<span class="ruta" aria-hidden="true"></span></span><span class="com">.com</span></span>`,
+  c: `<span class="word">latino<span class="yp">yp</span><span class="com"><span class="dot">.</span>com</span></span>`,
 };
 
 const PILLS = [
@@ -80,9 +80,12 @@ function documento(prop, nombre, c) {
 <header class="cab">
   <div class="wrap cab-in">
     <a class="logo logo-${prop}" href="#" aria-label="LatinoYP.com">${LOGOS[prop]}</a>
-    <form class="cab-busca" role="search" action="#">
-      ${ico('search', 18)}<label class="sr" for="q-cab">Buscar negocios</label><input id="q-cab" type="search" placeholder="Busca tacos, plomero, taller…"><button class="btn-buscar" type="submit">Buscar</button>
-    </form>
+    <div class="cab-centro">
+      <p class="cab-lema">De latinos para latinos en EE. UU.</p>
+      <form class="cab-busca" role="search" action="#">
+        ${ico('search', 18)}<label class="sr" for="q-cab">Buscar negocios</label><input id="q-cab" type="search" placeholder="Busca tacos, plomero, taller…"><button class="btn-buscar" type="submit">Buscar</button>
+      </form>
+    </div>
     <button class="cab-lupa" type="button" data-abrir-busca aria-label="Abrir búsqueda">${ico('search', 20)}</button>
     <a class="cta" href="#"><span class="mas" aria-hidden="true">${ico('plus', 14)}</span><span>Mi negocio</span></a>
   </div>
@@ -127,7 +130,7 @@ function documento(prop, nombre, c) {
 <script>
 (function () {
   var body = document.body;
-  var toggle = function () { body.classList.toggle('is-scrolled', window.scrollY > 280); };
+  var toggle = function () { body.classList.toggle('is-scrolled', window.scrollY > 180); };
   window.addEventListener('scroll', toggle, { passive: true });
   toggle();
   var ov = document.getElementById('overlay');
@@ -150,9 +153,9 @@ function documento(prop, nombre, c) {
 }
 
 const PROPS = {
-  a: 'Placa de ruta',
-  b: 'Letra con carácter',
-  c: 'Isotipo YP',
+  a: 'Ruta continua',
+  b: 'Dos pesos',
+  c: 'Dirección',
 };
 
 for (const [k, nombre] of Object.entries(PROPS)) {
