@@ -89,6 +89,17 @@ Documento de arranque para la siguiente sesión. Qué está hecho, qué se prob�
   y `npm run seed:local`.
 - Al primer deploy con rutas, `www` tardó unos segundos en resolver DNS; ya responde 301 al apex.
 
+## Diseño v3 (cierre 23 dic): dirección 2 · Ruta elegida, pendiente de portar
+
+- El cliente eligió **2 · Ruta** entre las tres rutas de `mockups/v3/` (1 Mercado, 2 Ruta ★, 3 Edición): paleta **verde caseta `#0B5E49` + asfalto `#101820` + rojo de placa `#C9243F`** (sin amarillo), Bricolage Grotesque + Figtree.
+- La tarjeta decide (una línea de descripción, precio, placa de milla, estado) y toda ella abre la ficha; se quitaron WhatsApp/Llamar de las tarjetas. La ficha contacta: barra fija de 5 acciones en móvil, panel lateral en escritorio.
+- Móvil recompuesto (móvil primero): ubicación en fila bajo el buscador, categorías como placas de salida 3+2, listados en filas a sangre, Buscar con 3 filtros en una línea + selector de Categoría, Alta con barra “Paso 1 de 3”, pie en 2 columnas. Escritorio: 5 placas en fila, tarjetas de 2 columnas, panel lateral.
+- Verificación: `revisar.mjs` 13 páginas × 7 anchos sin desbordes; Hallmark `sloplint` 0 FAIL estático (1 REFLEX de firma «hoy?», 1 WARN falso positivo); `impeccable detect` 8 avisos (contraste en gradientes falso positivo + filete rojo waiver). Commit `1576f5e`.
+- **Observaciones del cliente al cierre (hacer primero):**
+  1. **Pesos tipográficos:** en móvil “todo se ve en negrita”; bajar cuerpo, meta, etiquetas y enlaces a 400–500 y reservar 700/800 para nombre del negocio, placa de milla, H1 y CTA principal. Revisar también el render de la variable font en iOS/Android.
+  2. **Ficha móvil:** la sección Información (dirección, teléfono) duplica lo que ya ofrecen los accesos directos de la barra fija (Llamar, Cómo llegar); compactar, convertir en enlace directo o retirar lo duplicado.
+- **Después:** con el visto bueno, portar Ruta al sitio real (`src/styles/global.css`, componentes, páginas y `docs/DESIGN.md`), “Cómo llegar” solo si hay calle, y correr `npm run check`, `npm run qa`, `node scripts/qa-visual.mjs --capturas`, `npm run qa:marca` y `npm run deploy`.
+
 ## Pendientes recomendados (no bloquean el sitio)
 
 1. **Rotar las llaves de SES** que se compartieron por chat y volver a cargarlas con
