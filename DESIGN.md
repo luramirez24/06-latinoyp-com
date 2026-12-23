@@ -39,19 +39,21 @@ Deliberadamente lejos del amarillo corporativo dominante de `ypmex.com`.
 
 ## 3. Movimiento de firma
 
-**El buscador gigante “¿Qué necesitas hoy?” como entrada única**, acompañado de la ubicación por
-ZIP y de tarjetas que responden en una línea “quién es, qué categoría, a cuántas millas, desde
-cuánto y si está abierto”. Todo lo demás es convencional y sirve al usuario: header sticky con
-buscador compacto, chips en cápsula, tarjetas horizontales, ficha de dos columnas con contacto fijo,
-barra inferior de 4 acciones en móvil (WhatsApp, Llamar, SMS, Cómo llegar).
+**El buscador gigante “¿Qué necesitas hoy?” como entrada única**, acompañado del lema *De latinos
+para latinos en EE. UU.*, del ejemplo “Ej. Plomero, tacos, mecánico en Houston…”, de la píldora de
+ubicación (**«En Houston, TX · Cambiar»** por defecto) y de tarjetas que responden en una línea
+“quién es, qué categoría, a cuántas millas, desde cuánto y si está abierto”. Todo lo demás es
+convencional y sirve al usuario: header sticky con buscador compacto, chips en cápsula, tarjetas
+horizontales, ficha de dos columnas con contacto fijo, barra inferior de 4 acciones en móvil
+(WhatsApp, Llamar, SMS, Cómo llegar).
 
 ## 4. Componentes
 
 | Componente | Notas |
 |---|---|
 | `Header` | 64 px, sticky, blur; wordmark `LatinoYP.com`; buscador compacto desde 760 px; «Mi negocio»/«Entrar» + CTA «Agregar» (etiqueta corta < 600 px) |
-| `Footer` | Fondo `#0d2622`, lema en maíz itálica, 4 columnas, ubicación actual + botón «Cambiar ubicación», copyright con lema |
-| `ModalUbicacion` | `<dialog>` nativo: ZIP de 5 dígitos + «Usar mi ubicación» (geolocalización → ZIP más cercano); cookie `lyp_ubi` |
+| `Footer` | Fondo `#0d2622`, lema en maíz itálica, 4 columnas, ubicación actual + botón «Cambiar ubicación», `© 2026 LatinoYP.com · De latinos para latinos en Estados Unidos` y contacto `soporte@latinoyp.com` |
+| `ModalUbicacion` | `<dialog>` nativo: ZIP de 5 dígitos + «Usar mi ubicación» (geolocalización → ZIP más cercano); cookie `lyp_ubi`; si no hay cookie muestra «Houston, TX 77023 (por defecto)» |
 | `Chips` | 3 filtros + 5 categorías; activos en verde pino; en portada las categorías llevan a `/categoria/[slug]` |
 | `TarjetaNegocio` | Logo 60 px o iniciales en Fraunces; nombre, meta (categoría · millas · Desde $), descripción a 2 líneas, estado con punto, etiquetas (24 h, A domicilio, ☕ Apoya la comunidad, Destacado) |
 | `Icono` | Set propio de 30 trazos SVG 24×24, trazo 1.8, remates redondos, `currentColor` |
@@ -59,7 +61,7 @@ barra inferior de 4 acciones en móvil (WhatsApp, Llamar, SMS, Cómo llegar).
 | `FormularioNegocio` | Grupos «Lo básico», «Contacto», «Ubicación», «Horario y características»; ZIP con validación en vivo; editor de horario por día; contador de descripción; casillas de servicios; logo/fotos opcionales solo en alta (WebP en el navegador) |
 | `GestorFotos` | Logo y hasta 6 fotos, eliminar con confirmación visual, subida con conversión WebP y recarga |
 | `PanelNegocio` | Estadísticas de 30 días (5 contadores), datos, fotos, estado (pausar/reactivar), apoyos (tarjeta de propina + Destacados) y cuenta |
-| `TarjetaPropina` | Copy literal aprobado; montos sugeridos $3/$5/$10/$25; botón «Invitar un café de $5 USD/mes» solo con Stripe activo; si no, «Muy pronto» |
+| `TarjetaPropina` | Línea superior con el lema *De latinos para latinos en EE. UU.* (Fraunces itálica verde pino), título «☕ ¿Nos invitas un café?», copy literal aprobado y montos sugeridos $3/$5/$10/$25; botón «Invitar un café de $5 USD/mes» solo con Stripe activo; si no, «Muy pronto» |
 
 ## 5. Responsive y QA visual
 
@@ -83,5 +85,9 @@ barra inferior de 4 acciones en móvil (WhatsApp, Llamar, SMS, Cómo llegar).
 
 - Español neutro de EE. UU.: tuteo (“¿Qué necesitas hoy?”, “Elige tu ZIP”), sin mexicanismos
   cerrados; unidades de EE. UU. (ZIP Code, millas, USD, “Abierto 24/7”, “A domicilio”).
+- Lema oficial: «De latinos para latinos en EE. UU.» (hero, tarjeta de propina, pie y correos);
+  copyright del pie: «© 2026 LatinoYP.com · De latinos para latinos en Estados Unidos».
+- Ejemplos de búsqueda con Houston: “Ej. Plomero, tacos, mecánico en Houston…” en la portada;
+  “Plomero, tacos, mecánico…” en el buscador compacto, resultados y 404.
 - Sin la frase de marca ajena, sin “Facturan”, sin “colonia”, sin “km”, sin MXN.
 - Tono directo y tranquilo; la propina se pide sin presión y siempre recordando que la ficha sigue gratis.

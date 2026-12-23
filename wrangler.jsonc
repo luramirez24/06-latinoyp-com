@@ -24,8 +24,9 @@
     "SITE_URL": "https://latinoyp.com",
     // Correo transaccional inmediato (Resend): código de 6 dígitos, enlace mágico y bienvenida.
     "RESEND_FROM": "LatinoYP <notificaciones@tuwebeconomica.com>",
-    "CONTACT_EMAIL": "hola@latinoyp.com",
-    "ADMIN_EMAILS": "",
+    "CONTACT_EMAIL": "soporte@latinoyp.com",
+    // Correos con rol admin (bootstrap de SuperAdmin en Fase 3). Separar con coma.
+    "ADMIN_EMAILS": "applogmx@gmail.com",
     // Recordatorio mensual (Cron, Fase 2) por Amazon SES v2 en us-east-2.
     "SES_FROM_EMAIL": "hola@latinoyp.com",
     "SES_FROM_NOMBRE": "LatinoYP",

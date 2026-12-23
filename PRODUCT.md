@@ -8,8 +8,18 @@ contacto directo por **WhatsApp, llamada o SMS** sin registro. La portada replic
 `ypmex.com` (buscador gigante “¿Qué necesitas hoy?” + ubicación + chips + Destacados + cercanos),
 adaptada por completo a EE. UU.
 
-**Lema:** *De latinos para latinos en EE. UU.* (elegido entre las dos opciones propuestas; la
-variante larga «Negocios de latinos para latinos en Estados Unidos» se usa como descripción).
+**Lema:** *De latinos para latinos en EE. UU.* (elegido entre las dos opciones propuestas). Aparece en:
+- el subtítulo del buscador principal de la portada (línea itálica arriba del texto de apoyo),
+- la tarjeta de propina comunitaria de $5 USD/mes (línea superior antes de «☕ ¿Nos invitas un café?»),
+- el pie de página: `© 2026 LatinoYP.com · De latinos para latinos en Estados Unidos`,
+- el pie de los correos transaccionales y la imagen Open Graph.
+
+**Enfoque inicial:** **Houston, TX** (ZIP `77023`, East End) es la ubicación por defecto cuando el
+visitante entra sin cookie `lyp_ubi` ni GPS: la píldora muestra «En Houston, TX · Cambiar» y el
+buscador usa el ejemplo “Ej. Plomero, tacos, mecánico en Houston…”. Los 40,977 ZIP siguen activos:
+cualquiera en EE. UU. puede buscar o registrar su negocio con su propio ZIP (el default no cierra el país).
+**Entidad operadora:** LatinoYP.com · **Contacto oficial:** soporte@latinoyp.com (Email Routing activo)
+· **Admin:** `ADMIN_EMAILS=applogmx@gmail.com`.
 
 ## Para quién
 
@@ -32,7 +42,7 @@ variante larga «Negocios de latinos para latinos en Estados Unidos» se usa com
 | **Apoya la comunidad** (propina voluntaria) | **Monto libre desde $3 USD/mes, sugerido $5 USD** (`customer_chosen_price` en Stripe) | Insignia discreta `☕ Apoya la comunidad`; el monto real se guarda en `suscripciones.monto_centavos` | 2 |
 | **Destacados** | **$29 USD/mes** | Bloque superior del ZIP exacto + ciudad + prefijo ZIP de 3 dígitos, etiqueta «Destacado» y «Pagan por aparecer aquí», hasta 6 por zona con rotación diaria | 2 |
 
-**Copy literal de la tarjeta de propina:**
+**Copy literal de la tarjeta de propina** (precedido por la línea *De latinos para latinos en EE. UU.*):
 > “Tu ficha ya está activa gratis. LatinoYP no tiene anuncios invasivos y se sostiene gracias a
 > nuestra comunidad: ¿nos invitas un café de $5 USD/mes para mantener tu ficha con insignia de Apoyo
 > Comunitario?”
@@ -51,6 +61,9 @@ Reglas de producto:
   SuperAdmin (Fase 3). Coincide con “en 2 minutos” y “tu ficha ya está activa”.
 - **Acceso sin contraseñas:** códigos de 6 dígitos o enlace mágico de un solo uso (30 min). El
   enlace del correo lleva a una página con botón (POST) para que los escáneres de correo no quemen el token.
+- **Ubicación por defecto:** Houston, TX · 77023 (`UBICACION_POR_DEFECTO`, espeja la fila de `zips`).
+  Si el visitante escribe otro ZIP, usa GPS o lo cambia en el modal, su elección manda y se guarda en
+  cookie 180 días. En `/buscar` se avisa que se está viendo Houston por defecto.
 - **Filtros:** `Se habla español`, `Abierto 24/7`, `A domicilio`, `Comida / Antojitos`,
   `Talleres / Mecánica`, `Construcción / Handyman`, `Servicios`, `Tiendas`. Se eliminó “Facturan”.
 - **Precios:** enteros en USD; se muestran «Desde $50». Sin filtros por rango en Fase 1.
@@ -71,20 +84,25 @@ Reglas de producto:
   y doble cobro sí se devuelven).
 - **Marca:** solo LatinoYP / LatinoYP.com. Guardia automática en `scripts/qa-marca.mjs`.
 - **Publicidad:** Destacados siempre etiquetados («Pagan por aparecer aquí»).
-- **Correos:** CAN-SPAM (remitente real, baja en recordatorios, dirección postal del titular en correos
-  promocionales; hoy `SITIO.direccionPostal` está vacía: **pendiente antes de lanzar**).
+- **Entidad operadora y contacto:** términos, aviso de privacidad y política de reembolsos nombran a
+  **LatinoYP.com** como operador y a **soporte@latinoyp.com** como contacto oficial (también en el pie
+  del sitio, reportes de ficha y correos). `hola@latinoyp.com` sigue existiendo en Email Routing pero
+  ya no se publica.
+- **Correos:** CAN-SPAM (remitente real, baja en recordatorios, sin publicidad en transaccionales; el
+  pie incluye el lema y el contacto oficial). `SITIO.direccionPostal` queda vacía: añadir una dirección
+  postal física si se desea reforzar el cumplimiento en correos promocionales.
 - **SMS:** LatinoYP no envía SMS; los botones abren `sms:` con texto precargado en el teléfono del visitante.
 - **Derechos:** correo de reporte de fichas y de propiedad intelectual en la ficha y en términos.
 
-## Claims por validar antes de publicar
+## Claims por validar / pendientes recomendados
 
-1. **Titular legal y dirección postal** en términos, aviso de privacidad y pie de correos
-   (`<!-- PENDIENTE LEGAL -->` en las páginas legales; `SITIO.direccionPostal` en `siteConfig.ts`).
+1. **Dirección postal física del titular** (opcional): `SITIO.direccionPostal` en `siteConfig.ts` y
+   secciones 1/Contacto de términos y 11 de privacidad. Entidad operadora ya definida: LatinoYP.com.
 2. **Descriptor de Stripe** que verá el dueño en su estado de cuenta (Fase 2).
 3. **Cifras de planes** ($3 mínimo / $5 sugerido / $10 / $25 / $29 Destacados) confirmadas por el dueño del proyecto.
 4. **“Verificación”:** hoy solo se verifica el correo del dueño; no afirmar verificación documental del negocio.
-5. **Datos de contacto públicas:** `hola@latinoyp.com` ya tiene Email Routing activo. `soporte@latinoyp.com`
-   también existe en Cloudflare Email Routing; el sitio usa `SITIO.correo = hola@latinoyp.com`.
+5. **Rotar las llaves de SES** compartidas por chat y volver a cargarlas como secretos del Worker.
+6. **Datos reales:** el directorio en producción tiene 0 negocios; cargar los primeros (idealmente Houston).
 
 ## Fuera de alcance (Fase 4+)
 

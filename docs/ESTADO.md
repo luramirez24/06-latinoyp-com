@@ -1,158 +1,138 @@
-# Estado del proyecto · 22 de diciembre de 2026
+# Estado del proyecto · 22 de diciembre de 2026 (cierre de lanzamiento)
 
 Documento de arranque para la siguiente sesión. Qué está hecho, qué se probó y qué sigue.
 
 ## Resumen
 
-- **Fases 0 y 1 completas y verificadas.** El sitio compila, pasa `astro check` sin errores ni
-  warnings (0 hints), pasa **88 pruebas HTTP** y no tiene desbordes horizontales en 7 anchos (320–1440 px).
-- **Infraestructura de Cloudflare ya provisionada:** D1 `latinoyp_db` con migraciones aplicadas y
-  **40,977 ZIP cargados en remoto** (0 fichas reales aún), R2 `latinoyp-publico`, Worker
-  `latinoyp-com` desplegado en **https://latinoyp-com.luramirez24.workers.dev** (preview sin dominio),
-  secretos `APP_SECRET`, `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` configurados.
-- **Falta para abrir latinoyp.com:** `RESEND_API_KEY` (el cliente aún no lo ha proporcionado) y
-  hacer el deploy final con las rutas del dominio (ya declaradas en `wrangler.jsonc`).
+- **Fases 0 y 1 completas, desplegadas y verificadas en producción.**
+  **https://latinoyp.com** sirve el Worker `latinoyp-com` (con `www.latinoyp.com` → 301 al apex).
+  `astro check` 0 errores / 0 warnings / 0 hints; build limpio; **100 pruebas HTTP** en local en
+  verde; QA visual en 7 anchos (320–1440 px) sin desbordes en 7 páginas.
+- **D1 remota `latinoyp_db`** (id `084ff44f-6d83-4541-a9e7-0ddb20b4b86f`): 40,977 ZIP, 5 categorías,
+  0 negocios reales, 1 usuario admin (`applogmx@gmail.com`, verificado), sin sesiones/códigos/correos
+  de prueba pendientes.
+- **R2 `latinoyp-publico`** operativo (las imágenes se sirven por `https://latinoyp.com/media/…`;
+  opcional conectar `media.latinoyp.com` y poner `MEDIA_URL`).
+- **Secretos del Worker:** `APP_SECRET`, `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`.
+  **Vars:** `CONTACT_EMAIL=soporte@latinoyp.com`, `ADMIN_EMAILS=applogmx@gmail.com`, `RESEND_FROM` y
+  remitentes SES según el plan.
 - **Fase 2 (Stripe, reseñas, cron SES) y Fase 3 (SuperAdmin)** están diseñadas y con esquema listo,
   pero no programadas.
 
-> **Ojo con la D1 local:** al agregar `database_id` real en `wrangler.jsonc`, Miniflare cambió de
-> archivo local y la base local quedó vacía. Hay que repetir `npm run db:local`, `npm run zips`
-> (o `npx wrangler d1 execute latinoyp_db --local --file=.datos/zips.sql`) y `npm run seed:local`.
+## Ajustes estratégicos aplicados (cierre 22 dic)
 
-## Lo que quedó construido (Fase 0 + Fase 1)
+1. **Secretos y administrador:** `RESEND_API_KEY` cargado en el Worker; `ADMIN_EMAILS=applogmx@gmail.com`
+   (basta separar con coma para agregar más correos). Entidad operadora en términos, privacidad y
+   reembolsos: **LatinoYP.com**; contacto oficial en todo el sitio y correos: **soporte@latinoyp.com**
+   (Email Routing activo).
+2. **Enfoque inicial en Houston, TX:** los 40,977 ZIP siguen activos (cualquier persona en EE. UU.
+   puede buscar y registrarse). Sin cookie `lyp_ubi` ni GPS, la ubicación por defecto es
+   **Houston, TX (ZIP 77023, East End)** — `UBICACION_POR_DEFECTO` en `src/lib/geo.ts` espeja la fila
+   de `zips` (lat 29.7242, lon -95.3178, America/Chicago). La píldora muestra **«En Houston, TX · Cambiar»**,
+   el buscador de portada usa *“Ej. Plomero, tacos, mecánico en Houston…”*, y `/buscar` avisa
+   «Estás viendo Houston, TX por defecto: cambia tu ubicación para ordenar por tu zona».
+   En la ficha, la distancia sin ubicación elegida se lee «… de Houston, TX» (no «de ti»).
+3. **Eslogan y copy:** «De latinos para latinos en EE. UU.» en el subtítulo del buscador de portada,
+   en la tarjeta de propina comunitaria (como línea superior) y el footer con
+   `© 2026 LatinoYP.com · De latinos para latinos en Estados Unidos`. El pie de los correos también
+   lleva el lema.
+4. **Lanzamiento:** `npm run check` (0/0/0), `npm run qa:marca` (0 fallas), `npm run deploy` con rutas
+   `latinoyp.com` + `www.latinoyp.com` (Version ID `5d5e3bfd-e475-49b7-88fb-f2b7d49364d6`).
 
-| Pieza | Dónde |
-|---|---|
-| Andamiaje Astro 7.4.14 SSR + `@astrojs/cloudflare` 14.4.10 + Wrangler 4.171.1 | `package.json`, `astro.config.mjs`, `wrangler.jsonc` |
-| Esquema D1 (17 tablas + FTS5 `negocios_fts` con disparadores) y semilla de 5 categorías | `migrations/0001_esquema.sql`, `migrations/0002_semilla_categorias.sql` |
-| Importación de ZIPs: **40,977** ZIP (50 estados + DC + PR), GeoNames CC BY 4.0 + `tz-lookup` | `scripts/importar-zips.mjs` → `.datos/zips.sql` (2.61 MB) |
-| Seed local: dueño demo + 25 fichas ficticias (teléfonos 555-01xx) en 14 zonas | `scripts/seed-local.mjs` |
-| Portada, búsqueda con FTS5 + sinónimos, categorías, ficha, 404, sitemap, robots | `src/pages/` |
-| Ubicación por ZIP o GPS, cookie `lyp_ubi`, distancias en millas, aviso de resultados lejanos (> 100 mi) | `src/lib/geo.ts`, `src/lib/consulta.ts`, `ModalUbicacion.astro` |
-| Alta en 2 pasos con código de 6 dígitos, publicación inmediata, bienvenida con enlace mágico | `src/pages/crear-ficha/`, `src/pages/api/codigo.ts`, `verificar.ts`, `api/negocios/index.ts` |
-| Acceso por enlace mágico (30 min, un solo uso) o código; cierre de sesión | `src/pages/entrar/`, `src/pages/api/entrar/*`, `api/salir.ts` |
-| Panel del dueño: estadísticas, edición, logo/fotos en R2 (WebP en el navegador), pausar/reactivar, apoyos | `PanelNegocio.astro`, `FormularioNegocio.astro`, `GestorFotos.astro`, `api/negocios/*` |
-| Favoritos en `localStorage` y resumen por API | `src/pages/favoritos.astro`, `api/favoritos/resumen.ts` |
-| Métricas sin cookies (vistas en servidor + clics con `sendBeacon`) | `api/metrica.ts`, `negocio_metricas` |
-| Correo híbrido: Resend (código, enlace mágico, bienvenida) + módulo SES v2 listo para el Cron | `src/lib/resend.ts`, `ses.ts`, `correo.ts` |
-| Legal EE. UU.: términos, aviso de privacidad (CCPA/CPRA), cancelaciones y reembolsos | `src/pages/terminos.astro`, `aviso-de-privacidad.astro`, `politica-de-reembolsos.astro` |
-| Landing de planes, apoyo comunitario y categorías | `para-negocios.astro`, `apoya.astro`, `categorias.astro` |
-| Marca: favicon SVG, isotipos 32/180/512, `og.png` 1200×630 (con lema) | `public/favicon.svg`, `public/marca/`, `scripts/generar-marca.mjs` |
-| Guardia de marca e idioma | `scripts/qa-marca.mjs` |
-| Pruebas HTTP, visuales y documentación | `scripts/qa.mjs`, `scripts/qa-visual.mjs`, `README.md`, `PRODUCT.md`, `DESIGN.md` |
+## Prueba real de producción (23 dic, hora UTC)
 
-## Verificación de esta sesión
+- **Resend:** `POST /api/codigo` para `applogmx@gmail.com` → 200; `envios` registró `enviado` con
+  `proveedor_id`; `GET https://api.resend.com/emails/{id}` reportó **`last_event: delivered`**, remitente
+  `LatinoYP <notificaciones@tuwebeconomica.com>`, asunto «Tu código para LatinoYP: …».
+- **Verificación real:** el código del correo se validó en `POST /api/verificar` → 200
+  `siguiente: /crear-ficha/negocio` + cookie de sesión. D1: usuario con `rol = admin` y
+  `correo_verificado = 1`.
+- **Ficha de prueba publicada** («Taquería Prueba Lanzamiento», Houston 77023): `POST /api/negocios` 200;
+  `/negocio/taqueria-prueba-lanzamiento/` 200 con JSON-LD, `wa.me/17135550101` y «a menos de 0.1 mi de
+  Houston, TX»; aparece en `/buscar?q=lanzamiento` y en la portada sin cookie.
+- **Logo en R2:** `POST /api/negocios/fotos` 200 → `GET https://latinoyp.com/media/negocios/…/logo-….png`
+  200 `image/png`.
+- **Bienvenida + enlace mágico:** `envios` tipo `bienvenida` en `enviado`; Resend `delivered`; el enlace
+  del correo abrió `/entrar/enlace`, el botón POST entró a `/mi-negocio` y el panel mostró la ficha;
+  reutilizar el enlace devolvió `/entrar?error=enlace`.
+- **Limpieza:** logo borrado por API; en D1 remota se eliminaron ficha, métricas, códigos, sesiones,
+  envíos y límites de prueba (también los dos registros del smoke test previo `prueba@ejemplo.com`).
+  Conteos finales: `negocios 0 · sesiones 0 · codigos 0 · envios 0 · limites 0 · admin 1 · categorias 5 · zips 40977`.
+  `/negocio/taqueria-prueba-lanzamiento/` responde 404 y la portada ya no la muestra.
+- **Sitio en vivo:** home 200 con «En Houston, TX · Cambiar», placeholder de Houston, lema, copyright y
+  `soporte@latinoyp.com`; `/buscar` con aviso de Houston por defecto; legales, categorías, alta, entrar,
+  robots, sitemap y `/api/salud` 200; `/negocio/no-existe/` 404; `/mi-negocio/` 303 → `/entrar`;
+  `www` 301 → apex conservando ruta y query; cabeceras de seguridad presentes; CSS 200 (31.9 KB);
+  honeypot en producción `{"ok":true}`.
+
+## Verificación local (repetible)
 
 - `npm run check`: **0 errores, 0 warnings, 0 hints**.
-- `npm run build`: **OK** (Worker compilado en `dist/`).
-- `npm run qa-marca`: **OK** (sin la frase de marca prohibida en `src/`, `public/`, `migrations/`,
-  `scripts/` y `dist/`).
-- `npm run qa`: **88 pruebas aprobadas, 0 fallas** (incluye higiene HTML: `lang="es-US"`, `<img>`
-  con `alt`, sin `src=""`/`href=""`, sin IDs duplicados, sin “km”, “MXN”, “facturan” ni “colonia”).
-- `node scripts/qa-visual.mjs --capturas`: **7 páginas × 7 anchos (320, 360, 390, 430, 768, 1024,
-  1440) sin desbordes horizontales**; capturas en `docs/capturas/`.
-- Nota: `qa.mjs` consume límites de la tabla `limites` en la D1 local; si se repite muchas veces en
-  una hora: `npx wrangler d1 execute latinoyp_db --local --command "DELETE FROM limites;"`.
+- `npm run build`: **OK**.
+- `npm run qa:marca`: **OK** (frase de marca ajena ausente en `src/`, `public/`, `migrations/`, `scripts/` y `dist/`).
+- `npm run qa`: **100 pruebas aprobadas, 0 fallas** (incluye Houston por defecto, lema en tarjeta de
+  propina, contacto oficial, higiene HTML y las 4 capas anti-spam).
+- `node scripts/qa-visual.mjs --capturas`: **7 páginas × 7 anchos sin desbordes**; la portada se revisa
+  sin cookie para capturar el estado por defecto (Houston) y `/buscar` también. Capturas en `docs/capturas/`.
+- Para repetir `qa` muchas veces en la misma hora: `npx wrangler d1 execute latinoyp_db --local --command "DELETE FROM limites;"`.
 
-## Errores encontrados y corregidos durante la revisión visual
+## Errores encontrados y corregidos durante la construcción
 
-- `hidden` no ocultaba los formularios con `display:flex` (paso 2 del alta visible antes de tiempo).
-  Se agregó `[hidden]{display:none!important}` global.
-- Los separadores «·» quedaban huérfanos al partir la línea en móvil (ficha y panel). Se sustituyeron
-  por separación con `gap`.
-- El precio de la propina en `/para-negocios` partía “USD” a otra línea. Se separó en precio + nota.
-- El bloque `OG` tapaba un chip en la imagen social. Se corrigió la composición y se regeneró.
-- Chrome headless impone ancho mínimo de ventana: los iconos PNG se generan con tamaño fijo en px.
+- `hidden` no ocultaba formularios con `display:flex` → `[hidden]{display:none!important}` global.
+- Separadores «·» huérfanos al partir línea en móvil (ficha y panel) → separación con `gap`.
+- Precio de la propina en `/para-negocios` partía “USD” → precio + nota separados.
+- La imagen OG tapaba un chip → composición corregida y regenerada.
+- Chrome headless impone ancho mínimo de ventana → PNG de marca con tamaño fijo en px.
+- CTA «Agregar» se partía en 320 px → solo icono «+» por debajo de 360 px.
+- Al agregar `database_id` real, la D1 local de Miniflare cambia de archivo y queda vacía: repetir
+  `npm run db:local`, `node scripts/importar-zips.mjs --local --solo…`/`npx wrangler d1 execute latinoyp_db --local --file=.datos/zips.sql`
+  y `npm run seed:local`.
+- Al primer deploy con rutas, `www` tardó unos segundos en resolver DNS; ya responde 301 al apex.
 
-## Decisiones tomadas en esta sesión (además del plan)
+## Pendientes recomendados (no bloquean el sitio)
 
-- **Lema:** «De latinos para latinos en EE. UU.» (elegido entre las dos opciones propuestas).
-- **Propina flexible (Stripe, Fase 2):** suscripción de monto libre con `customer_chosen_price`,
-  mínimo **$3 USD/mes**, sugerido **$5 USD/mes**; el monto real se guarda en
-  `suscripciones.monto_centavos` y en `negocios.apoyo_monto_centavos`. El esquema ya no limita los
-  planes de propina a $3/$5/$10: `plan = 'propina_mensual'` y `monto_centavos >= 300`.
-- **Correo híbrido:** Resend (`LatinoYP <notificaciones@tuwebeconomica.com>`) para código, enlace
-  mágico y confirmación de alta; Amazon SES v2 (`us-east-2`, `LatinoYP <hola@latinoyp.com>`) solo
-  para el recordatorio mensual del Cron (día 1, 15:00 UTC). El módulo SES y la plantilla del
-  recordatorio ya existen; falta el entrypoint `scheduled` y el Cron en Fase 2.
-- **Resultados lejanos:** si nada coincide a menos de 100 millas del ZIP, se avisa y se muestran los
-  más cercanos del país.
-- **Resend sin credenciales en local:** en desarrollo (`import.meta.env.DEV`) las APIs devuelven
-  `devCodigo`/`devEnlace`; en producción nunca (y si Resend falla se responde 502).
-- **Privacidad de la métrica:** vistas y clics son contadores agregados por negocio y día; no hay
-  cookies de analítica ni píxeles.
-
-## Despliegue: lo que ya se hizo (22 dic, noche)
-
-- `npx wrangler login` autorizado en el navegador (cuenta `luramirez24@gmail.com`,
-  Account ID `c67c4847eccc670fb22769c1857072cd`).
-- **D1:** `latinoyp_db` creada (`database_id` `084ff44f-6d83-4541-a9e7-0ddb20b4b86f` en `wrangler.jsonc`);
-  migraciones 0001 y 0002 aplicadas en remoto; `node scripts/importar-zips.mjs --remote` cargó
-  **40,977 ZIP** (BD remota ~4.35 MB; 0 negocios, 5 categorías).
-- **R2:** bucket `latinoyp-publico` creado.
-- **Worker:** `latinoyp-com` desplegado primero en **https://latinoyp-com.luramirez24.workers.dev**
-  (las rutas del dominio se dejaron comentadas en el archivo solo durante ese deploy y ya están
-  restauradas en `wrangler.jsonc`, pendientes de aplicarse en el deploy final).
-- **Secretos configurados en el Worker:** `APP_SECRET` (generado, 48 bytes), `AWS_ACCESS_KEY_ID`,
-  `AWS_SECRET_ACCESS_KEY`. **No** se configuró `RESEND_API_KEY` porque no se ha proporcionado.
-- **Prueba de humo en workers.dev:** `/api/salud` 200; `/` 200 (15 KB, CSS 31.7 KB, fuente y
-  favicon 200); `/buscar?zip=90011` 200 con “Los Angeles, CA 90011” y estado vacío “El directorio
-  está arrancando”; `/categoria/comida-antojitos/` 200; `/negocio/no-existe/` 404; `/mi-negocio/`
-  303 → `/entrar`; `robots.txt` y `sitemap.xml` 200; cabeceras de seguridad presentes; honeypot en
-  producción responde `{"ok":true}`; pedir código sin Resend responde **502** (no filtra código).
-- **Seguridad:** las llaves de SES se compartieron por chat; se recomienda **rotarlas** en AWS IAM
-  y volver a cargarlas con `npx wrangler secret put AWS_SECRET_ACCESS_KEY`.
-
-## Pendiente inmediato para abrir latinoyp.com
-
-1. **`RESEND_API_KEY`:** cargarlo con `npx wrangler secret put RESEND_API_KEY` (o pegarlo en
-   `.dev.vars` para probar en local). Sin él, `/api/codigo` y `/api/entrar/enlace` responden 502 en
-   producción. Verificar que el dominio `tuwebeconomica.com` esté verificado en Resend y que
-   `notificaciones@tuwebeconomica.com` pueda enviar.
-2. **Deploy final con dominio:** `npm run deploy` (las rutas `latinoyp.com` y `www.latinoyp.com` ya
-   están activas en `wrangler.jsonc`; `www` redirige al apex por middleware). Verificar certificado,
-   `https://latinoyp.com/api/salud` y `https://www.latinoyp.com` → 301.
-3. **Prueba de humo real con Resend:** pedir código real, confirmar que llega a bandeja (no spam),
-   verificar remitente y `reply_to`; publicar una ficha real de prueba, subir logo/foto (R2),
-   confirmar correo de bienvenida con enlace mágico y borrar/ocultar la ficha de prueba.
-4. **Opcional recomendado:** conectar `media.latinoyp.com` al bucket R2 y poner `MEDIA_URL` en
-   `wrangler.jsonc` (hoy las imágenes se sirven por `/media/…` desde el Worker).
-5. **Legal:** sustituir en términos y aviso de privacidad el titular y dirección postal
-   (`<!-- PENDIENTE LEGAL -->`), y llenar `SITIO.direccionPostal` para el pie de los correos promocionales.
-6. `ADMIN_EMAILS` en `wrangler.jsonc`: correo(s) del equipo que tendrán rol `admin` en Fase 3.
-7. `RESEND_FROM`: hoy queda `LatinoYP <notificaciones@tuwebeconomica.com>`; cuando `latinoyp.com`
-   tenga reputación en Resend se puede cambiar a un remitente `@latinoyp.com`.
-8. Enviar `https://latinoyp.com/sitemap.xml` a Search Console cuando el dominio esté activo.
+1. **Rotar las llaves de SES** que se compartieron por chat y volver a cargarlas con
+   `npx wrangler secret put AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`.
+2. **Dirección postal del titular** (si se quiere pie de correo con dirección física para CAN-SPAM):
+   llenar `SITIO.direccionPostal` en `src/data/siteConfig.ts` y la sección 1/Contacto de términos.
+3. **Opcional:** conectar `media.latinoyp.com` al bucket R2 y poner `MEDIA_URL` en `wrangler.jsonc`;
+   agregar más correos a `ADMIN_EMAILS`; cambiar `RESEND_FROM` a un remitente `@latinoyp.com` cuando
+   `latinoyp.com` esté verificado en Resend.
+4. **Search Console:** dar de alta `https://latinoyp.com/` y enviar `https://latinoyp.com/sitemap.xml`.
+5. **Datos reales:** cargar los primeros negocios (idealmente Houston) con el alta normal o, en Fase 3,
+   desde el importador del SuperAdmin. Los 25 negocios demo viven solo en la D1 local.
 
 ## Fase 2 (siguiente sesión): Stripe + comunidad
 
 - **Stripe con `fetch` + Web Crypto (sin SDK de Node):**
   - Propina: `mode=subscription` con precio de monto libre del cliente (`customer_chosen_price`),
     moneda USD, mínimo 300 centavos, sugerido 500; opciones rápidas $3/$5/$10/$25. En el webhook,
-    leer el monto real del precio/suscripción y guardarlo en `suscripciones.monto_centavos` y
-    `negocios.apoyo_monto_centavos`; activar `apoya_comunidad = 1` para cualquier monto ≥ $3.
-  - Destacados: `$29.00 USD/mes` (`price` fijo `destacado_mensual`); `destacado_hasta = periodo_fin`.
+    leer el monto real y guardarlo en `suscripciones.monto_centavos` y `negocios.apoyo_monto_centavos`;
+    activar `apoya_comunidad = 1` para cualquier monto ≥ $3.
+  - Destacados: `$29.00 USD/mes` (`destacado_mensual`); `destacado_hasta = periodo_fin`.
   - Webhook `/api/stripe/webhook` con verificación de firma (`Stripe-Signature`, HMAC-SHA256 v1,
     tolerancia 300 s, comparación en tiempo constante) e idempotencia en `stripe_eventos`.
   - Eventos: `checkout.session.completed`, `customer.subscription.created/updated/deleted`,
     `invoice.paid`, `invoice.payment_failed`. Billing Portal para cancelar/actualizar.
-  - Estados → beneficios ya documentados en `PRODUCT.md`; Cron diario de vencimientos.
+  - Estados → beneficios según `PRODUCT.md`; Cron diario de vencimientos.
 - **Correo mensual (SES):** entrypoint `scheduled` + `triggers.crons = ["0 15 1 * *", "15 7 * * *"]` en
-  `wrangler.jsonc`; `enviarPorSES` + `mensajeRecordatorio` ya están en `src/lib/`; idempotencia con
-  `idx_envios_recordatorio`; baja de recordatorios (`/baja?token=…`) pendiente.
+  `wrangler.jsonc`; `enviarPorSES` y `mensajeRecordatorio` ya existen en `src/lib/`; idempotencia con
+  `idx_envios_recordatorio`; baja de recordatorios (`/baja?token=…`) pendiente. Las llaves SES ya están
+  cargadas en el Worker; falta probar un envío real de SES.
 - **Reseñas:** código de 6 dígitos (reutiliza `/api/codigo` y `/api/verificar` con `proposito='resena'`),
   una por correo por negocio (`UNIQUE (negocio_id, autor_correo_hash)`), moderación posterior y
   recálculo de `resenas_conteo`/`resenas_promedio`; filtro `esSpamTexto`.
 - **Favoritos con cuenta:** fusionar `localStorage` con la tabla `favoritos` al iniciar sesión.
 - **Reportar ficha:** formulario público con las 4 capas anti-spam → tabla `reportes`.
-- **Landing de apoyo:** botones reales en `TarjetaPropina`, panel y `/apoya`.
+- **Botones reales de cobro** en `TarjetaPropina`, panel y `/apoya` cuando `STRIPE_SECRET_KEY` exista.
 
-## Fase 3: SuperAdmin, carga inicial y lanzamiento
+## Fase 3: SuperAdmin, carga inicial y crecimiento
 
 - `/admin` con Cloudflare Access + rol `admin` (`ADMIN_EMAILS`): dashboard (fichas, destacados,
   propinas, MRR), moderación de fichas y reseñas, reportes, suscripciones, correos, auditoría,
   alta manual + importador CSV con vista previa y deduplicación por teléfono/slug.
 - `auditoria` en cada acción administrativa; export de respaldo.
+- Páginas de ciudad/ZIP indexables cuando exista inventario; medición GA4/Ads si el cliente da IDs.
 - Checklist de entrega de AGENTS sección 9 y bitácora/`PORTAFOLIO.md`.
 
 ## Entorno local
@@ -163,4 +143,4 @@ npm run dev -- --port 4326
 ```
 
 Dueño demo: `demo@latinoyp.com` (en local el código de 6 dígitos se muestra en pantalla; no hay
-contraseña). Datos demo solo en D1 local. `wrangler d1 execute latinoyp_db --local --command "DELETE FROM limites;"` limpia límites de pruebas.
+contraseña). Datos demo solo en D1 local. En producción el admin es `applogmx@gmail.com`.

@@ -69,6 +69,31 @@ export function ubicacionDesdeZip(z: Zip, origen: 'zip' | 'gps' = 'zip'): Ubicac
   return { zip: z.zip, ciudad: z.ciudad, estado_us: z.estado_us, lat: z.lat, lon: z.lon, origen };
 }
 
+/**
+ * Ubicación por defecto para quien entra sin cookie `lyp_ubi` ni GPS:
+ * Houston, TX (East End / Houston, ZIP 77023). Espeja la fila de la tabla `zips`.
+ * No cierra el resto de EE. UU.: cualquier ZIP se puede buscar o capturar como dueño.
+ */
+export const UBICACION_POR_DEFECTO: Ubicacion = {
+  zip: '77023',
+  ciudad: 'Houston',
+  estado_us: 'TX',
+  lat: 29.7242,
+  lon: -95.3178,
+  origen: 'zip',
+  porDefecto: true,
+};
+
+/** Cookie de ubicación si existe; si no, la ubicación por defecto (Houston, TX). */
+export function leerUbicacionEfectiva(cookies: AstroCookies): Ubicacion {
+  return leerUbicacion(cookies) || UBICACION_POR_DEFECTO;
+}
+
+/** Texto de la píldora de ubicación: «En Houston, TX» (por defecto) o «Los Angeles, CA 90011». */
+export function textoPildora(ubi: Ubicacion) {
+  return ubi.porDefecto ? `En ${ubi.ciudad}, ${ubi.estado_us}` : textoUbicacion(ubi);
+}
+
 export function leerUbicacion(cookies: AstroCookies): Ubicacion | null {
   const crudo = cookies.get(COOKIE_UBI)?.value;
   if (!crudo) return null;

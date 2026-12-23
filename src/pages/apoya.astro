@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icono from '../components/Icono.astro';
-import { PLANES } from '../data/siteConfig';
+import { PLANES, SITIO } from '../data/siteConfig';
 import { entorno } from '../lib/entorno';
 
 const env = entorno();
@@ -61,7 +61,7 @@ const p = PLANES.propina;
             </ul>
             <p class="campo__ayuda" style="margin-top: 12px;">
               ¿Tienes un negocio? <a class="enlace" href="/crear-ficha">Publica tu ficha gratis</a>.
-              ¿Dudas sobre tu apoyo? Escríbenos a <a class="enlace" href="mailto:hola@latinoyp.com" data-email data-origen="apoya">hola@latinoyp.com</a>.
+              ¿Dudas sobre tu apoyo? Escríbenos a <a class="enlace" href={`mailto:${SITIO.correo}`} data-email data-origen="apoya">{SITIO.correo}</a>.
             </p>
           </div>
         </aside>

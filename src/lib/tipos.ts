@@ -132,6 +132,8 @@ export type Ubicacion = {
   lat: number;
   lon: number;
   origen: 'zip' | 'gps';
+  /** true cuando es la ubicación por defecto (Houston, TX · 77023) y no una elección del visitante. */
+  porDefecto?: boolean;
 };
 
 export const COOKIE_SESION = 'lyp_sesion';

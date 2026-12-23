@@ -111,7 +111,18 @@ console.log('\n1) Portada y páginas públicas');
   revisar('Portada con H1 y lema', home.texto.includes('¿Qué necesitas') && home.texto.includes('De latinos para latinos en EE. UU.'));
   revisar('html lang="es-US"', home.texto.includes('<html lang="es-US">'));
   revisar('Portada muestra Destacados con aviso de pago', home.texto.includes('Pagan por aparecer aquí'));
+  revisar('Sin cookie, la ubicación por defecto es Houston, TX (77023) con «En Houston, TX · Cambiar»', home.texto.includes('En Houston, TX') && home.texto.includes('Cambiar') && home.texto.includes('value="77023"'));
+  revisar('Buscador de portada con ejemplo enfocado en Houston', home.texto.includes('Ej. Plomero, tacos, mecánico en Houston'));
+  revisar('Portada ordena por cercanía a Houston (aparece negocio de Houston)', home.texto.includes('Llantas y Frenos Rápido'));
+  revisar('Destacados de la zona de Houston (prefijo 770)', home.texto.includes('Carrocería y Pintura El Rayo'));
+  revisar('Footer con lema y copyright oficiales', home.texto.includes('© 2026 LatinoYP.com · De latinos para latinos en Estados Unidos'));
+  revisar('Contacto oficial soporte@latinoyp.com en el pie', home.texto.includes('soporte@latinoyp.com'));
   higiene(home.texto, 'portada');
+
+  const sDefault = new Sesion();
+  const buscarDefault = await pedir('/buscar', { sesion: sDefault });
+  revisar('/buscar sin cookie usa Houston, TX 77023 por defecto y lo avisa', buscarDefault.estado === 200 && buscarDefault.texto.includes('Houston, TX 77023') && buscarDefault.texto.includes('Estás viendo Houston, TX por defecto'));
+  higiene(buscarDefault.texto, 'búsqueda por defecto');
 
   const s = new Sesion();
   const buscar = await pedir('/buscar?zip=90011', { sesion: s });
@@ -163,6 +174,11 @@ console.log('\n1) Portada y páginas públicas');
   }
   const noExiste = await pedir('/esta-ruta-no-existe-qa/');
   revisar('Ruta inexistente responde 404', noExiste.estado === 404, String(noExiste.estado));
+
+  const terminos = await pedir('/terminos/');
+  revisar('Términos: entidad operadora LatinoYP.com y contacto soporte@latinoyp.com', terminos.texto.includes('operado') && terminos.texto.includes('LatinoYP.com') && terminos.texto.includes('soporte@latinoyp.com'));
+  const privacidad = await pedir('/aviso-de-privacidad/');
+  revisar('Privacidad: contacto oficial soporte@latinoyp.com', privacidad.texto.includes('soporte@latinoyp.com'));
 
   const sitemap = await pedir('/sitemap.xml');
   revisar('Sitemap incluye fichas activas', sitemap.estado === 200 && sitemap.texto.includes('/negocio/taqueria-el-buen-pastor/'));
@@ -277,6 +293,10 @@ let negocioSlug = '';
 
   const busqueda = await pedir(`/buscar?q=${sufijo}&zip=77036`, { sesion: sesionDueno });
   revisar('Ficha nueva aparece en la búsqueda por texto', busqueda.texto.includes(`Taquería QA ${sufijo}`));
+
+  const listo = await pedir(`/crear-ficha/listo?n=${negocioSlug}`, { sesion: sesionDueno });
+  revisar('Confirmación de alta con tarjeta de propina y lema', listo.estado === 200 && listo.texto.includes('Tu ficha ya está activa') && listo.texto.includes('De latinos para latinos en EE. UU.') && listo.texto.includes('¿Nos invitas un café?') && listo.texto.includes('$5 USD/mes'));
+  higiene(listo.texto, 'confirmación de alta');
 
   const editar = await pedir('/api/negocios/actualizar', {
     metodo: 'POST',

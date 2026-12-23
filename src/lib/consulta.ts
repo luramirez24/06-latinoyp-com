@@ -1,5 +1,5 @@
 import type { AstroCookies } from 'astro';
-import { buscarZip, guardarUbicacion, leerUbicacion, ubicacionDesdeZip, zipValido } from './geo';
+import { UBICACION_POR_DEFECTO, buscarZip, guardarUbicacion, leerUbicacion, ubicacionDesdeZip, zipValido } from './geo';
 import type { D1, Ubicacion } from './tipos';
 
 export type FiltrosUrl = {
@@ -29,14 +29,15 @@ export function leerFiltros(url: URL, catForzada?: string): FiltrosUrl {
 
 /**
  * Ubicación para la página: si la URL trae ?zip= válido, se valida contra `zips`
- * y se guarda en cookie; si no, se usa la cookie existente.
+ * y se guarda en cookie; si no, se usa la cookie existente; si tampoco hay cookie,
+ * se usa la ubicación por defecto (Houston, TX · 77023).
  */
 export async function resolverUbicacion(
   db: D1,
   cookies: AstroCookies,
   zipParam: string,
   seguro: boolean
-): Promise<Ubicacion | null> {
+): Promise<Ubicacion> {
   if (zipParam) {
     const fila = await buscarZip(db, zipParam);
     if (fila) {
@@ -45,7 +46,7 @@ export async function resolverUbicacion(
       return ubi;
     }
   }
-  return leerUbicacion(cookies);
+  return leerUbicacion(cookies) || UBICACION_POR_DEFECTO;
 }
 
 export function urlConFiltros(

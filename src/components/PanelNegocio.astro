@@ -97,7 +97,7 @@ const apoyoMonto = n.apoyo_monto_centavos ? formatearCentavos(n.apoyo_monto_cent
       <p>Tu ficha está <strong>pausada</strong>: no aparece en las búsquedas ni en tu enlace público. Tus datos siguen guardados; reactívala cuando quieras.</p>
     )}
     {n.estado === 'rechazado' && (
-      <p>Tu ficha fue <strong>retirada por moderación</strong>. Si crees que es un error, escríbenos a <a class="enlace" href={`mailto:${env?.CONTACT_EMAIL || 'hola@latinoyp.com'}`}>nuestro correo de soporte</a> para revisarla.</p>
+      <p>Tu ficha fue <strong>retirada por moderación</strong>. Si crees que es un error, escríbenos a <a class="enlace" href={`mailto:${env?.CONTACT_EMAIL || 'soporte@latinoyp.com'}`}>nuestro correo de soporte</a> para revisarla.</p>
     )}
     <div class="aviso" data-aviso-estado role="status" aria-live="polite"></div>
     {n.estado !== 'rechazado' && (

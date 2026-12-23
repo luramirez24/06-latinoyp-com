@@ -1891,6 +1891,15 @@ details.desplegable .desplegable__cuerpo {
   margin-top: 18px;
 }
 
+.tarjeta-propina__lema {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 560;
+  font-size: 1.02rem;
+  color: var(--primario);
+  margin-bottom: 4px !important;
+}
+
 .tarjeta-propina h2 {
   font-size: 1.4rem;
   margin-bottom: 8px;

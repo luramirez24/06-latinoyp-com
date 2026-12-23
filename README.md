@@ -7,6 +7,11 @@ Directorio de negocios latinos en Estados Unidos: 100% en español (`es-US`), b�
 por **WhatsApp, llamada o SMS** sin registro. El molde visual y funcional es la simplicidad de
 `ypmex.com`, adaptada por completo a EE. UU. (USD, ZIP, estados, zona horaria, términos legales).
 
+- **Sitio en producción:** https://latinoyp.com (Worker `latinoyp-com`; `www.latinoyp.com` → 301 al apex).
+- **Enfoque inicial:** sin cookie de ubicación ni GPS, la ubicación por defecto es **Houston, TX
+  (ZIP 77023, East End)**; los 40,977 ZIP siguen activos para buscar y registrarse en todo EE. UU.
+- **Entidad operadora:** LatinoYP.com · **Contacto oficial:** soporte@latinoyp.com · **Admin:** `ADMIN_EMAILS` (`applogmx@gmail.com`).
+
 > **Regla de marca:** usar exclusivamente **LatinoYP** o **LatinoYP.com**. Está prohibida la frase
 > de marca ajena que se excluyó del proyecto; `npm run qa:marca` falla si aparece en `src/`,
 > `public/`, `migrations/`, `scripts/` o `dist/` (la regla se construye por partes en el script para
@@ -29,16 +34,16 @@ por **WhatsApp, llamada o SMS** sin registro. El molde visual y funcional es la 
 ## Estado
 
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
-- **Fase 1 (MVP público + alta de fichas + panel del dueño):** completa y probada en local
-  (`npm run check` 0 errores / 0 warnings / 0 hints, `npm run build` limpio, 88 pruebas HTTP, 7 anchos
-  sin desbordes).
-- **Infraestructura Cloudflare:** D1 `latinoyp_db` creada con migraciones y **40,977 ZIP cargados en
-  remoto**; bucket R2 `latinoyp-publico` creado; Worker `latinoyp-com` desplegado como preview en
-  **https://latinoyp-com.luramirez24.workers.dev**; secretos `APP_SECRET`, `AWS_ACCESS_KEY_ID` y
-  `AWS_SECRET_ACCESS_KEY` cargados. **Falta `RESEND_API_KEY` y el deploy final con el dominio
-  `latinoyp.com`** (rutas ya declaradas en `wrangler.jsonc`).
+- **Fase 1 (MVP público + alta de fichas + panel del dueño):** completa, **en producción** en
+  https://latinoyp.com (`astro check` 0/0/0, build limpio, **100 pruebas HTTP** en local, 7 anchos sin
+  desbordes; prueba real de lanzamiento con Resend, R2 y enlace mágico superada y datos de prueba limpiados).
+- **Infraestructura Cloudflare:** D1 `latinoyp_db` con migraciones y **40,977 ZIP en remoto** (0 negocios
+  reales, 5 categorías, 1 admin `applogmx@gmail.com`); R2 `latinoyp-publico`; Worker `latinoyp-com` con
+  rutas `latinoyp.com` y `www.latinoyp.com`; secretos `APP_SECRET`, `RESEND_API_KEY`,
+  `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` cargados.
 - **Fase 2 (Stripe, reseñas, favoritos con cuenta, recordatorio mensual):** pendiente.
-- **Fase 3 (SuperAdmin, importación, lanzamiento):** pendiente. Detalle en [`docs/ESTADO.md`](docs/ESTADO.md).
+- **Fase 3 (SuperAdmin, importación, crecimiento):** pendiente. Detalle y pendientes recomendados en
+  [`docs/ESTADO.md`](docs/ESTADO.md).
 
 ## Entorno local (Windows)
 
@@ -89,8 +94,8 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 
 | Ruta | Qué es |
 |---|---|
-| `/` | Portada: “¿Qué necesitas hoy?”, ubicación, chips, Destacados (pagan por aparecer), cercanos y CTA de dueños |
-| `/buscar` | Resultados con `q`, `zip`, `espanol`, `veinticuatro`, `domicilio`, `cat`, `pagina`; orden por distancia (o relevancia sin ubicación) |
+| `/` | Portada: “¿Qué necesitas hoy?” + lema, buscador con ejemplo “Ej. Plomero, tacos, mecánico en Houston…”, ubicación (por defecto **En Houston, TX · Cambiar**), chips, Destacados (pagan por aparecer), cercanos y CTA de dueños |
+| `/buscar` | Resultados con `q`, `zip`, `espanol`, `veinticuatro`, `domicilio`, `cat`, `pagina`; orden por distancia (Houston 77023 por defecto, o relevancia si no hay ubicación) |
 | `/categoria/[slug]` | Landings de las 5 categorías: `comida-antojitos`, `talleres-mecanica`, `construccion-handyman`, `servicios`, `tiendas` |
 | `/categorias` | Índice de categorías con conteo |
 | `/negocio/[slug]` | Ficha: contacto directo (WhatsApp, llamar, SMS, Cómo llegar), fotos con lightbox, horario, JSON-LD `LocalBusiness`, barra fija móvil, guardar/compartir |
@@ -143,8 +148,13 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
   **CC BY 4.0**, atribuido en el aviso de privacidad), se queda con 50 estados + DC + PR, un registro
   por ZIP (el de mejor precisión), calcula la zona horaria IANA con `tz-lookup` y genera
   `.datos/zips.sql` en lotes. Resultado: **40,977 ZIP** (~2.6 MB de SQL).
+- **Ubicación por defecto:** `UBICACION_POR_DEFECTO` en `src/lib/geo.ts` = **Houston, TX · 77023**
+  (lat 29.7242, lon -95.3178, America/Chicago; espeja la fila de `zips`). Se usa cuando no hay cookie
+  `lyp_ubi` ni GPS; la píldora muestra «En Houston, TX · Cambiar» y `/buscar` lo avisa. Cualquier ZIP
+  de EE. UU. se puede buscar o capturar como dueño: el resto del país no está cerrado.
 - **Distancia:** haversine en millas (radio 3958.7613 mi) en `src/lib/geo.ts`. El orden es:
-  distancia ascendente → promedio de reseñas → nombre. Sin ubicación: relevancia (reseñas) o recientes.
+  distancia ascendente → promedio de reseñas → nombre. Sin ubicación elegida se ordena desde Houston;
+  en la ficha la distancia se lee «… de Houston, TX» (no «de ti») cuando aplica el valor por defecto.
 - **Etiquetas:** `a menos de 0.1 mi`, `a 3.9 mi` (< 10), `a 12 mi` (≥ 10). Nunca kilómetros.
 - **ZIP más cercano** (geolocalización): caja de ±0.6° (se amplía si no hay resultados) y haversine.
 - Si nada coincide a menos de 100 mi, los resultados lo avisan y muestran los más cercanos del país.
@@ -185,28 +195,36 @@ Al activarla, actualizar el aviso de privacidad (ya contempla la sección de ana
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Recordatorio mensual por SES v2 (Fase 2). Usuario IAM con solo `ses:SendEmail` en `us-east-2` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Fase 2 (sin `STRIPE_SECRET_KEY` el sitio oculta los botones de cobro) |
 
-**Variables** (`wrangler.jsonc`, `keep_vars: true`): `SITE_URL`, `RESEND_FROM`, `CONTACT_EMAIL`,
-`ADMIN_EMAILS` (correos separados por coma que obtienen rol `admin`), `SES_FROM_EMAIL`,
-`SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL` (ej. `https://media.latinoyp.com`), `PUBLIC_GA4_ID`,
+**Variables** (`wrangler.jsonc`, `keep_vars: true`): `SITE_URL`, `RESEND_FROM`, `CONTACT_EMAIL`
+(`soporte@latinoyp.com`), `ADMIN_EMAILS` (`applogmx@gmail.com`; separar con coma para agregar más
+correos que obtienen rol `admin`), `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL`
+(vacío: las imágenes se sirven por `/media/…`; opcional `https://media.latinoyp.com`), `PUBLIC_GA4_ID`,
 `PUBLIC_ADS_ID`.
 
-## Despliegue en Cloudflare Workers (cuando esté la sesión)
+## Despliegue en Cloudflare Workers
+
+Ya ejecutado el 22–23 de diciembre de 2026: D1 `latinoyp_db` creada y migrada, 40,977 ZIP cargados en
+remoto, R2 `latinoyp-publico` creado, secretos cargados (`APP_SECRET`, `RESEND_API_KEY`,
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) y `npm run deploy` con las rutas `latinoyp.com` y
+`www.latinoyp.com` (esta última redirige al apex por middleware). Para redeploy: `npm run deploy`.
 
 ```powershell
-npx wrangler login                         # aprueba en el navegador
-npx wrangler d1 create latinoyp_db         # copia database_id a wrangler.jsonc
+# Referencia de provisión (ya hecha; no repetir salvo recrear el Worker)
+npx wrangler login
+npx wrangler d1 create latinoyp_db            # database_id -> wrangler.jsonc
 npx wrangler r2 bucket create latinoyp-publico
 npx wrangler d1 migrations apply latinoyp_db --remote
-node scripts/importar-zips.mjs --remote    # 40,977 ZIP a producción
+node scripts/importar-zips.mjs --remote       # 40,977 ZIP a producción
 npx wrangler secret put APP_SECRET
 npx wrangler secret put RESEND_API_KEY
 npx wrangler secret put AWS_ACCESS_KEY_ID
 npx wrangler secret put AWS_SECRET_ACCESS_KEY
-npm run deploy                             # astro build && wrangler deploy (rutas latinoyp.com + www)
+npm run deploy
 ```
 
-Después del primer deploy: probar `/api/salud`, pedir un código real con Resend, publicar una ficha
-de prueba, revisar `https://latinoyp.com/robots.txt` y enviar el sitemap a Search Console.
+Prueba real de lanzamiento (23 dic 2026): código por Resend `delivered`, verificación, ficha de prueba
+publicada en Houston con logo en R2, bienvenida con enlace mágico funcional y limpieza total de los
+datos de prueba. Detalle en [`docs/ESTADO.md`](docs/ESTADO.md).
 
 ## Estructura
 

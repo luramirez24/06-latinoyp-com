@@ -180,7 +180,7 @@ const MEDIR = `(() => {
 
 const PAGINAS = [
   { nombre: 'portada', ruta: '/', sesion: false, capturas: [320, 390, 768, 1440] },
-  { nombre: 'buscar', ruta: '/buscar?zip=90011', sesion: false, capturas: [390, 1440] },
+  { nombre: 'buscar', ruta: '/buscar', sesion: false, capturas: [390, 1440] },
   { nombre: 'ficha', ruta: '/negocio/taqueria-el-buen-pastor/', sesion: true, capturas: [320, 390, 1440] },
   { nombre: 'crear-ficha', ruta: '/crear-ficha/', sesion: false, capturas: [390] },
   { nombre: 'entrar', ruta: '/entrar/', sesion: false, capturas: [390] },
@@ -210,7 +210,10 @@ try {
       continue;
     }
     await cdp.enviar('Network.clearBrowserCookies');
-    await cdp.enviar('Network.setCookie', { name: 'lyp_ubi', value: ubi, url: BASE + '/' });
+    // La portada se revisa SIN cookie de ubicación para ver el estado por defecto (Houston, TX).
+    if (pagina.nombre !== 'portada') {
+      await cdp.enviar('Network.setCookie', { name: 'lyp_ubi', value: ubi, url: BASE + '/' });
+    }
     if (pagina.sesion) {
       for (const [nombre, valor] of cookies) {
         await cdp.enviar('Network.setCookie', { name: nombre, value: valor, url: BASE + '/', httpOnly: nombre === 'lyp_sesion' });

@@ -5,14 +5,14 @@ import Icono from '../components/Icono.astro';
 import TarjetaNegocio from '../components/TarjetaNegocio.astro';
 import { leerFiltros, resolverUbicacion, urlConFiltros } from '../lib/consulta';
 import { entorno } from '../lib/entorno';
-import { textoUbicacion } from '../lib/geo';
+import { UBICACION_POR_DEFECTO, textoPildora, textoUbicacion } from '../lib/geo';
 import { buscarNegocios, destacadosDeZona, listarCategorias } from '../lib/negocios';
 
 const env = entorno();
 const db = env?.LATINOYP_DB || null;
 const url = Astro.url;
 const f = leerFiltros(url);
-const ubi = db ? await resolverUbicacion(db, Astro.cookies, f.zip, url.protocol === 'https:') : null;
+const ubi = db ? await resolverUbicacion(db, Astro.cookies, f.zip, url.protocol === 'https:') : UBICACION_POR_DEFECTO;
 
 const categorias = db ? await listarCategorias(db) : [];
 const categoriaActiva = categorias.find((c) => c.id === f.cat) || null;
@@ -82,7 +82,7 @@ const resultadosLejos =
     <h1 class="pagina-titulo">{tituloH1}</h1>
     <p class="pagina-sub">
       {resultado.total} {resultado.total === 1 ? 'negocio encontrado' : 'negocios encontrados'} {zonaTexto}.
-      {ubi ? '' : ' Elige tu ZIP Code para ordenar por cercanía.'}
+      {ubi.porDefecto ? ' Estás viendo Houston, TX por defecto: cambia tu ubicación para ordenar por tu zona.' : ''}
     </p>
 
     <div class="resultados-barra">
@@ -99,7 +99,7 @@ const resultadosLejos =
             id="q-buscar"
             name="q"
             type="search"
-            placeholder="Tacos, plomero, taller, tienda…"
+            placeholder="Plomero, tacos, mecánico…"
             autocomplete="off"
             maxlength="80"
             value={f.q}
@@ -112,11 +112,11 @@ const resultadosLejos =
           type="button"
           class="ubicacion-pill"
           data-abrir-ubicacion
-          aria-label={`Cambiar ubicación${ubi ? `: ${textoUbicacion(ubi)}` : ''}`}
+          aria-label={`Cambiar ubicación: ${textoUbicacion(ubi)}${ubi.porDefecto ? ' (ubicación por defecto)' : ''}`}
         >
           <Icono nombre="pin" tam={20} />
-          <span class="ubicacion-pill__texto">{ubi ? textoUbicacion(ubi) : 'Todo Estados Unidos'}</span>
-          <span class="ubicacion-pill__accion">{ubi ? 'Cambiar' : 'Elegir ZIP'}</span>
+          <span class="ubicacion-pill__texto">{textoPildora(ubi)}</span>
+          <span class="ubicacion-pill__accion">Cambiar</span>
         </button>
       </form>
     </div>

@@ -6,7 +6,7 @@ import ModalUbicacion from '../components/ModalUbicacion.astro';
 import Medicion from '../components/Medicion.astro';
 import { SITIO } from '../data/siteConfig';
 import { entorno } from '../lib/entorno';
-import { leerUbicacion, textoUbicacion } from '../lib/geo';
+import { leerUbicacionEfectiva, textoUbicacion } from '../lib/geo';
 import { usuarioActual } from '../lib/sesion';
 import type { Usuario } from '../lib/tipos';
 
@@ -37,13 +37,15 @@ const {
 const env = entorno();
 const db = env?.LATINOYP_DB || null;
 const usuario: Usuario | null = db ? await usuarioActual(db, Astro.cookies).catch(() => null) : null;
-const ubi = leerUbicacion(Astro.cookies);
+const ubi = leerUbicacionEfectiva(Astro.cookies);
 const sitio = (env?.SITE_URL || SITIO.url).replace(/\/+$/, '');
 const ruta = Astro.url.pathname.endsWith('/') || Astro.url.pathname.includes('.') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const urlCanonica = canonical ? new URL(canonical, sitio).href : `${sitio}${ruta}`;
 const ogAbsoluta = ogImagen ? new URL(ogImagen, sitio).href : `${sitio}/marca/og.png`;
 const listaJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
-const ubicacionTexto = ubi ? textoUbicacion(ubi) : '';
+const ubicacionTexto = ubi.porDefecto
+  ? `${ubi.ciudad}, ${ubi.estado_us} ${ubi.zip} (por defecto)`
+  : textoUbicacion(ubi);
 const seguroJsonLd = (valor: unknown) => JSON.stringify(valor).replace(/</g, '\\u003c');
 ---
 
