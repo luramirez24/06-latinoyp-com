@@ -9,7 +9,7 @@ Pantallas por dirección: **Inicio · Buscar · Ficha · Alta** (mismo contenido
 | # | Dirección | Tesis | Tipografía | Paleta |
 |---|---|---|---|---|
 | 1 | **Mercado** | La marca actual, afinada: un mercado bien editado; buscador como puesto principal y tarjeta «Hoy en Houston» | Fraunces + Hanken Grotesk | Hueso `#FAF7F1`, verde pino `#0E4A42`, terracota `#C4471F`, maíz `#F2B33D` |
-| 2 ★ | **Ruta** | Señalética de carretera de EE. UU.: zona de búsqueda, placa de milla y salida clara; la distancia es la protagonista | Bricolage Grotesque + Figtree | Verde caseta `#0B6B4F`, asfalto `#101820`, amarillo `#FFC43D`, papel `#F5F6F2` |
+| 2 ★ | **Ruta** (elegida y ajustada) | Señalética de carretera de EE. UU.: placa de milla, datos puntuales y contacto a la vista; la distancia es la protagonista | Bricolage Grotesque + Figtree | Verde caseta `#0B5E49`, asfalto `#101820`, rojo de placa `#C9243F`, papel `#F4F5F1` |
 | 3 | **Edición** | El periódico comunitario y los clasificados: primera plana de tu barrio, índice de secciones y recuadros con doble filete | Petrona + Onest | Papel prensa `#F3EFE4`, tinta `#1B1B18`, azul `#173A6B`, rojo sello `#B3261E` |
 
 Referencia de categoría: los directorios genéricos (tarjetas con sombra suave, azul corporativo, chips en píldora) y la propia página actual de LatinoYP como línea base a superar. Lecciones de `C:\www\ypmex` aplicadas a las tres direcciones:
@@ -51,12 +51,20 @@ Referencia de categoría: los directorios genéricos (tarjetas con sombra suave,
 
 ## Registro de la decisión
 
-- **Fecha:** _(pendiente)_
+- **Fecha:** 23 de diciembre de 2026
 - **Quién decide:** Luis Ramírez
-- **Dirección elegida:** _(pendiente: 1 · Mercado, 2 · Ruta ★, 3 · Edición o híbrido)_
-- **Por qué:** _(pendiente)_
-- **Alternativa descartada:** _(pendiente)_
-- **Implementación:** tras elegir, se aplica el mundo visual al sitio real (`src/styles/global.css`, componentes y `docs/DESIGN.md`), se corre `npm run check`, `npm run qa`, `node scripts/qa-visual.mjs --capturas`, `npm run qa:marca` y `npm run deploy`.
+- **Dirección elegida:** **2 · Ruta ★**, con ajustes de dirección de arte (no híbrido con 1 ni 3)
+- **Por qué:** mejor equilibrio entre carácter propio y utilidad; las millas como gesto de firma y el contacto a la vista. El cliente pidió tres correcciones antes de implementar: (1) quitar el amarillo por otra combinación, (2) reforzar la intención móvil (alineaciones, pastillas, ubicación de datos: en 3 segundos quién eres, qué haces y cómo te contacto), (3) reducir texto en portada y secciones porque quien busca negocios decide con datos puntuales.
+- **Alternativa descartada:** 1 · Mercado (continuidad, poca diferenciación) y 3 · Edición (más densidad y foco editorial).
+- **Estado:** ajustes aplicados en los mockups de `direccion-2/` y capturas actualizadas. **Pendiente:** portar el mundo visual al sitio real (`src/styles/global.css`, componentes, `docs/DESIGN.md`) y correr `npm run check`, `npm run qa`, `node scripts/qa-visual.mjs --capturas`, `npm run qa:marca` y `npm run deploy`.
+
+## Ajustes aplicados a la dirección 2 (23 dic 2026)
+
+1. **Paleta sin amarillo:** verde caseta `#0B5E49` (principal), asfalto `#101820` (texto, cabecera, barra fija), **rojo de placa `#C9243F`** (placa de milla, CTA, filetes) y papel `#F4F5F1`. El rojo queda reservado a la placa de milla y a las acciones; el cuerpo respira en blanco y verde.
+2. **Portada con menos texto:** se quitó el párrafo de apoyo, la línea “Prueba: …” y el párrafo del CTA de dueños. Quedan: titular “¿Qué necesitas **hoy?**” (con “hoy?” en placa blanca), lema en una línea, buscador, placa de ubicación, 3 filtros, 5 categorías en cuadrícula de 2 columnas (en vez de 8 píldoras envueltas), Destacados y 4 negocios cercanos.
+3. **Contacto en 3 segundos:** cada tarjeta lleva botones **WhatsApp** (verde) y **Llamar** (contorno, 44 px) en su pie. En la ficha móvil lo primero que se ve es: nombre, categoría, dirección, “Abierto ahora · Cierra 10:00 PM”, “Desde $12” y la placa de milla; la barra fija de 5 acciones (Guardar · WhatsApp · Llamar · Cómo llegar · Compartir) está siempre visible. La tarjeta lateral de contacto se reserva a escritorio.
+4. **Móvil más limpio:** cabecera con CTA corto “+ Agregar” por debajo de 620 px (sin partir la marca), migas ocultas en la ficha móvil, tarjeta con la placa de milla arriba a la derecha (el título recupera todo el ancho), una línea de descripción por negocio, horario plegable nativo y dedos de 44 px en filtros, categorías y acciones.
+5. **Otras secciones:** Buscar usa una línea de conteo (“3 negocios en Houston, TX 77023 · ordenados por cercanía · Cambiar ubicación”); Alta reduce a “Gratis y sin tarjeta. Publicas en 2 minutos.” y un formulario más corto; pie con menos enlaces y sin párrafo largo.
 
 ## Notas de revisión
 
@@ -64,4 +72,5 @@ Referencia de categoría: los directorios genéricos (tarjetas con sombra suave,
 - **QA de desbordes:** `node mockups/v3/revisar.mjs` revisa 12 páginas × 7 anchos (320, 360, 390, 430, 768, 1024, 1440): sin desbordes horizontales. Capturas en `mockups/v3/capturas/`.
 - **Detector Impeccable (`impeccable detect`):**
   - Corregido: encabezados saltados en Buscar (ahora `<h2>` de conteo), contraste de WhatsApp (verde `#1A7A45`, 5.4:1), gris de texto suave y placeholders, textos funcionales por debajo de 11 px, hover azul sobre azul en el CTA de Edición, “kicker” sobre el H1 en Ruta y Edición, franjas decorativas en los marcadores de foto (ahora tono plano) y el CTA cortado de la cabecera de Edición en móvil.
-  - Waivers conscientes de mundo visual: **Mercado** usa Fraunces, fondo hueso e itálica serif porque es la identidad vigente del producto (el “clúster crema + serif” es aquí continuidad de marca, no default); **Edición** usa papel prensa y titular con itálica serif por su mundo de periódico; los avisos de contraste sobre gradientes en **Ruta** y **Mercado** son falsos positivos del muestreo de gradientes (el texto descansa sobre verde oscuro/asfalto, con contraste real ≥ 4.5:1 en texto normal y ≥ 3:1 en titulares); el filete inferior ámbar del panel de ficha en **Ruta** es la “base de señal” deliberada del mundo.
+  - Waivers conscientes de mundo visual: **Mercado** usa Fraunces, fondo hueso e itálica serif porque es la identidad vigente del producto (el “clúster crema + serif” es aquí continuidad de marca, no default); **Edición** usa papel prensa y titular con itálica serif por su mundo de periódico; los avisos de contraste sobre gradientes en **Ruta** y **Mercado** son falsos positivos del muestreo de gradientes (el texto descansa sobre verde oscuro/asfalto, con contraste real ≥ 4.5:1 en texto normal y ≥ 3:1 en titulares); el filete inferior rojo del panel de ficha en **Ruta** es la “base de señal” deliberada del mundo.
+  - **Ruta ajustada:** 10 avisos del detector, todos de contraste sobre gradientes (falsos positivos) salvo `border-accent-on-rounded` en el filete rojo del panel de ficha (waiver de mundo). QA de desbordes en verde en las 13 páginas × 7 anchos.

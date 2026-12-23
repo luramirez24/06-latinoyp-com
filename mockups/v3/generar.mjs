@@ -239,61 +239,63 @@ const d1 = {
 /* ================================================================== */
 const d2 = {
   header: () => `<header class="h2"><div class="wrap h2-in">
-  <a class="h2-logo" href="inicio.html"><span class="h2-escudo" aria-hidden="true">YP</span>LatinoYP<span class="h2-punto">.com</span></a>
+  <a class="h2-logo" href="inicio.html"><span class="h2-escudo" aria-hidden="true">YP</span><span class="h2-marca">LatinoYP<span class="h2-punto">.com</span></span></a>
   <nav class="h2-nav" aria-label="Principal"><a href="buscar.html">Buscar</a><a href="inicio.html#secciones">Secciones</a><a href="alta.html">Para negocios</a></nav>
-  <a class="btn-2" href="alta.html">+ Agregar mi negocio</a>
+  <a class="btn-2" href="alta.html">+ Agregar<span class="largo"> mi negocio</span></a>
 </div></header>`,
   footer: () => `<footer class="f2"><div class="wrap">
   <div class="f2-grid">
-    <div><p class="f2-marca">Latino<span>YP</span><small>.com</small></p><p class="f2-lema">${LEMA}</p><p class="f2-txt">Directorio de negocios latinos en Estados Unidos. Busca por ZIP Code, encuentra cerca de ti y contacta sin registrarte.</p></div>
-    <div><h3>Directorio</h3><ul><li><a href="buscar.html">Buscar negocios</a></li><li><a href="inicio.html#secciones">Secciones</a></li><li><a href="../index.html">Índice de propuestas</a></li></ul></div>
+    <div><p class="f2-marca">Latino<span>YP</span><small>.com</small></p><p class="f2-lema">${LEMA}</p></div>
+    <div><h3>Directorio</h3><ul><li><a href="buscar.html">Buscar negocios</a></li><li><a href="inicio.html#secciones">Secciones</a></li></ul></div>
     <div><h3>Para dueños</h3><ul><li><a href="alta.html">Agregar mi negocio</a></li><li><a href="../index.html">Planes y apoyos</a></li></ul></div>
-    <div><h3>Legal y ayuda</h3><ul><li><a href="../index.html">Términos de uso</a></li><li><a href="../index.html">Aviso de privacidad</a></li><li><a href="../index.html">Cancelaciones y reembolsos</a></li><li><a href="mailto:soporte@latinoyp.com">soporte@latinoyp.com</a></li></ul></div>
+    <div><h3>Legal y ayuda</h3><ul><li><a href="../index.html">Términos y privacidad</a></li><li><a href="mailto:soporte@latinoyp.com">soporte@latinoyp.com</a></li></ul></div>
   </div>
-  <div class="f2-legal"><span>${COPY}</span><span>Tu ubicación: Houston, TX 77023 (por defecto) · <button type="button" class="linkbtn">Cambiar ubicación</button></span></div>
+  <div class="f2-legal"><span>${COPY}</span><span>Tu ubicación: Houston, TX 77023 · <button type="button" class="linkbtn">Cambiar</button></span></div>
 </div></footer>`,
-  card: (n, { dest = false } = {}) => `<article class="t2${dest ? ' t2--dest' : ''}">
-  <div class="t2-milla" aria-label="A ${e(n.dist)} millas"><strong>${e(n.dist)}</strong><span>MI</span></div>
-  <div class="t2-body">
-    <div class="t2-top"><h3><a href="ficha.html">${e(n.nombre)}</a></h3>${dest ? '<span class="t2-dest">Destacado</span>' : ''}</div>
-    <p class="t2-meta">${e(n.cat)} <span>·</span> ${e(n.precio)}</p>
-    <p class="t2-desc">${e(n.desc)}</p>
-    <p class="t2-pie">${n.abierto ? `<span class="abierto"><i></i>Abierto ahora · cierra ${e(n.cierre)}</span>` : `<span class="cerrado"><i></i>Cerrado · ${e(n.detalle)}</span>`}${n.domicilio ? '<span class="etq">A domicilio</span>' : ''}${n.apoyo ? '<span class="etq etq-apoyo">☕ Apoya la comunidad</span>' : ''}</p>
+  card: (n, { dest = false } = {}) => `<article class="t2">
+  <div class="t2-cabeza">
+    <h3><a href="ficha.html">${e(n.nombre)}</a></h3>
+    <div class="t2-milla" aria-label="A ${e(n.dist)} millas"><strong>${e(n.dist)}</strong><span>MI</span></div>
+  </div>
+  <p class="t2-meta">${dest ? '<span class="t2-dest">Destacado</span>' : ''}<span>${e(n.cat)}</span><span aria-hidden="true">·</span><span>${e(n.precio)}</span></p>
+  <p class="t2-desc">${e(d2.DESC[n.ini] || n.desc)}</p>
+  <p class="t2-pie">${n.abierto ? '<span class="abierto"><i></i>Abierto ahora</span>' : '<span class="cerrado"><i></i>Cerrado</span>'}${n.domicilio ? '<span class="etq">A domicilio</span>' : ''}${n.apoyo ? '<span class="etq etq-apoyo">☕ Apoya la comunidad</span>' : ''}</p>
+  <div class="t2-acciones">
+    <button type="button" class="acc-wa">${ico('whatsapp', 18)}<span>WhatsApp</span></button>
+    <button type="button" class="acc-tel">${ico('telefono', 18)}<span>Llamar</span></button>
   </div>
 </article>`,
   inicio: () => `${d2.header()}<main id="contenido">
 <section class="d2-hero"><div class="wrap">
-  <h1>¿Qué necesitas <em>hoy</em>?</h1>
+  <h1>¿Qué necesitas <em>hoy?</em></h1>
   <p class="d2-lema">${LEMA}</p>
-  <p class="d2-lead">Encuentra negocios cerca de ti en Houston y en todo Estados Unidos. Busca por ZIP Code y contacta por WhatsApp, llamada o SMS sin registrarte.</p>
-  <form class="d2-busca" action="buscar.html" method="get" role="search">
-    ${ico('search', 22)}<label class="sr" for="q1">Qué buscas</label><input id="q1" name="q" type="search" placeholder="Ej. Plomero, tacos, mecánico en Houston…"><button class="btn-2" type="submit">Buscar</button>
-  </form>
-  <p class="d2-placa">${ico('pin', 16)}<span>Zona de búsqueda</span><strong>Houston, TX · 77023</strong><button type="button" class="d2-cambiar">Cambiar</button></p>
-  <div class="d2-chips" id="secciones" aria-label="Filtros y secciones">${chips('chip2')}</div>
+  <form class="d2-busca" action="buscar.html" method="get" role="search">${ico('search', 22)}<label class="sr" for="q1">Qué buscas</label><input id="q1" name="q" type="search" placeholder="Ej. Plomero, tacos, mecánico en Houston…"><button class="btn-2" type="submit">Buscar</button></form>
+  <p class="d2-placa">${ico('pin', 16)}<strong>Houston, TX 77023</strong><button type="button" class="d2-cambiar">Cambiar</button></p>
+  <div class="d2-chips">${FILTROS.map(([i, t]) => `<a class="chip2" href="buscar.html">${ico(i, 16)}<span>${e(t)}</span></a>`).join('')}</div>
 </div></section>
-<section class="wrap bloque"><div class="bloque-cab"><h2>Destacados en tu zona</h2><span class="nota">${ico('info', 16)} Pagan por aparecer aquí</span></div><div class="rejilla-2">${DESTACADOS.map((n) => d2.card(n, { dest: true })).join('')}</div></section>
-<section class="wrap bloque"><div class="bloque-cab"><h2>Negocios cerca de Houston, TX</h2><a class="ver" href="buscar.html">Ver todos</a></div><div class="rejilla-2">${CERCANOS.map((n) => d2.card(n)).join('')}</div></section>
-<section class="wrap"><div class="d2-banda"><div><h2>¿Tienes un negocio? Tu ficha es gratis.</h2><p>Publícala en 2 minutos, sin tarjeta de crédito. Aparece cuando alguien busque lo que vendes en tu ZIP Code.</p></div><a class="btn-2" href="alta.html">Agregar mi negocio</a></div></section>
+<nav class="wrap d2-cats" id="secciones" aria-label="Categorías">${CATS.map(([i, t]) => `<a class="cat2" href="buscar.html">${ico(i, 20)}<span>${e(t.replace(' / Antojitos', '').replace(' / Mecánica', '').replace(' / Handyman', ''))}</span></a>`).join('')}</nav>
+<section class="wrap bloque"><div class="bloque-cab"><h2>Destacados</h2><span class="nota">${ico('info', 15)} Pagan por aparecer aquí</span></div><div class="rejilla-2">${DESTACADOS.map((n) => d2.card(n, { dest: true })).join('')}</div></section>
+<section class="wrap bloque"><div class="bloque-cab"><h2>Negocios cerca de ti</h2><a class="ver" href="buscar.html">Ver todos</a></div><div class="rejilla-2">${[NEG.abarrotes, NEG.panaderia, NEG.llantas, NEG.flor].map((n) => d2.card(n)).join('')}</div></section>
+<section class="wrap"><div class="d2-banda"><h2>¿Tienes un negocio? Tu ficha es gratis.</h2><a class="btn-2" href="alta.html">Agregar mi negocio</a></div></section>
 </main>${d2.footer()}`,
   buscar: () => `${d2.header()}<main id="contenido" class="wrap pagina">
   <nav class="migas" aria-label="Miga de pan"><a href="inicio.html">Inicio</a> / Buscar</nav>
   <h1 class="p-titulo">Resultados para «tacos»</h1>
-  <p class="p-sub">3 negocios encontrados en <strong>Houston, TX 77023</strong>. Estás viendo Houston, TX por defecto: <button type="button" class="linkbtn">cambia tu ubicación</button> para ordenar por tu zona.</p>
+  <p class="p-sub"><strong>3</strong> negocios en <strong>Houston, TX 77023</strong> · ordenados por cercanía · <button type="button" class="linkbtn">Cambiar ubicación</button></p>
   <form class="d2-busca d2-busca--pag" action="buscar.html" method="get" role="search">${ico('search', 20)}<label class="sr" for="q2">Qué buscas</label><input id="q2" name="q" type="search" value="tacos"><button class="btn-2" type="submit">Buscar</button></form>
   <div class="d2-chips d2-chips--pag">${chips('chip2', 'Comida / Antojitos')}</div>
-  <h2 class="res-cuenta"><b>3</b> resultados · ordenados por cercanía</h2>
+  <h2 class="sr">Negocios encontrados</h2>
   <div class="rejilla-2">${RESULTADOS.map((n) => d2.card(n, { dest: !!n.dest })).join('')}</div>
-  <p class="d2-ayuda">¿Tienes un negocio y no apareces? <a href="alta.html">Agrégalo gratis en 2 minutos</a>.</p>
+  <p class="d2-ayuda">¿Tienes un negocio? <a href="alta.html">Agrégalo gratis</a>.</p>
 </main>${d2.footer()}`,
-  ficha: () => `${d2.header()}<main id="contenido" class="wrap pagina">
+  ficha: () => `${d2.header()}<main id="contenido" class="wrap pagina pagina-ficha">
   <nav class="migas" aria-label="Miga de pan"><a href="inicio.html">Inicio</a> / <a href="buscar.html">Comida / Antojitos</a> / Taquería El Sol de Houston</nav>
   <header class="f2-panel">
     <div class="f2-panel-txt">
       <h1>Taquería El Sol de Houston</h1>
       <p class="f2-ruta">${ico('comida', 16)} Comida / Antojitos</p>
-      <p class="f2-panel-meta">${ico('pin', 16)} Houston, TX 77023 · a 0.8 mi de Houston, TX</p>
-      <p class="f2-panel-estado"><span class="abierto"><i></i>Abierto ahora</span><span>Cierra a las 10:00 PM</span><span>Desde $12</span></p>
+      <p class="f2-panel-meta">${ico('pin', 16)} 1001 Navigation Blvd · Houston, TX 77023</p>
+      <p class="f2-panel-estado"><span class="abierto"><i></i>Abierto ahora</span><span>Cierra 10:00 PM</span><span class="f2-precio">Desde $12</span></p>
     </div>
     <div class="f2-panel-milla" aria-label="A 0.8 millas"><strong>0.8</strong><span>MI</span></div>
   </header>
@@ -301,9 +303,9 @@ const d2 = {
   <div class="ficha-grid">
     <article>
       <p class="f2-desc">Tacos al pastor, quesabirria y antojitos hechos al momento en el East End.</p>
-      <section class="f2-bloque"><h2>Quiénes somos</h2><p>${SOBRE}</p></section>
-      <section class="f2-bloque"><h2>Fotos</h2><div class="f2-fotos"><div class="foto-ph" role="img" aria-label="Foto pendiente: fachada del negocio"><span>Fachada</span></div><div class="foto-ph" role="img" aria-label="Foto pendiente: platillo de la casa"><span>Platillo</span></div><div class="foto-ph" role="img" aria-label="Foto pendiente: interior del local"><span>Interior</span></div></div></section>
       <details class="f2-horario"><summary><span>${ico('reloj', 18)} Hoy: <strong>9:00 AM – 10:00 PM</strong></span><span class="f2-ver">Ver la semana</span></summary><table><caption class="sr">Horario de atención</caption><tbody>${HORARIO.map(([d, h], i) => `<tr${i === 0 ? ' class="hoy"' : ''}><th scope="row">${d}</th><td>${h}</td></tr>`).join('')}</tbody></table></details>
+      <section class="f2-bloque"><h2>Quiénes somos</h2><p>Taquería familiar del East End. Especialidad: pastor al trompo y quesabirria. Aceptamos efectivo y tarjeta.</p></section>
+      <section class="f2-bloque"><h2>Fotos</h2><div class="f2-fotos"><div class="foto-ph" role="img" aria-label="Foto pendiente: fachada del negocio"><span>Fachada</span></div><div class="foto-ph" role="img" aria-label="Foto pendiente: platillo de la casa"><span>Platillo</span></div><div class="foto-ph" role="img" aria-label="Foto pendiente: interior del local"><span>Interior</span></div></div></section>
       <section class="f2-bloque"><h2>Información</h2><ul class="f2-info"><li>${ico('pin', 18)}<span>1001 Navigation Blvd, Houston, TX 77023</span></li><li>${ico('telefono', 18)}<span>(713) 555-0101</span></li></ul><p class="f2-reporte">¿Datos incorrectos? <a href="../index.html">Repórtala aquí</a>.</p></section>
     </article>
     <aside class="f2-contacto" aria-label="Contacto">
@@ -312,11 +314,11 @@ const d2 = {
       <button type="button" class="btn-llamar">${ico('telefono', 18)} Llamar (713) 555-0101</button>
       <button type="button" class="btn-linea">${ico('sms', 18)} Enviar SMS</button>
       <button type="button" class="btn-linea">${ico('ruta', 18)} Cómo llegar</button>
-      <p class="nota-contacto">Contacto directo, sin registro ni intermediarios.</p>
+      <p class="nota-contacto">Contacto directo, sin registro.</p>
     </aside>
   </div>
 </main>
-<div class="barra-fija barra-fija--2" role="group" aria-label="Contacto rápido">
+<div class="barra-fija" role="group" aria-label="Contacto rápido">
   <button type="button" class="bf-2">${ico('estrella', 20)}<span>Guardar</span></button>
   <button type="button" class="bf-2 bf-wa">${ico('whatsapp', 20)}<span>WhatsApp</span></button>
   <button type="button" class="bf-2">${ico('telefono', 20)}<span>Llamar</span></button>
@@ -326,12 +328,12 @@ const d2 = {
   alta: () => `${d2.header()}<main id="contenido" class="wrap pagina pagina-angosta">
   <div class="pasos" aria-label="Pasos del alta"><span class="paso paso--on"><b>1</b> Verifica tu correo</span><span class="paso"><b>2</b> Datos de tu negocio</span><span class="paso"><b>3</b> ¡Publicada!</span></div>
   <h1 class="p-titulo">Agrega tu negocio gratis</h1>
-  <p class="p-sub">En 2 minutos y sin tarjeta de crédito. Primero confirma que el correo es tuyo.</p>
+  <p class="p-sub">Gratis y sin tarjeta. Publicas en 2 minutos.</p>
   <div class="alta-grid">
     <form class="f2-form" action="inicio.html" method="get">
-      <h2>Paso 1 · Verifica tu correo</h2>
+      <h2>Verifica tu correo</h2>
       <div class="campo"><label for="a1-nombre">Tu nombre</label><input id="a1-nombre" name="nombre" type="text" placeholder="Ej. María López"></div>
-      <div class="campo"><label for="a1-correo">Correo electrónico</label><input id="a1-correo" name="correo" type="email" placeholder="tucorreo@ejemplo.com"><p class="ayuda">Ahí te llega un código de 6 dígitos. Si no lo ves, revisa spam o promociones.</p></div>
+      <div class="campo"><label for="a1-correo">Correo electrónico</label><input id="a1-correo" name="correo" type="email" placeholder="tucorreo@ejemplo.com"><p class="ayuda">Te enviamos un código de 6 dígitos.</p></div>
       <button class="btn-2" type="submit">Enviar código</button>
       <p class="ayuda">¿Ya tienes cuenta? <a href="inicio.html">Entra aquí</a>.</p>
     </form>
@@ -345,6 +347,17 @@ const d2 = {
     </aside>
   </div>
 </main>${d2.footer()}`,
+};
+d2.DESC = {
+  TS: 'Tacos al pastor, quesabirria y antojitos.',
+  PE: 'Pan dulce, pasteles por encargo y bolillos.',
+  LM: 'Abarrotes, tortillas a mano y cremería.',
+  LP: 'Carnitas, suadero y al pastor.',
+  TG: 'Barbacoa, quesadillas y consomé.',
+  LR: 'Llantas, alineación, balanceo y frenos.',
+  CR: 'Hojalatería, pintura y golpes.',
+  HC: 'Reparaciones del hogar y plomería menor.',
+  FM: 'Uñas, corte, tinte y peinados.',
 };
 
 /* ================================================================== */
