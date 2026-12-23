@@ -30,10 +30,15 @@ por **WhatsApp, llamada o SMS** sin registro. El molde visual y funcional es la 
 
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
 - **Fase 1 (MVP público + alta de fichas + panel del dueño):** completa y probada en local
-  (`npm run check` y `npm run build` limpios; 81 pruebas HTTP; 7 anchos sin desbordes).
+  (`npm run check` 0 errores / 0 warnings / 0 hints, `npm run build` limpio, 88 pruebas HTTP, 7 anchos
+  sin desbordes).
+- **Infraestructura Cloudflare:** D1 `latinoyp_db` creada con migraciones y **40,977 ZIP cargados en
+  remoto**; bucket R2 `latinoyp-publico` creado; Worker `latinoyp-com` desplegado como preview en
+  **https://latinoyp-com.luramirez24.workers.dev**; secretos `APP_SECRET`, `AWS_ACCESS_KEY_ID` y
+  `AWS_SECRET_ACCESS_KEY` cargados. **Falta `RESEND_API_KEY` y el deploy final con el dominio
+  `latinoyp.com`** (rutas ya declaradas en `wrangler.jsonc`).
 - **Fase 2 (Stripe, reseñas, favoritos con cuenta, recordatorio mensual):** pendiente.
-- **Fase 3 (SuperAdmin, importación, despliegue a producción):** pendiente. Detalle en
-  [`docs/ESTADO.md`](docs/ESTADO.md).
+- **Fase 3 (SuperAdmin, importación, lanzamiento):** pendiente. Detalle en [`docs/ESTADO.md`](docs/ESTADO.md).
 
 ## Entorno local (Windows)
 

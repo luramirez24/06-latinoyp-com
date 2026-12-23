@@ -5,8 +5,8 @@
   "d1_databases": [
     {
       "binding": "LATINOYP_DB",
-      "database_name": "latinoyp_db"
-      // "database_id": "<se agrega al crear la base con: npx wrangler d1 create latinoyp_db>"
+      "database_name": "latinoyp_db",
+      "database_id": "084ff44f-6d83-4541-a9e7-0ddb20b4b86f"
     }
   ],
   "r2_buckets": [
@@ -15,6 +15,7 @@
       "bucket_name": "latinoyp-publico"
     }
   ],
+  // Dominio público. Se publica con el deploy final (cuando RESEND_API_KEY esté configurado).
   "routes": [
     { "pattern": "latinoyp.com", "custom_domain": true },
     { "pattern": "www.latinoyp.com", "custom_domain": true }

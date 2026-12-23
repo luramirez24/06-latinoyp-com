@@ -4,12 +4,20 @@ Documento de arranque para la siguiente sesión. Qué está hecho, qué se prob�
 
 ## Resumen
 
-- **Fases 0 y 1 completas y verificadas en local.** El sitio compila, pasa `astro check` sin errores
-  ni warnings, pasa 81 pruebas HTTP y no tiene desbordes horizontales en 7 anchos (320–1440 px).
-- **Falta para producción:** sesión de Cloudflare (`wrangler login`), crear D1/R2, cargar ZIPs,
-  secretos (`APP_SECRET`, `RESEND_API_KEY`, llaves AWS SES), deploy y pruebas de humo reales.
+- **Fases 0 y 1 completas y verificadas.** El sitio compila, pasa `astro check` sin errores ni
+  warnings (0 hints), pasa **88 pruebas HTTP** y no tiene desbordes horizontales en 7 anchos (320–1440 px).
+- **Infraestructura de Cloudflare ya provisionada:** D1 `latinoyp_db` con migraciones aplicadas y
+  **40,977 ZIP cargados en remoto** (0 fichas reales aún), R2 `latinoyp-publico`, Worker
+  `latinoyp-com` desplegado en **https://latinoyp-com.luramirez24.workers.dev** (preview sin dominio),
+  secretos `APP_SECRET`, `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` configurados.
+- **Falta para abrir latinoyp.com:** `RESEND_API_KEY` (el cliente aún no lo ha proporcionado) y
+  hacer el deploy final con las rutas del dominio (ya declaradas en `wrangler.jsonc`).
 - **Fase 2 (Stripe, reseñas, cron SES) y Fase 3 (SuperAdmin)** están diseñadas y con esquema listo,
   pero no programadas.
+
+> **Ojo con la D1 local:** al agregar `database_id` real en `wrangler.jsonc`, Miniflare cambió de
+> archivo local y la base local quedó vacía. Hay que repetir `npm run db:local`, `npm run zips`
+> (o `npx wrangler d1 execute latinoyp_db --local --file=.datos/zips.sql`) y `npm run seed:local`.
 
 ## Lo que quedó construido (Fase 0 + Fase 1)
 
@@ -39,7 +47,7 @@ Documento de arranque para la siguiente sesión. Qué está hecho, qué se prob�
 - `npm run build`: **OK** (Worker compilado en `dist/`).
 - `npm run qa-marca`: **OK** (sin la frase de marca prohibida en `src/`, `public/`, `migrations/`,
   `scripts/` y `dist/`).
-- `npm run qa`: **81 pruebas aprobadas, 0 fallas** (incluye higiene HTML: `lang="es-US"`, `<img>`
+- `npm run qa`: **88 pruebas aprobadas, 0 fallas** (incluye higiene HTML: `lang="es-US"`, `<img>`
   con `alt`, sin `src=""`/`href=""`, sin IDs duplicados, sin “km”, “MXN”, “facturan” ni “colonia”).
 - `node scripts/qa-visual.mjs --capturas`: **7 páginas × 7 anchos (320, 360, 390, 430, 768, 1024,
   1440) sin desbordes horizontales**; capturas en `docs/capturas/`.
@@ -74,28 +82,47 @@ Documento de arranque para la siguiente sesión. Qué está hecho, qué se prob�
 - **Privacidad de la métrica:** vistas y clics son contadores agregados por negocio y día; no hay
   cookies de analítica ni píxeles.
 
-## Pendiente inmediato (despliegue)
+## Despliegue: lo que ya se hizo (22 dic, noche)
 
-1. **Cloudflare:** `npx wrangler login` (se abre el navegador; la sesión de este equipo no está
-   autenticada). Luego:
-   - `npx wrangler d1 create latinoyp_db` → pegar `database_id` en `wrangler.jsonc`.
-   - `npx wrangler r2 bucket create latinoyp-publico` (opcional: conectar dominio `media.latinoyp.com`
-     y poner `MEDIA_URL` en `wrangler.jsonc`).
-   - `npx wrangler d1 migrations apply latinoyp_db --remote`.
-   - `node scripts/importar-zips.mjs --remote` (40,977 ZIP; ~2.6 MB).
-   - Secretos: `APP_SECRET` (generar 32 bytes aleatorios), `RESEND_API_KEY` (**falta que el cliente
-     lo proporcione**), `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` (SES; el cliente ya los pasó;
-     **recomendar rotarlos** porque se compartieron por chat).
-   - `npm run deploy` (rutas `latinoyp.com` y `www.latinoyp.com` ya declaradas en `wrangler.jsonc`;
-     `www` redirige al apex por middleware).
-2. **Prueba de humo real:** `/api/salud`, pedir código real (Resend) y confirmar que llega a bandeja,
-   publicar una ficha real, subir logo/foto (R2), revisar `robots.txt`, `sitemap.xml`, canónicas y
-   enviar el sitemap a Search Console.
-3. **Legal:** sustituir en términos y aviso de privacidad el titular y dirección postal
+- `npx wrangler login` autorizado en el navegador (cuenta `luramirez24@gmail.com`,
+  Account ID `c67c4847eccc670fb22769c1857072cd`).
+- **D1:** `latinoyp_db` creada (`database_id` `084ff44f-6d83-4541-a9e7-0ddb20b4b86f` en `wrangler.jsonc`);
+  migraciones 0001 y 0002 aplicadas en remoto; `node scripts/importar-zips.mjs --remote` cargó
+  **40,977 ZIP** (BD remota ~4.35 MB; 0 negocios, 5 categorías).
+- **R2:** bucket `latinoyp-publico` creado.
+- **Worker:** `latinoyp-com` desplegado primero en **https://latinoyp-com.luramirez24.workers.dev**
+  (las rutas del dominio se dejaron comentadas en el archivo solo durante ese deploy y ya están
+  restauradas en `wrangler.jsonc`, pendientes de aplicarse en el deploy final).
+- **Secretos configurados en el Worker:** `APP_SECRET` (generado, 48 bytes), `AWS_ACCESS_KEY_ID`,
+  `AWS_SECRET_ACCESS_KEY`. **No** se configuró `RESEND_API_KEY` porque no se ha proporcionado.
+- **Prueba de humo en workers.dev:** `/api/salud` 200; `/` 200 (15 KB, CSS 31.7 KB, fuente y
+  favicon 200); `/buscar?zip=90011` 200 con “Los Angeles, CA 90011” y estado vacío “El directorio
+  está arrancando”; `/categoria/comida-antojitos/` 200; `/negocio/no-existe/` 404; `/mi-negocio/`
+  303 → `/entrar`; `robots.txt` y `sitemap.xml` 200; cabeceras de seguridad presentes; honeypot en
+  producción responde `{"ok":true}`; pedir código sin Resend responde **502** (no filtra código).
+- **Seguridad:** las llaves de SES se compartieron por chat; se recomienda **rotarlas** en AWS IAM
+  y volver a cargarlas con `npx wrangler secret put AWS_SECRET_ACCESS_KEY`.
+
+## Pendiente inmediato para abrir latinoyp.com
+
+1. **`RESEND_API_KEY`:** cargarlo con `npx wrangler secret put RESEND_API_KEY` (o pegarlo en
+   `.dev.vars` para probar en local). Sin él, `/api/codigo` y `/api/entrar/enlace` responden 502 en
+   producción. Verificar que el dominio `tuwebeconomica.com` esté verificado en Resend y que
+   `notificaciones@tuwebeconomica.com` pueda enviar.
+2. **Deploy final con dominio:** `npm run deploy` (las rutas `latinoyp.com` y `www.latinoyp.com` ya
+   están activas en `wrangler.jsonc`; `www` redirige al apex por middleware). Verificar certificado,
+   `https://latinoyp.com/api/salud` y `https://www.latinoyp.com` → 301.
+3. **Prueba de humo real con Resend:** pedir código real, confirmar que llega a bandeja (no spam),
+   verificar remitente y `reply_to`; publicar una ficha real de prueba, subir logo/foto (R2),
+   confirmar correo de bienvenida con enlace mágico y borrar/ocultar la ficha de prueba.
+4. **Opcional recomendado:** conectar `media.latinoyp.com` al bucket R2 y poner `MEDIA_URL` en
+   `wrangler.jsonc` (hoy las imágenes se sirven por `/media/…` desde el Worker).
+5. **Legal:** sustituir en términos y aviso de privacidad el titular y dirección postal
    (`<!-- PENDIENTE LEGAL -->`), y llenar `SITIO.direccionPostal` para el pie de los correos promocionales.
-4. `ADMIN_EMAILS` en `wrangler.jsonc`: correo(s) del equipo que tendrán rol `admin` en Fase 3.
-5. `RESEND_FROM`: hoy queda `LatinoYP <notificaciones@tuwebeconomica.com>`; cuando `latinoyp.com`
+6. `ADMIN_EMAILS` en `wrangler.jsonc`: correo(s) del equipo que tendrán rol `admin` en Fase 3.
+7. `RESEND_FROM`: hoy queda `LatinoYP <notificaciones@tuwebeconomica.com>`; cuando `latinoyp.com`
    tenga reputación en Resend se puede cambiar a un remitente `@latinoyp.com`.
+8. Enviar `https://latinoyp.com/sitemap.xml` a Search Console cuando el dominio esté activo.
 
 ## Fase 2 (siguiente sesión): Stripe + comunidad
 

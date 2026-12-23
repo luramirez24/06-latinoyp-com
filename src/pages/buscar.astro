@@ -184,11 +184,19 @@ const resultadosLejos =
         </>
       ) : (
         <div class="vacio">
-          <h3>{f.q ? `Sin resultados para «${f.q}»` : 'No encontramos negocios con esos filtros'}</h3>
+          <h3>
+            {f.q
+              ? `Sin resultados para «${f.q}»`
+              : hayAlgunFiltro
+                ? 'No encontramos negocios con esos filtros'
+                : 'El directorio está arrancando'}
+          </h3>
           <p>
             {f.q
               ? 'Prueba con otra palabra (por ejemplo «tacos», «plomero» o «taller»), quita algún filtro o revisa tu ubicación.'
-              : 'Prueba quitando un filtro o cambiando tu ZIP Code.'}
+              : hayAlgunFiltro
+                ? 'Prueba quitando un filtro o cambiando tu ZIP Code.'
+                : 'Todavía no hay fichas publicadas aquí. Si tienes un negocio, esta es tu oportunidad de aparecer primero.'}
           </p>
           <div class="vacio__acciones">
             {hayAlgunFiltro && <a class="boton boton--primario" href="/buscar">Ver todos los negocios</a>}
