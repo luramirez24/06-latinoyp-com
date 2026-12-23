@@ -214,13 +214,12 @@ const buscarVacio = documento('buscar-vacio', 'Sin resultados para «tapicero» 
       ${ico('search', 20)}<label class="sr" for="q-buscar">Buscar negocios</label><input id="q-buscar" name="q" type="search" value="tapicero"><button class="btn-buscar" type="submit">Buscar</button>
     </form>
   </section>
-  ${pastillas()}
   <section class="wrap pag-vacio">
     <div class="vacio">
       <div>
         <p class="vacio-kicker">Sin resultados en tu zona</p>
         <h2>No encontramos «tapicero» en 77023 ni a 10 mi.</h2>
-        <p class="vacio-txt">Amplía el radio de búsqueda o invita a un negocio que conozcas. Tu búsqueda nos ayuda a detectar qué servicios faltan en tu zona.</p>
+        <p class="vacio-txt">Tu búsqueda nos ayuda a detectar qué servicios faltan en tu zona.</p>
         <div class="vacio-acciones">
           <a class="btn-pill btn-pill--acento" href="buscar.html">Ampliar a 25 mi</a>
           <a class="btn-pill" href="buscar.html">Ampliar a 50 mi</a>
@@ -228,7 +227,7 @@ const buscarVacio = documento('buscar-vacio', 'Sin resultados para «tapicero» 
       </div>
       <div class="vacio-comparte">
         <h3>¿Conoces un negocio que sí lo haga?</h3>
-        <p class="vacio-txt">Compártele este texto o publícalo tú en 2 minutos.</p>
+        <p class="vacio-txt">Compártele a un amigo o publica tu negocio en 2 minutos.</p>
         <div class="vacio-acciones">
           <a class="btn-pill" href="https://wa.me/?text=${encodeURIComponent(SHARE)}" target="_blank" rel="noopener">${ico('whatsapp', 16)} Invitar a un negocio amigo</a>
           <a class="btn-pill" href="#">+ Agregar mi negocio</a>
