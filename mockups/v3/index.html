@@ -95,11 +95,11 @@
         <div class="card__body">
           <span class="kicker">Dirección 2 · elegida y ajustada</span>
           <h3>Ruta</h3>
-          <p>Señalética de carretera: <strong>verde de caseta, asfalto y rojo de placa</strong> (sin amarillo); Bricolage Grotesque con Figtree. La distancia es la protagonista (placa «0.8 MI») y cada tarjeta trae <strong>WhatsApp y Llamar</strong> a la vista. Menos texto, datos puntuales y móvil más limpio.</p>
+          <p>Señalética de carretera: <strong>verde de caseta, asfalto y rojo de placa</strong> (sin amarillo); Bricolage Grotesque con Figtree. La distancia es la protagonista (placa «0.8 MI»). <strong>Móvil compuesto primero:</strong> categorías como placas de salida (3+2), listado en filas a sangre y fila de ubicación; el escritorio hereda el sistema. La tarjeta sirve para <strong>decidir</strong> y la ficha para <strong>contactar</strong>.</p>
           <div class="swatches" aria-label="Paleta"><i style="background:#0b5e49"></i><i style="background:#101820"></i><i style="background:#c9243f"></i><i style="background:#f4f5f1"></i></div>
           <div class="meta"><strong>Bricolage Grotesque</strong> + <strong>Figtree</strong> · señalética y wayfinding</div>
           <ul>
-            <li><strong>Prueba:</strong> utilidad inmediata (“¿qué tan lejos está y cómo contacto?”) y carácter propio.</li>
+            <li><strong>Prueba:</strong> utilidad inmediata (“¿qué es, a cuánto y a cuántas millas?”) y carácter propio.</li>
             <li><strong>Sacrifica:</strong> calidez editorial; el verde y el rojo pesan más que la narrativa.</li>
             <li><strong>Mejor para:</strong> quien busca un directorio que se recuerde y se comparta; móvil primero.</li>
           </ul>
@@ -132,7 +132,7 @@
       <div class="box">
         <h3>Geolocalización con intención</h3>
         <ul>
-          <li><strong>La ubicación va pegada al buscador</strong> (misma fila, «En Houston, TX · Cambiar»), no en una línea aparte ni escondida en el pie.</li>
+          <li><strong>La ubicación va pegada al buscador</strong> (en Ruta, fila «Tu ubicación / Houston, TX 77023 [Cambiar]» justo debajo; en Mercado, misma fila), no escondida en el pie.</li>
           <li><strong>“De ti” solo cuando es verdad:</strong> con la ubicación por defecto (Houston 77023) la ficha dice «a 0.8 mi de Houston, TX»; nunca simula saber dónde estás.</li>
           <li><strong>«Cómo llegar» va por texto</strong> (dirección + ciudad + estado + ZIP) y <strong>solo aparece si hay calle</strong>: sin calle, Google abriría un mapa de toda la zona; el dato vacío es invisible.</li>
           <li><strong>El punto guardado es para distancia y orden</strong> (centro del ZIP), no para el destino. El destino lo resuelve Google con texto.</li>
@@ -142,18 +142,18 @@
       <div class="box">
         <h3>Móvil con más intención (320 px primero)</h3>
         <ul>
-          <li><strong>Los chips se envuelven en renglones; nunca se esconden tras un scroll horizontal</strong> (en ypmex el dueño rechazó la fila deslizable: “desaparecen”).</li>
+          <li><strong>Los chips se envuelven en renglones; nunca se esconden tras un scroll horizontal</strong> (en ypmex el dueño rechazó la fila deslizable: “desaparecen”). En Ruta, los 3 filtros caben en una fila y las 5 categorías pasan a un selector nativo.</li>
           <li><strong>Logo contenido en cuadrado redondeado</strong> (nunca círculo ni recorte tipo cover): los logos reales son 3:2 y 16:9.</li>
           <li><strong>Horario en <code>&lt;details&gt;</code> nativo:</strong> una línea «Hoy: 9:00 AM – 10:00 PM · Ver la semana» que abre la semana sin JS.</li>
           <li><strong>Barra fija de 5 acciones</strong> (Guardar · WhatsApp · Llamar · Cómo llegar · Compartir) que se adapta si falta un dato; WhatsApp es el único botón con color.</li>
-          <li><strong>La marca no se parte a 320:</strong> se ajusta la etiqueta del CTA (solo «+» por debajo de 360), nunca los toques de 44 px.</li>
+          <li><strong>La marca no se parte a 320:</strong> se ajusta la etiqueta del CTA (en Ruta queda «+ Agregar» por debajo de 620 px), nunca los toques de 44 px.</li>
           <li><strong>Legibilidad antes que encajar:</strong> si “Cómo llegar” necesita dos renglones, los usa; no se encoge la letra.</li>
         </ul>
       </div>
     </div>
     <div class="box" style="margin-top: 14px;">
       <h3>Reglas de producto que se conservan en las tres direcciones</h3>
-      <p style="margin:0;color:var(--slate);font-size:.92rem;">Mismo buscador («¿Qué necesitas hoy?» + lema + ejemplo “Ej. Plomero, tacos, mecánico en Houston…”), mismos chips (Se habla español · Abierto 24/7 · A domicilio · Comida / Antojitos · Talleres / Mecánica · Construcción / Handyman · Servicios · Tiendas), Destacados siempre con «Pagan por aparecer aquí», ficha con contacto directo sin registro, tarjeta de propina con el copy literal y $5 USD/mes sugerido (mínimo $3), y pie con «© 2026 LatinoYP.com · De latinos para latinos en Estados Unidos» + soporte@latinoyp.com.</p>
+      <p style="margin:0;color:var(--slate);font-size:.92rem;">Mismo buscador («¿Qué necesitas hoy?» + lema + ejemplo), mismos filtros y categorías (en Mercado y Edición como 8 chips; en Ruta, 3 filtros en una fila + selector de Categoría con las 5 categorías), Destacados siempre con «Pagan por aparecer aquí», ficha con contacto directo sin registro, tarjeta de propina con el copy literal y $5 USD/mes sugerido (mínimo $3), y pie con «© 2026 LatinoYP.com · De latinos para latinos en Estados Unidos» + soporte@latinoyp.com.</p>
     </div>
   </section>
 
@@ -163,9 +163,9 @@
       <table class="tabla-env">
         <thead><tr><th>Eje</th><th>1 · Mercado</th><th>2 · Ruta ★</th><th>3 · Edición</th></tr></thead>
         <tbody>
-          <tr><td>Entrada</td><td>Portada editorial con buscador gigante y tarjeta «Hoy en Houston»</td><td>Banda verde; titular con placa «hoy?», buscador, ubicación y 3 filtros; 5 categorías en cuadrícula</td><td>Primera plana: cabecera, «Edición de hoy», buscador y Destacados en columna</td></tr>
+          <tr><td>Entrada</td><td>Portada editorial con buscador gigante y tarjeta «Hoy en Houston»</td><td>Banda verde con titular (placa «hoy?»), buscador y fila de ubicación; 5 placas de salida (3+2 en móvil)</td><td>Primera plana: cabecera, «Edición de hoy», buscador y Destacados en columna</td></tr>
           <tr><td>Distancia</td><td>Dato en la línea de meta, en itálica</td><td><strong>Protagonista:</strong> placa roja de milla «0.8 MI» en cada tarjeta y en la ficha</td><td>Dato al final de la línea de meta, en negrita</td></tr>
-          <tr><td>Tarjeta</td><td>Logo con iniciales en cuadro suave, sello «Destacado» en píldora</td><td>Placa de milla + borde de tinta + <strong>botones WhatsApp y Llamar</strong> en cada tarjeta</td><td>Fila de listado con iniciales en recuadro y reglas finas; índice de secciones</td></tr>
+          <tr><td>Tarjeta</td><td>Logo con iniciales en cuadro suave, sello «Destacado» en píldora</td><td>Placa roja de milla + borde de tinta + una línea de descripción; <strong>toda la tarjeta lleva a la ficha</strong> (sin botones de contacto)</td><td>Fila de listado con iniciales en recuadro y reglas finas; índice de secciones</td></tr>
           <tr><td>Ficha</td><td>Dos columnas, tarjeta de contacto blanca y horario plegable</td><td>Panel verde de señal con placa roja; en móvil: nombre, categoría, dirección, estado y precio arriba, barra fija de contacto abajo</td><td>Reportaje: titular, entradilla itálica, recuadros con doble filete</td></tr>
           <tr><td>Riesgo</td><td>Parecerse demasiado a lo que ya hay (y al clúster visual común)</td><td>El verde/rojo puede leerse “de carretera”; se controla con mucho blanco y el rojo reservado a la placa de milla y a las acciones</td><td>Más densidad y menos “app”; en móvil exige disciplina editorial</td></tr>
         </tbody>
@@ -190,8 +190,8 @@
           <li><strong>Elección del cliente:</strong> dirección 2. Ajustes pedidos y ya aplicados en los mockups: quitar el amarillo, menos texto y móvil con más intención (quién eres, qué haces y cómo te contacto en 3 segundos).</li>
           <li><strong>Nueva paleta:</strong> verde caseta `#0B5E49`, asfalto `#101820` y rojo de placa `#C9243F`; el rojo se reserva a la placa de milla y a las acciones, el resto es blanco y verde.</li>
           <li><strong>Menos texto:</strong> la portada ya no tiene párrafo de apoyo ni “Prueba: …”; tarjetas con una línea de descripción; CTA de dueños en una sola frase; pie más corto.</li>
-          <li><strong>Contacto en 3 segundos:</strong> cada tarjeta lleva WhatsApp y Llamar (44 px); la ficha abre con nombre, categoría, dirección, estado, precio y placa de milla, y mantiene la barra fija de 5 acciones siempre visible en móvil.</li>
-          <li><strong>Móvil más limpio:</strong> 3 filtros + 5 categorías en cuadrícula de 2 columnas (sin 8 píldoras envueltas), migas ocultas en la ficha móvil, cabecera con CTA corto “+ Agregar” y dedos de 44 px en todo.</li>
+          <li><strong>La tarjeta decide, la ficha contacta:</strong> la tarjeta se lee en 3 segundos (qué vende, precio, millas, abierto) y toda ella lleva a la ficha; la ficha abre con nombre, categoría, dirección, estado, precio y placa de milla, y mantiene la barra fija de 5 acciones siempre visible en móvil (WhatsApp y Llamar a un toque). El contacto no se duplica en las tarjetas para no canibalizar la ficha ni las métricas.</li>
+          <li><strong>Móvil compuesto primero:</strong> no es el escritorio encogido. Hero con fila de ubicación, categorías como placas de salida 3+2, listados en filas a sangre, Buscar con 3 filtros en una fila y selector de Categoría, Alta con barra de paso y formulario a sangre, y dedos de 44 px en todo. En escritorio reaparecen tarjetas de 2 columnas y panel lateral.</li>
           <li><strong>Riesgo honesto:</strong> el verde/rojo puede leerse “de carretera”; se controla con mucho blanco y el rojo reservado a la placa de milla y a las acciones.</li>
         </ul>
       </div>

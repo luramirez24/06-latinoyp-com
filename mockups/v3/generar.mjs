@@ -33,7 +33,11 @@ const TRAZOS = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   sobre: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.7 7.5 8.3 5.8 8.3-5.8"/>',
+  cafe: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M16 10h1.4a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v2.2M12 3v2.2"/>',
+  flecha: '<path d="m9 6 6 6-6 6"/>',
+  abajo: '<path d="m6 9 6 6 6-6"/>',
 };
+const copa = (t = 14) => `<span class="copa" aria-hidden="true">${ico('cafe', t)}</span>`;
 const ico = (n, t = 18) =>
   `<svg class="ico" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRAZOS[n] || TRAZOS.pin}</svg>`;
 
@@ -55,6 +59,7 @@ const DESTACADOS = [NEG.tacosol, NEG.rayo];
 const CERCANOS = [NEG.abarrotes, NEG.panaderia, NEG.llantas, NEG.flor, NEG.compadres, NEG.primos];
 const RESULTADOS = [NEG.tacosol, NEG.primos, NEG.guero];
 const HORARIO = [['Lunes', '9:00 AM – 10:00 PM'], ['Martes', '9:00 AM – 10:00 PM'], ['Miércoles', '9:00 AM – 10:00 PM'], ['Jueves', '9:00 AM – 10:00 PM'], ['Viernes', '9:00 AM – 10:00 PM'], ['Sábado', '9:00 AM – 10:00 PM'], ['Domingo', '9:00 AM – 10:00 PM']];
+const HORARIO_A = HORARIO.map(([d, h]) => [d, h.replace('–', 'a')]);
 const SOBRE = 'Somos una taquería familiar en el East End de Houston. Nuestra especialidad es el pastor hecho en trompo y las quesabirria con consomé. Aceptamos efectivo y tarjeta; hay estacionamiento en la parte trasera.';
 const TIP = 'Tu ficha ya está activa gratis. LatinoYP no tiene anuncios invasivos y se sostiene gracias a nuestra comunidad: ¿nos invitas un café de $5 USD/mes para mantener tu ficha con insignia de Apoyo Comunitario?';
 const COPY = '© 2026 LatinoYP.com · De latinos para latinos en Estados Unidos';
@@ -78,13 +83,20 @@ const ARCH = { inicio: 'inicio.html', buscar: 'buscar.html', ficha: 'ficha.html'
 
 function barra(dir, pag) {
   const dis = [1, 2, 3]
-    .map((n) => `<a href="../direccion-${n}/${ARCH[pag]}"${n === dir ? ' aria-current="true"' : ''}>${n === 2 ? '<span class="star" aria-hidden="true">★</span>' : ''}${n} · ${DIRS[n]}</a>`)
+    .map((n) => `<a href="../direccion-${n}/${ARCH[pag]}"${n === dir ? ' aria-current="true"' : ''}>${n === 2 ? '<span class="star" aria-hidden="true">★</span>' : ''}${n} ${DIRS[n]}</a>`)
     .join('');
   const pags = Object.keys(PAGS)
     .map((p) => `<a href="${ARCH[p]}"${p === pag ? ' aria-current="page"' : ''}>${PAGS[p]}</a>`)
     .join('');
   return `<header id="propbar"><div class="pb-in"><a class="pb-brand" href="../index.html"><strong>LatinoYP</strong><span>Propuestas v3</span></a><nav class="pb-designs" aria-label="Direcciones de diseño">${dis}</nav><nav class="pb-pages" aria-label="Pantallas de la propuesta">${pags}</nav><a class="pb-index" href="../index.html">Índice</a></div></header>`;
 }
+
+const DESCS = {
+  inicio: 'Portada del directorio LatinoYP.com: buscador, ubicación por ZIP y negocios latinos cerca de ti.',
+  buscar: 'Resultados de búsqueda en LatinoYP.com ordenados por cercanía, con distancia en millas.',
+  ficha: 'Ficha de negocio en LatinoYP.com: horario, ubicación, WhatsApp, llamada y cómo llegar.',
+  alta: 'Alta gratuita de un negocio latino en LatinoYP.com, con la tarjeta de apoyo comunitario.',
+};
 
 function documento(dir, pag, titulo, cuerpo) {
   return `<!doctype html>
@@ -93,6 +105,7 @@ function documento(dir, pag, titulo, cuerpo) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="description" content="${e(DESCS[pag] || '')}">
 <title>${e(titulo)} · LatinoYP · Dirección ${dir} (${DIRS[dir]})</title>
 <link rel="stylesheet" href="../barra.css">
 <link rel="stylesheet" href="estilo.css">
@@ -250,40 +263,38 @@ const d2 = {
     <div><h3>Para dueños</h3><ul><li><a href="alta.html">Agregar mi negocio</a></li><li><a href="../index.html">Planes y apoyos</a></li></ul></div>
     <div><h3>Legal y ayuda</h3><ul><li><a href="../index.html">Términos y privacidad</a></li><li><a href="mailto:soporte@latinoyp.com">soporte@latinoyp.com</a></li></ul></div>
   </div>
-  <div class="f2-legal"><span>${COPY}</span><span>Tu ubicación: Houston, TX 77023 · <button type="button" class="linkbtn">Cambiar</button></span></div>
+  <div class="f2-legal"><span>${COPY}</span><span>Tu ubicación: Houston, TX 77023. <button type="button" class="linkbtn">Cambiar</button></span></div>
 </div></footer>`,
   card: (n, { dest = false } = {}) => `<article class="t2">
   <div class="t2-cabeza">
     <h3><a href="ficha.html">${e(n.nombre)}</a></h3>
     <div class="t2-milla" aria-label="A ${e(n.dist)} millas"><strong>${e(n.dist)}</strong><span>MI</span></div>
   </div>
-  <p class="t2-meta">${dest ? '<span class="t2-dest">Destacado</span>' : ''}<span>${e(n.cat)}</span><span aria-hidden="true">·</span><span>${e(n.precio)}</span></p>
+  <p class="t2-meta">${dest ? '<span class="t2-dest">Destacado</span>' : ''}<span>${e(n.cat)}</span><span class="t2-precio">${e(n.precio)}</span></p>
   <p class="t2-desc">${e(d2.DESC[n.ini] || n.desc)}</p>
-  <p class="t2-pie">${n.abierto ? '<span class="abierto"><i></i>Abierto ahora</span>' : '<span class="cerrado"><i></i>Cerrado</span>'}${n.domicilio ? '<span class="etq">A domicilio</span>' : ''}${n.apoyo ? '<span class="etq etq-apoyo">☕ Apoya la comunidad</span>' : ''}</p>
-  <div class="t2-acciones">
-    <button type="button" class="acc-wa">${ico('whatsapp', 18)}<span>WhatsApp</span></button>
-    <button type="button" class="acc-tel">${ico('telefono', 18)}<span>Llamar</span></button>
-  </div>
+  <p class="t2-pie">${n.abierto ? '<span class="abierto"><i></i>Abierto ahora</span>' : '<span class="cerrado"><i></i>Cerrado</span>'}${n.domicilio ? '<span class="etq">A domicilio</span>' : ''}${n.apoyo ? `<span class="etq etq-apoyo">${copa(14)}<span>Apoya la comunidad</span></span>` : ''}<span class="t2-ver" aria-hidden="true">Ver ficha ${ico('flecha', 16)}</span></p>
 </article>`,
   inicio: () => `${d2.header()}<main id="contenido">
 <section class="d2-hero"><div class="wrap">
   <h1>¿Qué necesitas <em>hoy?</em></h1>
   <p class="d2-lema">${LEMA}</p>
-  <form class="d2-busca" action="buscar.html" method="get" role="search">${ico('search', 22)}<label class="sr" for="q1">Qué buscas</label><input id="q1" name="q" type="search" placeholder="Ej. Plomero, tacos, mecánico en Houston…"><button class="btn-2" type="submit">Buscar</button></form>
-  <p class="d2-placa">${ico('pin', 16)}<strong>Houston, TX 77023</strong><button type="button" class="d2-cambiar">Cambiar</button></p>
-  <div class="d2-chips">${FILTROS.map(([i, t]) => `<a class="chip2" href="buscar.html">${ico(i, 16)}<span>${e(t)}</span></a>`).join('')}</div>
+  <form class="d2-busca" action="buscar.html" method="get" role="search">${ico('search', 22)}<label class="sr" for="q1">Qué buscas</label><input id="q1" name="q" type="search" placeholder="Ej. tacos, plomero…"><button class="btn-2" type="submit">Buscar</button></form>
+  <p class="d2-placa">${ico('pin', 16)}<span class="d2-placa-txt"><small>Tu ubicación</small><strong>Houston, TX 77023</strong></span><button type="button" class="d2-cambiar">Cambiar</button></p>
 </div></section>
 <nav class="wrap d2-cats" id="secciones" aria-label="Categorías">${CATS.map(([i, t]) => `<a class="cat2" href="buscar.html">${ico(i, 20)}<span>${e(t.replace(' / Antojitos', '').replace(' / Mecánica', '').replace(' / Handyman', ''))}</span></a>`).join('')}</nav>
 <section class="wrap bloque"><div class="bloque-cab"><h2>Destacados</h2><span class="nota">${ico('info', 15)} Pagan por aparecer aquí</span></div><div class="rejilla-2">${DESTACADOS.map((n) => d2.card(n, { dest: true })).join('')}</div></section>
 <section class="wrap bloque"><div class="bloque-cab"><h2>Negocios cerca de ti</h2><a class="ver" href="buscar.html">Ver todos</a></div><div class="rejilla-2">${[NEG.abarrotes, NEG.panaderia, NEG.llantas, NEG.flor].map((n) => d2.card(n)).join('')}</div></section>
 <section class="wrap"><div class="d2-banda"><h2>¿Tienes un negocio? Tu ficha es gratis.</h2><a class="btn-2" href="alta.html">Agregar mi negocio</a></div></section>
 </main>${d2.footer()}`,
-  buscar: () => `${d2.header()}<main id="contenido" class="wrap pagina">
+  buscar: () => `${d2.header()}<main id="contenido" class="wrap pagina pagina-buscar">
   <nav class="migas" aria-label="Miga de pan"><a href="inicio.html">Inicio</a> / Buscar</nav>
   <h1 class="p-titulo">Resultados para «tacos»</h1>
-  <p class="p-sub"><strong>3</strong> negocios en <strong>Houston, TX 77023</strong> · ordenados por cercanía · <button type="button" class="linkbtn">Cambiar ubicación</button></p>
+  <p class="p-sub"><strong>3</strong> negocios en <strong>Houston, TX 77023</strong>. <button type="button" class="linkbtn">Cambiar</button></p>
   <form class="d2-busca d2-busca--pag" action="buscar.html" method="get" role="search">${ico('search', 20)}<label class="sr" for="q2">Qué buscas</label><input id="q2" name="q" type="search" value="tacos"><button class="btn-2" type="submit">Buscar</button></form>
-  <div class="d2-chips d2-chips--pag">${chips('chip2', 'Comida / Antojitos')}</div>
+  <div class="d2-filtros">
+    <div class="d2-chips d2-chips--pag">${FILTROS.map(([i, t]) => `<a class="chip2" href="buscar.html">${ico(i, 14)}<span>${e(t)}</span></a>`).join('')}</div>
+    <details class="d2-select"><summary><span class="d2-select-lbl">Categoría</span><span class="d2-select-val">Comida / Antojitos</span>${ico('abajo', 18)}</summary><div class="d2-select-opts">${CATS.map(([i, t]) => `<a class="opt2${t === 'Comida / Antojitos' ? ' opt2--on' : ''}" href="buscar.html"${t === 'Comida / Antojitos' ? ' aria-current="true"' : ''}>${ico(i, 18)}<span>${e(t)}</span>${t === 'Comida / Antojitos' ? ico('check', 18) : ''}</a>`).join('')}</div></details>
+  </div>
   <h2 class="sr">Negocios encontrados</h2>
   <div class="rejilla-2">${RESULTADOS.map((n) => d2.card(n, { dest: !!n.dest })).join('')}</div>
   <p class="d2-ayuda">¿Tienes un negocio? <a href="alta.html">Agrégalo gratis</a>.</p>
@@ -293,17 +304,17 @@ const d2 = {
   <header class="f2-panel">
     <div class="f2-panel-txt">
       <h1>Taquería El Sol de Houston</h1>
-      <p class="f2-ruta">${ico('comida', 16)} Comida / Antojitos</p>
-      <p class="f2-panel-meta">${ico('pin', 16)} 1001 Navigation Blvd · Houston, TX 77023</p>
-      <p class="f2-panel-estado"><span class="abierto"><i></i>Abierto ahora</span><span>Cierra 10:00 PM</span><span class="f2-precio">Desde $12</span></p>
+      <p class="f2-ruta">${ico('comida', 16)} <span>Comida / Antojitos</span><span class="f2-precio">Desde $12</span></p>
+      <p class="f2-panel-meta">${ico('pin', 16)} 1001 Navigation Blvd, Houston, TX 77023</p>
+      <p class="f2-panel-estado"><span class="abierto"><i></i>Abierto ahora</span><span>Cierra 10:00 PM</span></p>
     </div>
     <div class="f2-panel-milla" aria-label="A 0.8 millas"><strong>0.8</strong><span>MI</span></div>
   </header>
-  <div class="f2-sellos"><span class="t2-dest">Destacado · Pagan por aparecer aquí</span><span class="etq etq-apoyo">☕ Apoya la comunidad</span><span class="etq">Se habla español</span><span class="etq">A domicilio</span></div>
+  <div class="f2-sellos"><span class="t2-dest">Destacado, pagan por aparecer aquí</span><span class="etq etq-apoyo">${copa(15)}<span>Apoya la comunidad</span></span><span class="etq">Se habla español</span><span class="etq">A domicilio</span></div>
   <div class="ficha-grid">
     <article>
       <p class="f2-desc">Tacos al pastor, quesabirria y antojitos hechos al momento en el East End.</p>
-      <details class="f2-horario"><summary><span>${ico('reloj', 18)} Hoy: <strong>9:00 AM – 10:00 PM</strong></span><span class="f2-ver">Ver la semana</span></summary><table><caption class="sr">Horario de atención</caption><tbody>${HORARIO.map(([d, h], i) => `<tr${i === 0 ? ' class="hoy"' : ''}><th scope="row">${d}</th><td>${h}</td></tr>`).join('')}</tbody></table></details>
+      <details class="f2-horario"><summary><span>${ico('reloj', 18)} Hoy: <strong>9:00 AM a 10:00 PM</strong></span><span class="f2-ver">Ver la semana</span></summary><table><caption class="sr">Horario de atención</caption><tbody>${HORARIO_A.map(([d, h], i) => `<tr${i === 0 ? ' class="hoy"' : ''}><th scope="row">${d}</th><td>${h}</td></tr>`).join('')}</tbody></table></details>
       <section class="f2-bloque"><h2>Quiénes somos</h2><p>Taquería familiar del East End. Especialidad: pastor al trompo y quesabirria. Aceptamos efectivo y tarjeta.</p></section>
       <section class="f2-bloque"><h2>Fotos</h2><div class="f2-fotos"><div class="foto-ph" role="img" aria-label="Foto pendiente: fachada del negocio"><span>Fachada</span></div><div class="foto-ph" role="img" aria-label="Foto pendiente: platillo de la casa"><span>Platillo</span></div><div class="foto-ph" role="img" aria-label="Foto pendiente: interior del local"><span>Interior</span></div></div></section>
       <section class="f2-bloque"><h2>Información</h2><ul class="f2-info"><li>${ico('pin', 18)}<span>1001 Navigation Blvd, Houston, TX 77023</span></li><li>${ico('telefono', 18)}<span>(713) 555-0101</span></li></ul><p class="f2-reporte">¿Datos incorrectos? <a href="../index.html">Repórtala aquí</a>.</p></section>
@@ -326,7 +337,10 @@ const d2 = {
   <button type="button" class="bf-2">${ico('compartir', 20)}<span>Compartir</span></button>
 </div>${d2.footer()}`,
   alta: () => `${d2.header()}<main id="contenido" class="wrap pagina pagina-angosta">
-  <div class="pasos" aria-label="Pasos del alta"><span class="paso paso--on"><b>1</b> Verifica tu correo</span><span class="paso"><b>2</b> Datos de tu negocio</span><span class="paso"><b>3</b> ¡Publicada!</span></div>
+  <div class="pasos" aria-label="Paso 1 de 3">
+    <p class="pasos-txt"><strong>Paso 1 de 3</strong><span>Verifica tu correo</span></p>
+    <div class="pasos-barra" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+  </div>
   <h1 class="p-titulo">Agrega tu negocio gratis</h1>
   <p class="p-sub">Gratis y sin tarjeta. Publicas en 2 minutos.</p>
   <div class="alta-grid">
@@ -339,7 +353,7 @@ const d2 = {
     </form>
     <aside class="propina propina-2" aria-label="Apoya la comunidad">
       <p class="propina-lema">${LEMA}</p>
-      <h2><span aria-hidden="true">☕</span> ¿Nos invitas un café?</h2>
+      <h2>${ico('cafe', 22)}<span>¿Nos invitas un café?</span></h2>
       <p>${TIP}</p>
       <div class="montos"><button type="button">$3 USD</button><button type="button" class="on" aria-pressed="true">$5 USD</button><button type="button">$10 USD</button><button type="button">$25 USD</button></div>
       <button type="button" class="btn-2">Invitar un café de $5 USD/mes</button>
