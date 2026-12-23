@@ -21,7 +21,7 @@
 .dir-hibrido .ubi strong { font-weight: 600; }
 .dir-hibrido .lista-cab span { font-family: var(--mono); font-size: 0.73rem; letter-spacing: -0.01em; }
 .dir-hibrido .t-dist strong { font-family: var(--mono); font-weight: 700; font-size: 1.34rem; letter-spacing: -0.05em; color: var(--acento-vivo); }
-.dir-hibrido .t-dist span { font-family: var(--mono); font-weight: 500; font-size: 0.68rem; }
+.dir-hibrido .t-dist span { font-family: var(--mono); font-weight: 500; font-size: 0.68rem; margin-left: .3em; }
 .dir-hibrido .t-meta { font-family: var(--mono); font-size: 0.75rem; letter-spacing: -0.01em; gap: 3px 10px; color: var(--suave); }
 .dir-hibrido .t-dest { font-family: var(--mono); font-weight: 600; font-size: 0.75rem; letter-spacing: -0.01em; color: var(--acento); }
 .dir-hibrido .t-precio { color: var(--tinta-2); font-weight: 600; }
