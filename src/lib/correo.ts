@@ -39,7 +39,7 @@ export function plantilla(titulo: string, bloques: Bloque[], pieHtml = '') {
       ${pieHtml ? `<p style="margin:16px 0 0;font:400 12px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#5f6d66;">${pieHtml}</p>` : ''}
     </td></tr>
     <tr><td style="padding:14px 24px;border-top:1px solid #e4ded3;background:#faf7f1;font:400 11px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#5f6d66;">
-      <a href="${escaparHtml(urlSitio(null))}" target="_blank" rel="noopener" style="color:#0e4a42;text-decoration:underline;">LatinoYP.com</a> · Directorio de negocios latinos en Estados Unidos.<br>
+      <a href="${escaparHtml(urlSitio(null))}" target="_blank" rel="noopener" style="color:#0e4a42;text-decoration:underline;">LatinoYP.com</a> · ${SITIO.lema}<br>
       ¿Dudas o comentarios? Escríbenos a <a href="mailto:${SITIO.correo}" style="color:#0e4a42;">${SITIO.correo}</a>.
     </td></tr>
   </table>
