@@ -67,18 +67,34 @@ export const ESTADOS_US: Record<string, string> = {
 /* Catálogo y lectura                                                  */
 /* ------------------------------------------------------------------ */
 
+const NOMBRES_CATEGORIA: Record<string, string> = {
+  'comida-antojitos': 'Restaurante / comida',
+  'talleres-mecanica': 'Taller / Autos',
+};
+
+/** Compatibilidad temporal: true cuando la migración 0003 (cita_previa) ya está aplicada. */
+async function tieneColumnaCita(db: D1): Promise<boolean> {
+  try {
+    const res = await db.prepare('PRAGMA table_info(negocios)').all<{ name: string }>();
+    return res.results.some((c) => c.name === 'cita_previa');
+  } catch {
+    return false;
+  }
+}
+
 export async function listarCategorias(db: D1) {
   const res = await db
     .prepare('SELECT id, nombre, descripcion, icono, orden, activa FROM categorias WHERE activa = 1 ORDER BY orden, nombre')
     .all<Categoria>();
-  return res.results;
+  return res.results.map((c) => ({ ...c, nombre: NOMBRES_CATEGORIA[c.id] || c.nombre }));
 }
 
 export async function obtenerCategoria(db: D1, id: string) {
-  return db
+  const fila = await db
     .prepare('SELECT id, nombre, descripcion, icono, orden, activa FROM categorias WHERE id = ? AND activa = 1')
     .bind(id)
     .first<Categoria>();
+  return fila ? { ...fila, nombre: NOMBRES_CATEGORIA[fila.id] || fila.nombre } : null;
 }
 
 export async function obtenerNegocioPorSlug(db: D1, slug: string) {
@@ -192,7 +208,12 @@ export async function buscarNegocios(db: D1, filtros: FiltrosBusqueda): Promise<
   if (filtros.espanol) where.push('n.habla_espanol = 1');
   if (filtros.veinticuatro) where.push('n.abierto_24h = 1');
   if (filtros.domicilio) where.push('n.a_domicilio = 1');
-  if (filtros.cita) where.push('n.cita_previa = 1');
+  if (filtros.cita) {
+    if (!(await tieneColumnaCita(db))) {
+      return { items: [], total: 0, pagina: 1, paginas: 1, porPagina };
+    }
+    where.push('n.cita_previa = 1');
+  }
 
   const q = (filtros.q || '').trim().slice(0, 80);
   if (q) {
@@ -558,24 +579,39 @@ export async function insertarNegocio(db: D1, propietarioId: string, datos: Dato
   const slug = await slugUnico(db, datos.nombre);
   const ahora = new Date().toISOString();
 
-  await db
-    .prepare(
-      `INSERT INTO negocios (
-        id, slug, propietario_id, categoria_id, nombre, descripcion, sobre,
-        telefono, whatsapp, correo_publico, sitio_web, facebook, instagram,
-        direccion, ciudad, estado_us, zip, lat, lon, zona_horaria,
-        precio_desde, habla_espanol, abierto_24h, a_domicilio, cita_previa, horario,
-        fotos, estado, creado, actualizado
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-    .bind(
-      id, slug, propietarioId, datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre,
-      datos.telefono, datos.whatsapp, datos.correo_publico, datos.sitio_web, datos.facebook, datos.instagram,
-      datos.direccion, datos.ciudad, datos.estado_us, datos.zip, datos.lat, datos.lon, datos.zona_horaria,
-      datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio, datos.cita_previa, datos.horario,
-      '[]', 'activo', ahora, ahora
-    )
-    .run();
+  const bases = [
+    id, slug, propietarioId, datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre,
+    datos.telefono, datos.whatsapp, datos.correo_publico, datos.sitio_web, datos.facebook, datos.instagram,
+    datos.direccion, datos.ciudad, datos.estado_us, datos.zip, datos.lat, datos.lon, datos.zona_horaria,
+    datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio,
+  ];
+  if (await tieneColumnaCita(db)) {
+    await db
+      .prepare(
+        `INSERT INTO negocios (
+          id, slug, propietario_id, categoria_id, nombre, descripcion, sobre,
+          telefono, whatsapp, correo_publico, sitio_web, facebook, instagram,
+          direccion, ciudad, estado_us, zip, lat, lon, zona_horaria,
+          precio_desde, habla_espanol, abierto_24h, a_domicilio, cita_previa, horario,
+          fotos, estado, creado, actualizado
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(...bases, datos.cita_previa, datos.horario, '[]', 'activo', ahora, ahora)
+      .run();
+  } else {
+    await db
+      .prepare(
+        `INSERT INTO negocios (
+          id, slug, propietario_id, categoria_id, nombre, descripcion, sobre,
+          telefono, whatsapp, correo_publico, sitio_web, facebook, instagram,
+          direccion, ciudad, estado_us, zip, lat, lon, zona_horaria,
+          precio_desde, habla_espanol, abierto_24h, a_domicilio, horario,
+          fotos, estado, creado, actualizado
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(...bases, datos.horario, '[]', 'activo', ahora, ahora)
+      .run();
+  }
 
   return { id, slug };
 }
@@ -587,25 +623,38 @@ export async function actualizarNegocio(
   datos: DatosNegocio
 ) {
   const ahora = new Date().toISOString();
-  const res = await db
+  const bases = [
+    datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre,
+    datos.telefono, datos.whatsapp, datos.correo_publico, datos.sitio_web, datos.facebook, datos.instagram,
+    datos.direccion, datos.ciudad, datos.estado_us, datos.zip, datos.lat, datos.lon, datos.zona_horaria,
+    datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio,
+  ];
+  if (await tieneColumnaCita(db)) {
+    return db
+      .prepare(
+        `UPDATE negocios SET
+          categoria_id = ?, nombre = ?, descripcion = ?, sobre = ?,
+          telefono = ?, whatsapp = ?, correo_publico = ?, sitio_web = ?, facebook = ?, instagram = ?,
+          direccion = ?, ciudad = ?, estado_us = ?, zip = ?, lat = ?, lon = ?, zona_horaria = ?,
+          precio_desde = ?, habla_espanol = ?, abierto_24h = ?, a_domicilio = ?, cita_previa = ?, horario = ?,
+          actualizado = ?
+        WHERE id = ? AND propietario_id = ?`
+      )
+      .bind(...bases, datos.cita_previa, datos.horario, ahora, negocioId, propietarioId)
+      .run();
+  }
+  return db
     .prepare(
       `UPDATE negocios SET
         categoria_id = ?, nombre = ?, descripcion = ?, sobre = ?,
         telefono = ?, whatsapp = ?, correo_publico = ?, sitio_web = ?, facebook = ?, instagram = ?,
         direccion = ?, ciudad = ?, estado_us = ?, zip = ?, lat = ?, lon = ?, zona_horaria = ?,
-        precio_desde = ?, habla_espanol = ?, abierto_24h = ?, a_domicilio = ?, cita_previa = ?, horario = ?,
+        precio_desde = ?, habla_espanol = ?, abierto_24h = ?, a_domicilio = ?, horario = ?,
         actualizado = ?
       WHERE id = ? AND propietario_id = ?`
     )
-    .bind(
-      datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre,
-      datos.telefono, datos.whatsapp, datos.correo_publico, datos.sitio_web, datos.facebook, datos.instagram,
-      datos.direccion, datos.ciudad, datos.estado_us, datos.zip, datos.lat, datos.lon, datos.zona_horaria,
-      datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio, datos.cita_previa, datos.horario,
-      ahora, negocioId, propietarioId
-    )
+    .bind(...bases, datos.horario, ahora, negocioId, propietarioId)
     .run();
-  return res;
 }
 
 /* ------------------------------------------------------------------ */
