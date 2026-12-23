@@ -8,3 +8,5 @@ dist/
 .wrangler/
 .datos/
 .DS_Store
+
+mockups/v3/.perfil-chrome/
