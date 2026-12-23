@@ -1,0 +1,166 @@
+---
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+import { SITIO } from '../data/siteConfig';
+import { entorno } from '../lib/entorno';
+
+const env = entorno();
+const stripeActivo = Boolean(env?.STRIPE_SECRET_KEY);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Planes para negocios · LatinoYP.com',
+  url: `${SITIO.url}/para-negocios/`,
+  inLanguage: 'es-US',
+  description: 'Ficha gratis en LatinoYP.com, propina comunitaria voluntaria desde $3 USD/mes y Destacados por $29 USD/mes.',
+};
+---
+
+<Base
+  titulo="Planes para tu negocio: gratis, con apoyo voluntario y Destacados · LatinoYP.com"
+  descripcion="Publica tu negocio latino en EE. UU. gratis. Apoya a la comunidad con el monto que tú elijas desde $3 USD/mes (sugerido $5) o destaca tu ficha por $29 USD/mes."
+  jsonLd={jsonLd}
+>
+  <section class="hero" style="padding-bottom: 6px;">
+    <div class="caja">
+      <nav class="migas" aria-label="Miga de pan">
+        <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Para negocios</span>
+      </nav>
+      <h1 class="hero__titulo" style="margin-top: 10px; max-width: 16ch;">Tu negocio frente a la comunidad latina</h1>
+      <p class="hero__lead">
+        LatinoYP.com no tiene anuncios invasivos. La ficha básica es gratis para siempre y lo que sostiene el
+        directorio es el apoyo voluntario de los propios negocios.
+      </p>
+      <div class="ficha-acciones">
+        <a class="boton boton--acento" href="/crear-ficha"><Icono nombre="mas" tam={18} /> Agregar mi negocio gratis</a>
+        <a class="boton boton--contorno" href="/entrar">Ya tengo cuenta</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque" aria-labelledby="t-planes">
+    <div class="caja">
+      <div class="bloque__cabeza">
+        <h2 class="bloque__titulo" id="t-planes">Tres formas de estar en LatinoYP</h2>
+      </div>
+
+      <div class="planes">
+        <article class="plan">
+          <h3 class="plan__nombre">Ficha básica</h3>
+          <p class="plan__precio">Gratis</p>
+          <ul class="plan__lista">
+            <li><Icono nombre="check" tam={16} /> Ficha pública en español, sin tarjeta de crédito</li>
+            <li><Icono nombre="check" tam={16} /> Botones de WhatsApp, llamada, SMS y «Cómo llegar»</li>
+            <li><Icono nombre="check" tam={16} /> Logo, hasta 6 fotos y horario de atención</li>
+            <li><Icono nombre="check" tam={16} /> Búsqueda por ZIP Code y distancia en millas</li>
+            <li><Icono nombre="check" tam={16} /> Estadísticas de visitas y clics</li>
+            <li><Icono nombre="check" tam={16} /> Edición en cualquier momento desde tu panel</li>
+          </ul>
+          <div class="plan__pie">
+            <a class="boton boton--acento boton--ancho" href="/crear-ficha">Publicar mi ficha gratis</a>
+            <p class="campo__ayuda">Se publica al instante. Sin tarjeta.</p>
+          </div>
+        </article>
+
+        <article class="plan plan--destacado-plan">
+          <span class="etiqueta etiqueta--apoyo" style="align-self: flex-start;">☕ Apoya la comunidad</span>
+          <h3 class="plan__nombre">Propina comunitaria voluntaria</h3>
+          <p class="plan__precio">Desde $3 <small>USD/mes</small></p>
+          <p class="plan__nota">Sugerido: $5 USD/mes. Tú eliges el monto.</p>
+          <ul class="plan__lista">
+            <li><Icono nombre="check" tam={16} /> Tú eliges cuánto aportar cada mes: $3, $5, $10, $25 o el monto que quieras</li>
+            <li><Icono nombre="check" tam={16} /> Tu ficha recibe la insignia <strong>☕ Apoya la comunidad</strong></li>
+            <li><Icono nombre="check" tam={16} /> Sin presión: tu ficha sigue activa aunque no apoyes</li>
+            <li><Icono nombre="check" tam={16} /> Cancelas cuando quieras desde el portal de pagos</li>
+          </ul>
+          <div class="plan__pie">
+            {stripeActivo ? (
+              <a class="boton boton--primario boton--ancho" href="/api/stripe/checkout?plan=propina&monto=500">Invitar un café de $5 USD/mes</a>
+            ) : (
+              <>
+                <button class="boton boton--primario boton--ancho" type="button" disabled>Muy pronto</button>
+                <p class="campo__ayuda">Estamos conectando los pagos seguros con Stripe. Mientras tanto tu ficha es gratis.</p>
+              </>
+            )}
+          </div>
+        </article>
+
+        <article class="plan">
+          <h3 class="plan__nombre">Destacados</h3>
+          <p class="plan__precio">$29 <small>USD/mes</small></p>
+          <ul class="plan__lista">
+            <li><Icono nombre="check" tam={16} /> Tu ficha aparece en el bloque superior de tu ZIP Code y tu ciudad</li>
+            <li><Icono nombre="check" tam={16} /> También en tu área metropolitana (mismo prefijo ZIP de 3 dígitos)</li>
+            <li><Icono nombre="check" tam={16} /> Etiqueta clara «Destacado» y aviso «Pagan por aparecer aquí»</li>
+            <li><Icono nombre="check" tam={16} /> Conservas todas las ventajas de la ficha básica</li>
+          </ul>
+          <div class="plan__pie">
+            {stripeActivo ? (
+              <a class="boton boton--primario boton--ancho" href="/mi-negocio">Destacar mi negocio</a>
+            ) : (
+              <>
+                <button class="boton boton--primario boton--ancho" type="button" disabled>Muy pronto</button>
+                <p class="campo__ayuda">Se contrata desde tu panel cuando conectemos Stripe.</p>
+              </>
+            )}
+          </div>
+        </article>
+      </div>
+
+      <p class="campo__ayuda" style="margin-top: 14px;">
+        Precios en dólares de EE. UU. (USD). Los cobros son mensuales y se renuevan automáticamente hasta que canceles.
+        Puedes cancelar en cualquier momento; revisa nuestra <a class="enlace" href="/politica-de-reembolsos">política de cancelaciones y reembolsos</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="bloque" aria-labelledby="t-faq">
+    <div class="caja">
+      <div class="bloque__cabeza">
+        <h2 class="bloque__titulo" id="t-faq">Preguntas frecuentes</h2>
+      </div>
+
+      <div class="carta" style="max-width: 840px;">
+        <details class="desplegable" style="margin-bottom: 8px;">
+          <summary>¿De verdad es gratis publicar mi negocio?</summary>
+          <div class="desplegable__cuerpo">
+            <p>Sí. La ficha básica es gratis para siempre, sin tarjeta de crédito. Solo verificas tu correo con un código de 6 dígitos y publicas.</p>
+          </div>
+        </details>
+        <details class="desplegable" style="margin-bottom: 8px;">
+          <summary>¿La propina es obligatoria?</summary>
+          <div class="desplegable__cuerpo">
+            <p>No. Es completamente voluntaria. Si decides apoyar, eliges el monto mensual (mínimo $3 USD, sugerido $5 USD) y recibes la insignia ☕ Apoya la comunidad. Si no apoyas, tu ficha sigue funcionando igual.</p>
+          </div>
+        </details>
+        <details class="desplegable" style="margin-bottom: 8px;">
+          <summary>¿Qué diferencia hay entre Destacado y aparecer primero por cercanía?</summary>
+          <div class="desplegable__cuerpo">
+            <p>El orden normal de los resultados es por cercanía a tu ZIP Code (o por relevancia si no hay ubicación). Los Destacados aparecen antes en un bloque aparte, siempre marcados con la etiqueta «Destacado» y el aviso «Pagan por aparecer aquí».</p>
+          </div>
+        </details>
+        <details class="desplegable">
+          <summary>¿Puedo cancelar o cambiar mi ficha cuando quiera?</summary>
+          <div class="desplegable__cuerpo">
+            <p>Sí. Desde tu panel puedes editar tus datos, pausar tu ficha o cancelar tus apoyos. Las cancelaciones se hacen desde el portal de pagos (Stripe) y aplican al final del periodo ya pagado.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque">
+    <div class="caja">
+      <div class="banda-cta">
+        <div>
+          <h2>¿Listo para que te encuentren?</h2>
+          <p>Publica tu ficha en 2 minutos. Sin tarjeta, sin letras chiquitas y con contacto directo por WhatsApp, llamada o SMS.</p>
+        </div>
+        <div class="banda-cta__acciones">
+          <a class="boton boton--maiz" href="/crear-ficha"><Icono nombre="mas" tam={18} /> Agregar mi negocio</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

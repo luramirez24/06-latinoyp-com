@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITIO } from '../data/siteConfig';
+---
+
+<Base
+  titulo="Política de cancelaciones y reembolsos · LatinoYP.com"
+  descripcion="Cómo funcionan la cancelación y los reembolsos de Apoya la comunidad (propina voluntaria) y Destacados en LatinoYP.com."
+>
+  <section class="caja pagina-cabeza">
+    <nav class="migas" aria-label="Miga de pan">
+      <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Cancelaciones y reembolsos</span>
+    </nav>
+    <h1 class="pagina-titulo">Cancelaciones y reembolsos</h1>
+    <p class="prosa__fecha">Última actualización: 22 de diciembre de 2026</p>
+  </section>
+
+  <section class="bloque">
+    <div class="caja">
+      <div class="prosa">
+        <h2>Ficha básica</h2>
+        <p>Publicar y mantener tu ficha en LatinoYP.com es gratis. No hay nada que cancelar ni que reembolsar por la ficha básica.</p>
+
+        <h2>Apoya la comunidad (propina comunitaria voluntaria)</h2>
+        <ul>
+          <li>Es un <strong>aporte mensual voluntario</strong> de monto libre elegido por ti, con un mínimo de $3.00 USD (sugerido: $5.00 USD).</li>
+          <li>Se cobra automáticamente cada mes en la misma fecha hasta que lo canceles. El cargo aparece en tu estado de cuenta con el descriptor de LatinoYP.</li>
+          <li>Puedes <strong>cancelar en cualquier momento</strong> desde el portal de pagos seguro (Stripe), al que entras desde tu panel, o escribiéndonos a <a href={`mailto:${SITIO.correo}`}>{SITIO.correo}</a> antes de tu siguiente fecha de renovación.</li>
+          <li>Al cancelar, tu apoyo y la insignia «☕ Apoya la comunidad» se mantienen hasta el final del periodo que ya pagaste y no se vuelve a hacer ningún cargo.</li>
+          <li>No hacemos reembolsos por periodos parciales ya transcurridos. Si hubo un <strong>cobro duplicado, un error o un cargo que no reconoces</strong>, escríbenos y lo revisamos; si corresponde, lo reembolsamos completo.</li>
+          <li>Si cancelas tu apoyo, tu ficha sigue publicada y gratis sin ninguna penalización.</li>
+        </ul>
+
+        <h2>Destacados ($29.00 USD/mes)</h2>
+        <ul>
+          <li>Es una suscripción mensual que mantiene tu ficha en el bloque superior de tu ZIP Code, tu ciudad y tu área metropolitana, con la etiqueta «Destacado» y el aviso «Pagan por aparecer aquí».</li>
+          <li>Se renueva automáticamente cada mes hasta que la canceles desde el portal de pagos o escribiéndonos.</li>
+          <li>Al cancelar, tu ficha sigue destacada hasta el final del periodo ya pagado y después vuelve al orden normal de resultados.</li>
+          <li>No hacemos reembolsos por periodos parciales ni por días sin mostrar. Si el servicio no funcionó por un error nuestro, te devolvemos los días afectados o el cargo completo cuando corresponda.</li>
+          <li>Ningún plan garantiza ventas, llamadas ni resultados.</li>
+        </ul>
+
+        <h2>Cómo cancelar</h2>
+        <ol>
+          <li>Entra a tu panel en <a href="/entrar">LatinoYP.com/entrar</a> con tu correo.</li>
+          <li>En la sección «Apoyos y Destacados», abre el portal de pagos (Stripe) y pulsa «Cancelar suscripción».</li>
+          <li>Si tienes problemas, escríbenos a <a href={`mailto:${SITIO.correo}`}>{SITIO.correo}</a> desde el correo de tu cuenta y lo hacemos por ti.</li>
+        </ol>
+
+        <h2>Contacto</h2>
+        <p>
+          Para cualquier duda sobre cobros, cancelaciones o reembolsos: <a href={`mailto:${SITIO.correo}`}>{SITIO.correo}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

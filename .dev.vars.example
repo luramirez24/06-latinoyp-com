@@ -1,0 +1,16 @@
+# Copia este archivo a .dev.vars para desarrollo local. NUNCA versiones .dev.vars.
+
+# Secreto de la app: firma códigos, enlaces mágicos y hashes de IP (32+ bytes aleatorios).
+APP_SECRET=
+
+# Correo transaccional inmediato (código de 6 dígitos, enlace mágico, bienvenida).
+# Si queda vacío en desarrollo, el código se muestra en la respuesta de la API (solo con import.meta.env.DEV).
+RESEND_API_KEY=
+
+# Correo del recordatorio mensual (Cron, Fase 2) por Amazon SES v2 en us-east-2.
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+
+# Stripe (Fase 2). Sin STRIPE_SECRET_KEY el sitio no muestra botones de cobro.
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=

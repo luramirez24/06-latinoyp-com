@@ -1,0 +1,53 @@
+---
+/**
+ * Tarjeta de la propina comunitaria voluntaria (Fase 2, Stripe).
+ * Copy literal aprobado. Monto libre sugerido: $5 USD/mes (mínimo $3); el dueño
+ * elige cuánto aportar con customer_chosen_price. Sin presión: «Ahora no, gracias».
+ */
+import Icono from './Icono.astro';
+import { PLANES } from '../data/siteConfig';
+
+interface Props {
+  /** true cuando Stripe está configurado (STRIPE_SECRET_KEY presente). */
+  activo?: boolean;
+  /** Panel: variante más compacta. */
+  compacta?: boolean;
+}
+const { activo = false, compacta = false } = Astro.props;
+const p = PLANES.propina;
+---
+
+<section class:list={['tarjeta-propina', { 'tarjeta-propina--compacta': compacta }]} aria-labelledby="propina-titulo">
+  <h2 id="propina-titulo"><span aria-hidden="true">☕</span> ¿Nos invitas un café?</h2>
+  <p>{p.texto}</p>
+
+  <div class="tarjeta-propina__montos" role="group" aria-label="Monto mensual sugerido">
+    {p.sugerencias.map((monto) => (
+      <button
+        type="button"
+        class:list={['tarjeta-propina__monto', { 'tarjeta-propina__monto--activo': monto === 5 }]}
+        data-propina-monto={monto}
+        disabled={!activo}
+        aria-pressed={monto === 5 ? 'true' : 'false'}
+      >
+        ${monto} USD
+      </button>
+    ))}
+  </div>
+
+  <div class="tarjeta-propina__acciones">
+    {activo ? (
+      <>
+        <a class="boton boton--acento" href="/api/stripe/checkout?plan=propina&monto=500" data-propina-cta>
+          <Icono nombre="cafe" tam={18} /> Invitar un café de $5 USD/mes
+        </a>
+        <span class="campo__ayuda">Puedes elegir otro monto (mínimo $3 USD) en la pantalla de pago. Cancelas cuando quieras.</span>
+      </>
+    ) : (
+      <>
+        <span class="etiqueta etiqueta--apoyo">Muy pronto</span>
+        <span class="campo__ayuda">Estamos terminando de conectar los pagos seguros. Tu ficha sigue gratis y activa mientras tanto.</span>
+      </>
+    )}
+  </div>
+</section>

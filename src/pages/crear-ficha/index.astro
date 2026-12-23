@@ -1,0 +1,266 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icono from '../../components/Icono.astro';
+import { entorno } from '../../lib/entorno';
+import { usuarioActual } from '../../lib/sesion';
+
+const db = entorno()?.LATINOYP_DB || null;
+const usuario = db ? await usuarioActual(db, Astro.cookies).catch(() => null) : null;
+if (usuario) return Astro.redirect('/crear-ficha/negocio', 303);
+---
+
+<Base
+  titulo="Agrega tu negocio gratis · LatinoYP.com"
+  descripcion="Publica tu negocio latino en LatinoYP.com en 2 minutos y sin tarjeta de crédito. Aparece en las búsquedas por ZIP Code y recibe llamadas, WhatsApp y SMS."
+>
+  <section class="caja pagina-cabeza">
+    <nav class="migas" aria-label="Miga de pan">
+      <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Agregar mi negocio</span>
+    </nav>
+
+    <div class="pasos" aria-label="Pasos del alta">
+      <span class="paso paso--actual" data-paso-ind="1"><span class="paso__num">1</span> Verifica tu correo</span>
+      <span class="paso__sep" aria-hidden="true"></span>
+      <span class="paso" data-paso-ind="2"><span class="paso__num">2</span> Datos de tu negocio</span>
+      <span class="paso__sep" aria-hidden="true"></span>
+      <span class="paso" data-paso-ind="3"><span class="paso__num">3</span> ¡Publicada!</span>
+    </div>
+
+    <h1 class="pagina-titulo">Agrega tu negocio gratis</h1>
+    <p class="pagina-sub">
+      En 2 minutos y sin tarjeta de crédito. Primero confirma que el correo es tuyo: te enviamos un código de 6 dígitos.
+    </p>
+  </section>
+
+  <section class="bloque">
+    <div class="caja">
+      <div class="layout-ficha">
+        <div class="carta">
+          <div class="aviso" data-aviso role="status" aria-live="polite"></div>
+
+          <form class="formulario" id="form-codigo" data-paso="1" method="post" action="/api/codigo">
+            <div class="campo-oculto" aria-hidden="true">
+              <label for="c-empresa">Empresa (no llenar)</label>
+              <input id="c-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <input type="hidden" name="ts" value="" />
+
+            <div class="campo">
+              <label class="campo__etiqueta" for="c-nombre">Tu nombre</label>
+              <input
+                class="entrada"
+                id="c-nombre"
+                name="nombre"
+                type="text"
+                autocomplete="name"
+                required
+                minlength="2"
+                maxlength="80"
+                placeholder="Ej. María López"
+              />
+            </div>
+
+            <div class="campo">
+              <label class="campo__etiqueta" for="c-correo">Correo electrónico</label>
+              <input
+                class="entrada"
+                id="c-correo"
+                name="correo"
+                type="email"
+                autocomplete="email"
+                required
+                maxlength="120"
+                placeholder="tucorreo@ejemplo.com"
+              />
+              <p class="campo__ayuda">Ahí te llega el código. Si no lo ves, revisa spam o promociones.</p>
+            </div>
+
+            <div class="formulario__acciones">
+              <button class="boton boton--acento" type="submit">Enviar código</button>
+            </div>
+          </form>
+
+          <form class="formulario" id="form-verificar" data-paso="2" method="post" action="/api/verificar" hidden>
+            <p>
+              Escribe el código de 6 dígitos que enviamos a <strong data-correo-destino></strong>.
+              Vence en 10 minutos.
+            </p>
+
+            <div class="campo-oculto" aria-hidden="true">
+              <label for="v-empresa">Empresa (no llenar)</label>
+              <input id="v-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <input type="hidden" name="ts" value="" />
+
+            <div class="campo">
+              <label class="campo__etiqueta" for="c-codigo">Código de 6 dígitos</label>
+              <input
+                class="entrada codigo-caja"
+                id="c-codigo"
+                name="codigo"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                autocomplete="one-time-code"
+                required
+                placeholder="······"
+              />
+            </div>
+
+            <div class="formulario__acciones">
+              <button class="boton boton--acento" type="submit">Verificar y continuar</button>
+              <button class="boton boton--fantasma" type="button" id="c-reenviar">Enviar código de nuevo</button>
+              <button class="boton boton--fantasma" type="button" id="c-cambiar-correo">Usar otro correo</button>
+            </div>
+          </form>
+
+          <div class="aviso aviso--dev" id="c-dev" hidden style="margin-top: 12px;"></div>
+        </div>
+
+        <aside class="layout-ficha__lado">
+          <div class="carta">
+            <h2 class="carta__titulo"><Icono nombre="check-circulo" tam={20} /> Tu ficha gratis incluye</h2>
+            <ul class="plan__lista">
+              <li><Icono nombre="check" tam={16} /> Búsqueda por ZIP Code y distancia en millas</li>
+              <li><Icono nombre="check" tam={16} /> Botones de WhatsApp, llamada y SMS directos</li>
+              <li><Icono nombre="check" tam={16} /> Logo, hasta 6 fotos y horario de atención</li>
+              <li><Icono nombre="check" tam={16} /> Estadísticas de visitas y clics en tu ficha</li>
+              <li><Icono nombre="check" tam={16} /> Sin anuncios invasivos ni tarjeta de crédito</li>
+            </ul>
+            <p class="campo__ayuda" style="margin-top: 12px;">
+              ¿Ya tienes cuenta? <a class="enlace" href="/entrar">Entra aquí</a>.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { enviarJson, eventoMedicion, marcarCarga } from '../../scripts/imagenes';
+
+  const formCodigo = document.getElementById('form-codigo') as HTMLFormElement | null;
+  const formVerificar = document.getElementById('form-verificar') as HTMLFormElement | null;
+  const aviso = document.querySelector<HTMLElement>('[data-aviso]');
+  const dev = document.getElementById('c-dev');
+  const destino = document.querySelector<HTMLElement>('[data-correo-destino]');
+  const codigoInput = document.getElementById('c-codigo') as HTMLInputElement | null;
+
+  let correo = '';
+  let nombre = '';
+
+  function decir(texto: string, tipo: 'ok' | 'error' | 'info') {
+    if (!aviso) return;
+    aviso.className = texto ? `aviso aviso--${tipo}` : 'aviso';
+    aviso.textContent = texto;
+  }
+
+  function mostrarDev(texto: string) {
+    if (!dev) return;
+    dev.hidden = !texto;
+    dev.textContent = texto;
+  }
+
+  function irAPaso(paso: 1 | 2) {
+    if (formCodigo) formCodigo.hidden = paso !== 1;
+    if (formVerificar) formVerificar.hidden = paso !== 2;
+    document.querySelectorAll<HTMLElement>('[data-paso-ind]').forEach((el) => {
+      const n = Number(el.dataset.pasoInd);
+      el.classList.toggle('paso--actual', n === paso);
+      el.classList.toggle('paso--hecho', n < paso);
+    });
+    if (paso === 2 && formVerificar) marcarCarga(formVerificar);
+  }
+
+  async function pedirCodigo() {
+    if (!formCodigo) return;
+    const fd = new FormData(formCodigo);
+    decir('', 'info');
+    mostrarDev('');
+    const boton = formCodigo.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (boton) boton.disabled = true;
+    const { estado, datos } = await enviarJson<Record<string, any>>('/api/codigo', {
+      correo,
+      nombre,
+      proposito: 'alta',
+      empresa: String(fd.get('empresa') || ''),
+      ts: Number(fd.get('ts') || 0),
+    });
+    if (boton) boton.disabled = false;
+
+    if (estado === 200 && datos.ok) {
+      if (destino) destino.textContent = correo;
+      irAPaso(2);
+      if (datos.devCodigo) {
+        mostrarDev(`Modo local (sin proveedor de correo): tu código es ${datos.devCodigo}`);
+        if (codigoInput) codigoInput.value = String(datos.devCodigo);
+      }
+      decir('Te enviamos un código de 6 dígitos. Revisa tu bandeja y, si no aparece, spam o promociones.', 'info');
+      codigoInput?.focus();
+      return false;
+    }
+    decir(datos.error || 'No pudimos enviar el código. Revisa tu correo e inténtalo de nuevo.', 'error');
+    return false;
+  }
+
+  formCodigo?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!formCodigo.reportValidity()) return;
+    const fd = new FormData(formCodigo);
+    correo = String(fd.get('correo') || '').trim().toLowerCase();
+    nombre = String(fd.get('nombre') || '').trim();
+    void pedirCodigo();
+  });
+
+  document.getElementById('c-reenviar')?.addEventListener('click', () => {
+    const ts = formCodigo?.querySelector<HTMLInputElement>('input[name="ts"]');
+    if (ts) ts.value = String(Date.now() - 5000);
+    void pedirCodigo();
+  });
+
+  document.getElementById('c-cambiar-correo')?.addEventListener('click', () => {
+    decir('', 'info');
+    mostrarDev('');
+    if (codigoInput) codigoInput.value = '';
+    irAPaso(1);
+    document.getElementById('c-correo')?.focus();
+  });
+
+  codigoInput?.addEventListener('input', () => {
+    codigoInput.value = codigoInput.value.replace(/\D/g, '').slice(0, 6);
+  });
+
+  formVerificar?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!formVerificar.reportValidity()) return;
+    const fd = new FormData(formVerificar);
+    const boton = formVerificar.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (boton) boton.disabled = true;
+    decir('', 'info');
+
+    const { estado, datos } = await enviarJson<Record<string, any>>('/api/verificar', {
+      correo,
+      codigo: String(fd.get('codigo') || ''),
+      proposito: 'alta',
+      nombre,
+      empresa: String(fd.get('empresa') || ''),
+      ts: Number(fd.get('ts') || 0),
+    });
+
+    if (estado === 200 && datos.ok) {
+      decir('¡Correo verificado! Ahora captura los datos de tu negocio.', 'ok');
+      eventoMedicion('verificacion_correo', { proposito: 'alta' });
+      window.location.href = String(datos.siguiente || '/crear-ficha/negocio');
+      return;
+    }
+    if (boton) boton.disabled = false;
+    decir(datos.error || 'Código incorrecto. Revisa e inténtalo de nuevo.', 'error');
+    codigoInput?.focus();
+  });
+
+  [formCodigo, formVerificar].forEach((f) => {
+    if (f) marcarCarga(f);
+  });
+</script>

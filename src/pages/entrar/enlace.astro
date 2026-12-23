@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icono from '../../components/Icono.astro';
+
+const token = (Astro.url.searchParams.get('token') || '').trim();
+const valido = /^[a-f0-9]{64}$/i.test(token);
+---
+
+<Base titulo="Entrar a mi panel · LatinoYP.com" descripcion="Confirma tu entrada al panel de LatinoYP.com." noindex={true}>
+  <section class="caja">
+    <div class="confirmacion pagina-cabeza" style="max-width: 520px;">
+      <div class="carta" style="text-align: left;">
+        {valido ? (
+          <>
+            <h1 class="pagina-titulo" style="font-size: clamp(1.7rem, 4vw, 2.1rem);">Entrar a mi panel</h1>
+            <p class="pagina-sub" style="margin-bottom: 16px;">
+              Pulsa el botón para entrar. Por seguridad, el enlace se puede usar una sola vez y vence a los 30 minutos.
+            </p>
+            <form method="post" action="/api/entrar/magia">
+              <input type="hidden" name="token" value={token} />
+              <div class="campo-oculto" aria-hidden="true">
+                <label for="m-empresa">Empresa (no llenar)</label>
+                <input id="m-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+              <button class="boton boton--acento boton--ancho" type="submit"><Icono nombre="candado" tam={18} /> Entrar a mi panel</button>
+            </form>
+            <p class="campo__ayuda" style="margin-top: 14px;">
+              ¿El enlace ya no sirve? <a class="enlace" href="/entrar">Pide uno nuevo aquí</a>.
+            </p>
+          </>
+        ) : (
+          <>
+            <h1 class="pagina-titulo" style="font-size: clamp(1.7rem, 4vw, 2.1rem);">Este enlace no es válido</h1>
+            <p class="pagina-sub" style="margin-bottom: 16px;">
+              El enlace está incompleto o ya venció. Pide uno nuevo desde la página de entrada.
+            </p>
+            <a class="boton boton--acento" href="/entrar">Ir a entrar</a>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,146 @@
+---
+import Icono from './Icono.astro';
+
+interface Props {
+  ubicacion?: string;
+}
+const { ubicacion = '' } = Astro.props;
+---
+
+<dialog id="modal-ubicacion" class="modal" aria-labelledby="modal-ubicacion-titulo">
+  <div class="modal__cabeza">
+    <h2 class="modal__titulo" id="modal-ubicacion-titulo">¿Dónde estás?</h2>
+    <button type="button" class="modal__cerrar" data-cerrar-ubicacion aria-label="Cerrar">
+      <Icono nombre="cerrar" tam={20} />
+    </button>
+  </div>
+
+  <form class="modal__cuerpo" id="form-ubicacion" novalidate>
+    <p class="campo__ayuda">
+      Tu ZIP Code ordena los negocios por cercanía y muestra las distancias en millas. No guardamos tu dirección exacta.
+    </p>
+
+    <div class="ubicacion-actual">
+      Ubicación actual: <strong data-ubi-actual>{ubicacion || 'sin elegir'}</strong>
+    </div>
+
+    <div class="campo">
+      <label class="campo__etiqueta" for="ubi-zip">ZIP Code (5 dígitos)</label>
+      <input
+        class="entrada"
+        id="ubi-zip"
+        name="zip"
+        type="text"
+        inputmode="numeric"
+        pattern="[0-9]{5}"
+        maxlength="5"
+        autocomplete="postal-code"
+        placeholder="90011"
+      />
+      <p class="campo__error" id="ubi-error" role="alert"></p>
+    </div>
+
+    <div class="modal__pie">
+      <button type="submit" class="boton boton--acento">Aplicar ZIP</button>
+      <button type="button" class="boton boton--contorno" id="ubi-gps">
+        <Icono nombre="pin" tam={18} /> Usar mi ubicación
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const modal = document.getElementById('modal-ubicacion') as HTMLDialogElement | null;
+  const form = document.getElementById('form-ubicacion') as HTMLFormElement | null;
+  const zipInput = document.getElementById('ubi-zip') as HTMLInputElement | null;
+  const errorEl = document.getElementById('ubi-error');
+  const gpsBtn = document.getElementById('ubi-gps') as HTMLButtonElement | null;
+
+  function abrir() {
+    if (!modal) return;
+    if (typeof modal.showModal === 'function') modal.showModal();
+    else modal.setAttribute('open', '');
+    setTimeout(() => zipInput?.focus(), 40);
+  }
+
+  function cerrar() {
+    if (!modal) return;
+    if (typeof modal.close === 'function') modal.close();
+    else modal.removeAttribute('open');
+  }
+
+  function mostrarError(texto: string) {
+    if (errorEl) errorEl.textContent = texto;
+  }
+
+  function avisarMedicion(origen: string, zip: string) {
+    if (typeof window.lypEvento === 'function') window.lypEvento('ubicacion_aplicada', { origen, zip });
+  }
+
+  async function guardar(cuerpo: Record<string, unknown>, origen: string) {
+    const r = await fetch('/api/ubicacion', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(cuerpo),
+    });
+    const datos = await r.json().catch(() => ({}));
+    if (!r.ok || !datos.ok) {
+      mostrarError(datos.error || 'No pudimos guardar tu ubicación. Inténtalo de nuevo.');
+      return;
+    }
+    avisarMedicion(origen, datos.ubicacion?.zip || '');
+    window.location.reload();
+  }
+
+  document.querySelectorAll('[data-abrir-ubicacion]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      abrir();
+    });
+  });
+
+  document.querySelectorAll('[data-cerrar-ubicacion]').forEach((el) => el.addEventListener('click', cerrar));
+
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) cerrar();
+  });
+
+  zipInput?.addEventListener('input', () => {
+    zipInput.value = zipInput.value.replace(/\D/g, '').slice(0, 5);
+    mostrarError('');
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const zip = (zipInput?.value || '').replace(/\D/g, '');
+    if (!/^\d{5}$/.test(zip)) {
+      mostrarError('El ZIP Code debe tener 5 dígitos.');
+      zipInput?.focus();
+      return;
+    }
+    mostrarError('');
+    await guardar({ zip }, 'zip');
+  });
+
+  gpsBtn?.addEventListener('click', () => {
+    mostrarError('');
+    if (!('geolocation' in navigator)) {
+      mostrarError('Tu navegador no comparte la ubicación. Escribe tu ZIP Code.');
+      return;
+    }
+    gpsBtn.disabled = true;
+    gpsBtn.textContent = 'Buscando…';
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        await guardar({ lat: pos.coords.latitude, lon: pos.coords.longitude }, 'gps');
+        gpsBtn.disabled = false;
+      },
+      () => {
+        gpsBtn.disabled = false;
+        gpsBtn.innerHTML = '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.3-7-11a7 7 0 0 1 14 0c0 5.7-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg> Usar mi ubicación';
+        mostrarError('No pudimos obtener tu ubicación. Revisa el permiso o escribe tu ZIP Code.');
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+    );
+  });
+</script>

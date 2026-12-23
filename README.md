@@ -1,0 +1,228 @@
+# LatinoYP.com · `06-latinoyp-com`
+
+**De latinos para latinos en EE. UU.**
+
+Directorio de negocios latinos en Estados Unidos: 100% en español (`es-US`), búsqueda por
+**ZIP Code** y geolocalización del navegador, distancias en **millas (`mi`)** y contacto directo
+por **WhatsApp, llamada o SMS** sin registro. El molde visual y funcional es la simplicidad de
+`ypmex.com`, adaptada por completo a EE. UU. (USD, ZIP, estados, zona horaria, términos legales).
+
+> **Regla de marca:** usar exclusivamente **LatinoYP** o **LatinoYP.com**. Está prohibida la frase
+> de marca ajena que se excluyó del proyecto; `npm run qa:marca` falla si aparece en `src/`,
+> `public/`, `migrations/`, `scripts/` o `dist/` (la regla se construye por partes en el script para
+> no escribirla literalmente).
+
+## Stack
+
+| Pieza | Valor |
+|---|---|
+| Framework | Astro **7.4.14** SSR (`output: 'server'`) + `@astrojs/cloudflare` **14.4.10** |
+| Runtime | Cloudflare Workers `latinoyp-com` (deploy con `npm run deploy` → `astro build && wrangler deploy`) |
+| Base de datos | Cloudflare D1 `latinoyp_db` (binding `LATINOYP_DB`), migraciones en `migrations/` |
+| Imágenes | Cloudflare R2 `latinoyp-publico` (binding `MEDIA_R2`); en local se sirven por `/media/…` |
+| Correo inmediato | **Resend** · `LatinoYP <notificaciones@tuwebeconomica.com>` · código de 6 dígitos, enlace mágico y bienvenida |
+| Recordatorio mensual | **Amazon SES v2** (`us-east-2`) · `LatinoYP <hola@latinoyp.com>` · solo el Cron del día 1 (Fase 2) |
+| Cobros | **Stripe** (Fase 2): propina mensual de monto libre (`customer_chosen_price`, mín. $3 USD, sugerido $5) y Destacados $29 USD/mes |
+| Tipografía | `Fraunces Variable` (subset latin, 36 KB en `public/fuentes/`, OFL) + `system-ui` |
+| ZIPs | GeoNames (CC BY 4.0) + `tz-lookup` en script de importación; sin APIs de pago |
+
+## Estado
+
+- **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
+- **Fase 1 (MVP público + alta de fichas + panel del dueño):** completa y probada en local
+  (`npm run check` y `npm run build` limpios; 81 pruebas HTTP; 7 anchos sin desbordes).
+- **Fase 2 (Stripe, reseñas, favoritos con cuenta, recordatorio mensual):** pendiente.
+- **Fase 3 (SuperAdmin, importación, despliegue a producción):** pendiente. Detalle en
+  [`docs/ESTADO.md`](docs/ESTADO.md).
+
+## Entorno local (Windows)
+
+Node 26 vive fuera del PATH de la shell; en cada terminal nueva:
+
+```powershell
+$env:Path = "C:\Users\luram\AppData\Local\hermes\tools\node-26.12.1-win32-x64;$env:Path"
+
+npm install
+npm run db:local          # aplica migrations/0001 y 0002 a la D1 local (.wrangler/)
+npm run zips              # descarga GeoNames, genera .datos/zips.sql y lo carga (~40,977 ZIP)
+npm run seed:local        # 25 fichas demo con teléfonos ficticios 555-01xx (SOLO local)
+npm run dev -- --port 4326
+```
+
+Abre `http://localhost:4326`. Copia `.dev.vars.example` a `.dev.vars` (ignorado por git) para
+trabajar con secretos reales en local. **En desarrollo, si `RESEND_API_KEY` está vacío, las APIs
+devuelven `devCodigo` / `devEnlace` en la respuesta para poder probar el flujo; en producción nunca
+se devuelven** (`import.meta.env.DEV`).
+
+### Datos demo
+
+`scripts/seed-local.mjs` crea al dueño `demo@latinoyp.com` y 25 fichas ficticias en 14 zonas
+metropolitanas (90011, 77036, 75211, 78207, 60609, 33135, 85033, 30310, 11220, 19140, 92113, 79936,
+93701…). Ciudad, estado, coordenadas y zona horaria se copian de `zips`. Los teléfonos usan la
+serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos datos en producción.**
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev -- --port 4326` | Servidor local (Vite + Miniflare con D1 y R2 locales) |
+| `npm run check` | `astro check` (TypeScript + Astro) |
+| `npm run build` | Compila el Worker en `dist/` |
+| `npm run deploy` | `astro build && wrangler deploy` |
+| `npm run db:local` | Aplica migraciones a la D1 local |
+| `npm run zips` | Importa ZIPs a D1 local (`node scripts/importar-zips.mjs --local`; `--remote` para producción) |
+| `npm run seed:local` | Carga los datos demo en la D1 local |
+| `npm run qa` | 81 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, enlace mágico, límites) |
+| `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
+| `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px con Chrome headless y capturas en `docs/capturas/` |
+| `node scripts/generar-marca.mjs` | Regenera favicon, isotipos PNG y `og.png` con Chrome headless |
+
+> `qa` y `qa-visual` solo corren contra `localhost`. Para repetir `qa` muchas veces en la misma hora,
+> limpia los límites locales: `npx wrangler d1 execute latinoyp_db --local --command "DELETE FROM limites;"`.
+
+## Rutas
+
+| Ruta | Qué es |
+|---|---|
+| `/` | Portada: “¿Qué necesitas hoy?”, ubicación, chips, Destacados (pagan por aparecer), cercanos y CTA de dueños |
+| `/buscar` | Resultados con `q`, `zip`, `espanol`, `veinticuatro`, `domicilio`, `cat`, `pagina`; orden por distancia (o relevancia sin ubicación) |
+| `/categoria/[slug]` | Landings de las 5 categorías: `comida-antojitos`, `talleres-mecanica`, `construccion-handyman`, `servicios`, `tiendas` |
+| `/categorias` | Índice de categorías con conteo |
+| `/negocio/[slug]` | Ficha: contacto directo (WhatsApp, llamar, SMS, Cómo llegar), fotos con lightbox, horario, JSON-LD `LocalBusiness`, barra fija móvil, guardar/compartir |
+| `/crear-ficha` → `/crear-ficha/negocio` → `/crear-ficha/listo` | Alta en 2 pasos: código de 6 dígitos al correo → formulario → publicación inmediata + confirmación |
+| `/entrar` · `/entrar/enlace` | Acceso por enlace mágico (30 min, un solo uso) o código de 6 dígitos |
+| `/mi-negocio` · `/mi-negocio/[id]` | Panel del dueño: estadísticas (30 días), edición, logo/fotos (R2), pausar/reactivar, apoyos |
+| `/favoritos` | Guardados en `localStorage` del dispositivo |
+| `/para-negocios` · `/apoya` | Planes ($0 / propina desde $3 / Destacados $29) y transparencia del apoyo comunitario |
+| `/terminos` · `/aviso-de-privacidad` · `/politica-de-reembolsos` | Legales para EE. UU. (CCPA/CPRA, CAN-SPAM, cancelaciones) |
+| `/sitemap.xml` · `/robots.txt` · `/api/salud` | SEO y salud |
+| `/api/*` | Ver tabla siguiente |
+| `/media/[...clave]` | Sirve imágenes desde R2 cuando `MEDIA_URL` está vacío (en producción usar dominio propio de R2) |
+
+### APIs (Fase 1)
+
+| Método y ruta | Qué hace |
+|---|---|
+| `GET /api/geo/zip?zip=` | Valida el ZIP contra `zips` → ciudad, estado, zona horaria |
+| `GET /api/geo/cerca?lat=&lon=` | ZIP más cercano a la geolocalización del navegador (caja + haversine) |
+| `POST /api/ubicacion` | Guarda `{zip}` o `{lat, lon}` en la cookie `lyp_ubi` (180 días) |
+| `POST /api/codigo` | Envía código de 6 dígitos (Resend). Propósitos: `alta`, `entrar`. Honeypot + trampa de tiempo + límites (20/h IP, 5/15 min correo) |
+| `POST /api/verificar` | Verifica código (máx. 5 intentos), crea sesión; `siguiente` = `/crear-ficha/negocio` o `/mi-negocio` |
+| `POST /api/entrar/enlace` | Envía enlace mágico (Resend). Respuesta genérica; límites 15/h IP, 4/15 min correo |
+| `POST /api/entrar/magia` | Consume el token (form POST desde botón; un solo uso) → sesión → `/mi-negocio` |
+| `POST /api/salir` | Cierra sesión |
+| `POST /api/negocios` | Crea ficha (sesión obligatoria; límites 6/h por IP y 8/h por usuario; publica al instante; envía bienvenida con enlace mágico) |
+| `POST /api/negocios/actualizar` | Edita la ficha propia (nunca toca estado, slug, insignias ni destacado) |
+| `POST /api/negocios/estado` | Pausa o reactiva (`activo` ↔ `pausado`; una rechazada no se auto-reactiva) |
+| `POST /api/negocios/fotos` | Sube logo o foto (multipart; valida firma real, tipo y peso; R2) |
+| `POST /api/negocios/fotos/eliminar` | Elimina logo o foto propia |
+| `POST /api/metrica` | `sendBeacon`: suma clics de contacto por día (sin cookies) |
+| `GET /api/favoritos/resumen?slugs=` | Fichas activas para `/favoritos` |
+
+## Correos: esquema híbrido (Resend + Amazon SES)
+
+| Tipo | Proveedor | Remitente | Variables |
+|---|---|---|---|
+| Código de 6 dígitos, enlace mágico, bienvenida/confirmación de alta | **Resend** (`api.resend.com/emails`) | `LatinoYP <notificaciones@tuwebeconomica.com>` (`RESEND_FROM`) | `RESEND_API_KEY` (secreto) |
+| Recordatorio mensual amable (Cron día 1, 15:00 UTC) — Fase 2 | **Amazon SES v2** `us-east-2` (SigV4 nativo con Web Crypto) | `LatinoYP <hola@latinoyp.com>` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (secretos), `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION` |
+
+- Todo envío se registra en `envios` (`tipo`, `proveedor` = `resend` | `ses`, `estado`, `proveedor_id`, `detalle`).
+- El recordatorio mensual es idempotente por `(negocio_id, periodo)` con el índice único parcial
+  `idx_envios_recordatorio` y solo se envía a fichas activas que **no** apoyan a la comunidad.
+- Plantillas en `src/lib/correo.ts`; HTML siempre escapado con `escaparHtml`.
+- Si Resend falla en producción, las APIs responden `502` con mensaje claro (no simulan éxito).
+
+## ZIP Codes y distancias (sin APIs de pago)
+
+- `scripts/importar-zips.mjs` descarga `https://download.geonames.org/export/zip/US.zip` (GeoNames,
+  **CC BY 4.0**, atribuido en el aviso de privacidad), se queda con 50 estados + DC + PR, un registro
+  por ZIP (el de mejor precisión), calcula la zona horaria IANA con `tz-lookup` y genera
+  `.datos/zips.sql` en lotes. Resultado: **40,977 ZIP** (~2.6 MB de SQL).
+- **Distancia:** haversine en millas (radio 3958.7613 mi) en `src/lib/geo.ts`. El orden es:
+  distancia ascendente → promedio de reseñas → nombre. Sin ubicación: relevancia (reseñas) o recientes.
+- **Etiquetas:** `a menos de 0.1 mi`, `a 3.9 mi` (< 10), `a 12 mi` (≥ 10). Nunca kilómetros.
+- **ZIP más cercano** (geolocalización): caja de ±0.6° (se amplía si no hay resultados) y haversine.
+- Si nada coincide a menos de 100 mi, los resultados lo avisan y muestran los más cercanos del país.
+- **“Abierto ahora / Cerrado”** se calcula con `horario` (JSON por día, soporta cruzar medianoche) y
+  la zona horaria IANA del ZIP en `src/lib/horario.ts`. “Abierto 24/7” es una bandera del negocio.
+
+## Seguridad y anti-spam
+
+- Honeypot (`empresa`) + trampa de tiempo (≥ 3 s, sello `ts`) en formularios; descarte silencioso
+  con `200 {ok:true}` sin enviar ni guardar.
+- Límites por IP y por correo con hash HMAC (`APP_SECRET`), tabla `limites` (ventana deslizante).
+- Validación de servidor en todos los campos (`src/lib/negocios.ts → validarNegocio`); sin enlaces en
+  descripción ni en «Quiénes somos»; URLs normalizadas y restringidas a `http(s)`.
+- Imágenes: el navegador convierte a WebP (`src/scripts/imagenes.ts`); el Worker valida MIME, firma
+  real (RIFF/WEBP, JPEG, PNG), peso (logo ≤ 1.5 MB, foto ≤ 3.5 MB) y máximo 6 fotos.
+- Sesiones: cookie `lyp_sesion` `HttpOnly; Secure; SameSite=Lax`, token de 32 bytes guardado como SHA-256.
+- Fotos: claves `negocios/<id>/…`; solo el dueño puede subir o borrar lo de su ficha.
+- Cabeceras de seguridad en `src/middleware.ts`; `www` → apex 301.
+- `/api/salud` no expone tablas ni conteos.
+
+## Medición (opcional, sin cookies por defecto)
+
+`PUBLIC_GA4_ID` y `PUBLIC_ADS_ID` viven en `wrangler.jsonc` (vacías por defecto). Si están vacías no
+se carga ningún script. Si se llenan, `src/components/Medicion.astro` carga `gtag.js` diferido tras
+la primera interacción y dispara: `whatsapp_click` (`origen`, `servicio`, `negocio`), `sms_click`,
+`tel_click`, `maps_click`, `email_click`, `form_submit` (solo con `ok: true` real del servidor),
+`verificacion_correo`, `favorito_guardado`, `ubicacion_aplicada`. Nunca GTM y gtag a la vez.
+Al activarla, actualizar el aviso de privacidad (ya contempla la sección de analítica).
+
+## Variables y secretos
+
+**Secretos** (con `npx wrangler secret put NOMBRE`, o en `.dev.vars` para local; nunca en git):
+
+| Secreto | Uso |
+|---|---|
+| `APP_SECRET` | Firma códigos, tokens de enlace mágico y hashes de IP (32+ bytes aleatorios) |
+| `RESEND_API_KEY` | Correo transaccional inmediato (Fase 1) |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Recordatorio mensual por SES v2 (Fase 2). Usuario IAM con solo `ses:SendEmail` en `us-east-2` |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Fase 2 (sin `STRIPE_SECRET_KEY` el sitio oculta los botones de cobro) |
+
+**Variables** (`wrangler.jsonc`, `keep_vars: true`): `SITE_URL`, `RESEND_FROM`, `CONTACT_EMAIL`,
+`ADMIN_EMAILS` (correos separados por coma que obtienen rol `admin`), `SES_FROM_EMAIL`,
+`SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL` (ej. `https://media.latinoyp.com`), `PUBLIC_GA4_ID`,
+`PUBLIC_ADS_ID`.
+
+## Despliegue en Cloudflare Workers (cuando esté la sesión)
+
+```powershell
+npx wrangler login                         # aprueba en el navegador
+npx wrangler d1 create latinoyp_db         # copia database_id a wrangler.jsonc
+npx wrangler r2 bucket create latinoyp-publico
+npx wrangler d1 migrations apply latinoyp_db --remote
+node scripts/importar-zips.mjs --remote    # 40,977 ZIP a producción
+npx wrangler secret put APP_SECRET
+npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put AWS_ACCESS_KEY_ID
+npx wrangler secret put AWS_SECRET_ACCESS_KEY
+npm run deploy                             # astro build && wrangler deploy (rutas latinoyp.com + www)
+```
+
+Después del primer deploy: probar `/api/salud`, pedir un código real con Resend, publicar una ficha
+de prueba, revisar `https://latinoyp.com/robots.txt` y enviar el sitemap a Search Console.
+
+## Estructura
+
+```
+migrations/          0001_esquema.sql · 0002_semilla_categorias.sql
+scripts/             importar-zips.mjs · seed-local.mjs · qa.mjs · qa-marca.mjs · qa-visual.mjs · generar-marca.mjs
+src/data/            siteConfig.ts (marca, lema, planes)
+src/lib/             tipos · entorno · seguridad · http · sesion · geo · horario · formato · limites · antispam ·
+                     busqueda · negocios · resend · ses · correo · media · consulta
+src/scripts/         imagenes.ts (WebP en el navegador, fetch JSON, sello de tiempo, eventos)
+src/components/      Base(no) · Header · Footer · ModalUbicacion · Medicion · Icono · Chips · TarjetaNegocio ·
+                     TarjetaPropina · FormularioNegocio · GestorFotos · PanelNegocio
+src/layouts/         Base.astro
+src/pages/           públicas, crear-ficha/, entrar/, mi-negocio/, api/, media/, sitemap.xml.ts, robots.txt.ts, 404
+src/styles/          global.css (sistema visual completo)
+docs/                ESTADO.md · capturas/ (QA visual)
+```
+
+## Créditos y licencias
+
+- Datos de códigos postales: **GeoNames** (https://www.geonames.org/), licencia CC BY 4.0.
+- Tipografía **Fraunces** (Undercase Type), SIL Open Font License 1.1; licencia en `public/fuentes/FRAUNCES-LICENCIA.txt`.
+- Iconos y marca: set propio de trazos SVG + isotipo pin “YP” generado por `scripts/generar-marca.mjs`.
+- Documentación interna de la fábrica de sitios web de Tu Web Económica (no se muestra crédito de agencia en el sitio: la marca visible es solo LatinoYP / LatinoYP.com).

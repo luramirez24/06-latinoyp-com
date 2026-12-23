@@ -1,0 +1,378 @@
+/**
+ * Pruebas de humo contra el servidor local:
+ *
+ *   npm run dev -- --port 4326     (en otra terminal)
+ *   node scripts/qa.mjs
+ *
+ * Cubre rutas públicas, geo/ZIP, anti-spam (honeypot, trampa de tiempo, límites),
+ * alta completa con código de 6 dígitos (modo dev), edición, pausa, fotos en R2,
+ * enlace mágico, cierre de sesión y favoritos. Solo corre contra localhost.
+ */
+const BASE = process.env.QA_BASE || 'http://localhost:4326';
+
+if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(BASE) && process.env.QA_ALLOW_REMOTE !== '1') {
+  console.error('\nQA corre solo contra local. Si de verdad quieres apuntar a otro host, usa QA_ALLOW_REMOTE=1.\n');
+  process.exit(1);
+}
+
+let pasaron = 0;
+const fallaron = [];
+const ok = (nombre, detalle = '') => {
+  pasaron += 1;
+  console.log(`  ok    ${nombre}${detalle ? ' · ' + detalle : ''}`);
+};
+const mal = (nombre, detalle = '') => {
+  fallaron.push(`${nombre}${detalle ? ' · ' + detalle : ''}`);
+  console.log(`  FALLA ${nombre}${detalle ? ' · ' + detalle : ''}`);
+};
+const revisar = (nombre, condicion, detalle = '') => (condicion ? ok(nombre, detalle) : mal(nombre, detalle));
+
+class Sesion {
+  constructor() {
+    this.cookies = new Map();
+  }
+  cabecera() {
+    return [...this.cookies.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
+  }
+  absorber(respuesta) {
+    const lista = typeof respuesta.headers.getSetCookie === 'function' ? respuesta.headers.getSetCookie() : [];
+    for (const linea of lista) {
+      const par = linea.split(';')[0];
+      const i = par.indexOf('=');
+      if (i <= 0) continue;
+      const nombre = par.slice(0, i).trim();
+      const valor = par.slice(i + 1).trim();
+      if (!valor || /max-age=0/i.test(linea) || /expires=thu, 01 jan 1970/i.test(linea)) this.cookies.delete(nombre);
+      else this.cookies.set(nombre, valor);
+    }
+  }
+}
+
+async function pedir(ruta, opciones = {}) {
+  const { metodo = 'GET', json, form, multipart, sesion, headers = {} } = opciones;
+  const cabeceras = { ...headers };
+  if (sesion && sesion.cookies.size) cabeceras.cookie = sesion.cabecera();
+
+  let cuerpo;
+  if (json !== undefined) {
+    cabeceras['content-type'] = 'application/json';
+    cuerpo = JSON.stringify(json);
+  } else if (form !== undefined) {
+    cabeceras['content-type'] = 'application/x-www-form-urlencoded';
+    cuerpo = new URLSearchParams(form).toString();
+  } else if (multipart !== undefined) {
+    cuerpo = multipart;
+  }
+
+  const respuesta = await fetch(BASE + ruta, { method: metodo, headers: cabeceras, body: cuerpo, redirect: 'manual' });
+  if (sesion) sesion.absorber(respuesta);
+  const texto = await respuesta.text().catch(() => '');
+  let datos = null;
+  try {
+    datos = JSON.parse(texto);
+  } catch {
+    /* no es JSON */
+  }
+  return { estado: respuesta.status, texto, datos, headers: respuesta.headers, ubicacion: respuesta.headers.get('location') };
+}
+
+const hace = (ms) => Date.now() - ms;
+
+// Higiene del HTML servido: lang es-US, todas las <img> con alt, sin src/href vacíos,
+// sin IDs duplicados y sin términos de México (km, MXN, facturan, colonia).
+const TERMINOS_MX = [/\bkm\b/i, /\bMXN\b/i, /\bfacturan\b/i, /\bcolonia\b/i];
+function higiene(html, nombre) {
+  const fallos = [];
+  if (!/<html[^>]+lang="es-US"/.test(html)) fallos.push('sin lang="es-US"');
+  if (/<img\b(?![^>]*\balt=)[^>]*>/i.test(html)) fallos.push('<img> sin alt');
+  if (/\b(?:src|href)=""(?=[\s>])/i.test(html)) fallos.push('src/href vacío');
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  const duplicados = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+  if (duplicados.length) fallos.push(`IDs duplicados: ${duplicados.slice(0, 4).join(', ')}`);
+  const visible = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ');
+  for (const re of TERMINOS_MX) {
+    const m = visible.match(re);
+    if (m) fallos.push(`término de México: «${m[0]}»`);
+  }
+  revisar(`Higiene HTML · ${nombre}`, fallos.length === 0, fallos.join('; '));
+}
+
+const sufijo = Date.now().toString(36).slice(-5);
+const correoNuevo = `qa.dueno.${sufijo}@latinoyp.com`;
+const sello = hace(8000);
+
+console.log('\n1) Portada y páginas públicas');
+{
+  const home = await pedir('/');
+  revisar('GET / responde 200', home.estado === 200, String(home.estado));
+  revisar('Portada con H1 y lema', home.texto.includes('¿Qué necesitas') && home.texto.includes('De latinos para latinos en EE. UU.'));
+  revisar('html lang="es-US"', home.texto.includes('<html lang="es-US">'));
+  revisar('Portada muestra Destacados con aviso de pago', home.texto.includes('Pagan por aparecer aquí'));
+  higiene(home.texto, 'portada');
+
+  const s = new Sesion();
+  const buscar = await pedir('/buscar?zip=90011', { sesion: s });
+  revisar('GET /buscar?zip=90011 responde 200', buscar.estado === 200, String(buscar.estado));
+  revisar('Guarda cookie de ubicación lyp_ubi', s.cookies.has('lyp_ubi'));
+  revisar('Ordena por cercanía y muestra millas', buscar.texto.includes(' mi') && buscar.texto.includes('Los Angeles'));
+  revisar('Lista negocios de 90011', buscar.texto.includes('Taquería El Buen Pastor') || buscar.texto.includes('Panadería La Espiga de Oro'));
+
+  const tacos = await pedir('/buscar?zip=90011&q=tacos', { sesion: s });
+  revisar('Búsqueda «tacos» encuentra taquería (FTS + sinónimos)', tacos.estado === 200 && tacos.texto.includes('Taquería El Buen Pastor'));
+  revisar('Búsqueda con q es noindex', tacos.texto.includes('noindex, nofollow'));
+
+  const plomero = await pedir('/buscar?q=plomero&zip=78207', { sesion: s });
+  revisar('Búsqueda «plomero» encuentra Plomería El Buen Servicio', plomero.texto.includes('Plomería El Buen Servicio'));
+
+  const filtros = await pedir('/buscar?zip=90011&espanol=1&domicilio=1&veinticuatro=1', { sesion: s });
+  revisar('Chips combinados responden 200', filtros.estado === 200);
+  revisar(
+    'Si no hay resultados a <100 mi, avisa y muestra los más cercanos del país',
+    filtros.texto.includes('Te mostramos los más cercanos en todo el país') && filtros.texto.includes('Plomería El Buen Servicio')
+  );
+  const sinNada = await pedir('/buscar?q=zzzqzzzq&zip=90011', { sesion: s });
+  revisar('Búsqueda sin coincidencias muestra estado vacío', sinNada.texto.includes('Sin resultados para «zzzqzzzq»'));
+
+  const cat = await pedir('/categoria/comida-antojitos/');
+  revisar('GET /categoria/comida-antojitos/ 200', cat.estado === 200 && cat.texto.includes('Comida / Antojitos'));
+  const cat404 = await pedir('/categoria/no-existe/');
+  revisar('Categoría inexistente responde 404', cat404.estado === 404, String(cat404.estado));
+
+  const ficha = await pedir('/negocio/taqueria-el-buen-pastor/');
+  revisar('Ficha pública responde 200', ficha.estado === 200);
+  higiene(ficha.texto, 'ficha de negocio');
+  higiene(tacos.texto, 'resultados de búsqueda');
+  higiene(cat.texto, 'categoría');
+  higiene((await pedir('/crear-ficha/')).texto, 'crear-ficha');
+  higiene((await pedir('/entrar/')).texto, 'entrar');
+  revisar('Ficha con JSON-LD LocalBusiness', ficha.texto.includes('"@type":"LocalBusiness"'));
+  revisar('Ficha con WhatsApp, teléfono y SMS directos', ficha.texto.includes('wa.me/12135550142') && ficha.texto.includes('tel:+12135550142') && ficha.texto.includes('sms:+12135550142'));
+  revisar('Ficha con insignia ☕ Apoya la comunidad', ficha.texto.includes('☕ Apoya la comunidad'));
+  revisar('Ficha con «Cómo llegar» a Google Maps', ficha.texto.includes('google.com/maps/dir/'));
+  revisar('Ficha con barra fija móvil', ficha.texto.includes('barra-fija'));
+
+  const ficha404 = await pedir('/negocio/no-existe-xyz/');
+  revisar('Ficha inexistente responde 404', ficha404.estado === 404, String(ficha404.estado));
+
+  for (const ruta of ['/categorias/', '/crear-ficha/', '/entrar/', '/para-negocios/', '/apoya/', '/terminos/', '/aviso-de-privacidad/', '/politica-de-reembolsos/']) {
+    const r = await pedir(ruta);
+    revisar(`GET ${ruta} 200`, r.estado === 200, String(r.estado));
+  }
+  const noExiste = await pedir('/esta-ruta-no-existe-qa/');
+  revisar('Ruta inexistente responde 404', noExiste.estado === 404, String(noExiste.estado));
+
+  const sitemap = await pedir('/sitemap.xml');
+  revisar('Sitemap incluye fichas activas', sitemap.estado === 200 && sitemap.texto.includes('/negocio/taqueria-el-buen-pastor/'));
+  const robots = await pedir('/robots.txt');
+  revisar('robots.txt con Sitemap y rutas privadas bloqueadas', robots.texto.includes('Sitemap:') && robots.texto.includes('Disallow: /mi-negocio'));
+  const salud = await pedir('/api/salud');
+  revisar('/api/salud ok', salud.estado === 200 && salud.datos?.ok === true);
+}
+
+console.log('\n2) ZIP, geolocalización y ubicación');
+{
+  const z = await pedir('/api/geo/zip?zip=90011');
+  revisar('ZIP 90011 → Los Angeles, CA, America/Los_Angeles', z.datos?.ok === true && z.datos.zip.ciudad === 'Los Angeles' && z.datos.zip.estado_us === 'CA' && z.datos.zip.zona_horaria === 'America/Los_Angeles');
+  revisar('ZIP inválido → 422', (await pedir('/api/geo/zip?zip=abc')).estado === 422);
+  revisar('ZIP inexistente → 404', (await pedir('/api/geo/zip?zip=00000')).estado === 404);
+
+  const cerca = await pedir('/api/geo/cerca?lat=34.05&lon=-118.24');
+  revisar('ZIP más cercano a Los Ángeles', cerca.datos?.ok === true && /^\d{5}$/.test(cerca.datos.zip.zip) && cerca.datos.zip.estado_us === 'CA', cerca.datos?.zip?.zip);
+
+  const s = new Sesion();
+  const ubi = await pedir('/api/ubicacion', { metodo: 'POST', json: { zip: '77036' }, sesion: s });
+  revisar('POST /api/ubicacion guarda ZIP 77036', ubi.datos?.ok === true && ubi.datos.etiqueta === 'Houston, TX 77036' && s.cookies.has('lyp_ubi'));
+  const home = await pedir('/', { sesion: s });
+  revisar('Portada recuerda Houston, TX 77036', home.texto.includes('Houston, TX 77036'));
+  revisar('POST /api/ubicacion con ZIP inválido → 422', (await pedir('/api/ubicacion', { metodo: 'POST', json: { zip: '12' } })).estado === 422);
+}
+
+console.log('\n3) Anti-spam y verificación de correo');
+const sesionDueno = new Sesion();
+let codigoAlta = '';
+{
+  const invalido = await pedir('/api/codigo', { metodo: 'POST', json: { correo: 'no-es-correo', proposito: 'alta', ts: sello } });
+  revisar('Correo inválido → 422', invalido.estado === 422);
+
+  const honeypot = await pedir('/api/codigo', { metodo: 'POST', json: { correo: correoNuevo, proposito: 'alta', empresa: 'bot', ts: sello } });
+  revisar('Honeypot → 200 silencioso y sin enviar código', honeypot.estado === 200 && honeypot.datos?.ok === true && !honeypot.datos?.devCodigo);
+
+  const rapido = await pedir('/api/codigo', { metodo: 'POST', json: { correo: correoNuevo, proposito: 'alta', ts: Date.now() } });
+  revisar('Trampa de tiempo (< 3 s) → 200 silencioso y sin código', rapido.estado === 200 && rapido.datos?.ok === true && !rapido.datos?.devCodigo);
+
+  const enviado = await pedir('/api/codigo', { metodo: 'POST', json: { correo: correoNuevo, nombre: 'Dueño QA', proposito: 'alta', ts: sello } });
+  codigoAlta = String(enviado.datos?.devCodigo || '');
+  revisar('Código de 6 dígitos emitido (modo dev)', enviado.estado === 200 && /^\d{6}$/.test(codigoAlta), enviado.datos?.aviso || '');
+
+  const malo = await pedir('/api/verificar', { metodo: 'POST', json: { correo: correoNuevo, codigo: '000000', proposito: 'alta', ts: sello } });
+  revisar('Código incorrecto → 401', malo.estado === 401);
+
+  const bueno = await pedir('/api/verificar', { metodo: 'POST', json: { correo: correoNuevo, nombre: 'Dueño QA', codigo: codigoAlta, proposito: 'alta', ts: sello }, sesion: sesionDueno });
+  revisar('Código correcto → 200 y sesión creada', bueno.estado === 200 && bueno.datos?.ok === true && bueno.datos?.siguiente === '/crear-ficha/negocio' && sesionDueno.cookies.has('lyp_sesion'));
+
+  const reuso = await pedir('/api/verificar', { metodo: 'POST', json: { correo: correoNuevo, codigo: codigoAlta, proposito: 'alta', ts: sello } });
+  revisar('Código de un solo uso → 401 al reutilizar', reuso.estado === 401);
+  const reuso2 = await pedir('/api/verificar', { metodo: 'POST', json: { correo: correoNuevo, codigo: codigoAlta, proposito: 'alta', ts: sello } });
+  revisar('Reutilización responde 401 (sin filtrar estado)', reuso2.estado === 401);
+}
+
+console.log('\n4) Alta de ficha, edición, pausa, fotos y métricas');
+let negocioId = '';
+let negocioSlug = '';
+{
+  const pagina = await pedir('/crear-ficha/negocio', { sesion: sesionDueno });
+  revisar('Formulario de alta accesible con sesión', pagina.estado === 200 && pagina.texto.includes('Cuéntanos de tu negocio'));
+
+  const base = {
+    nombre: `Taquería QA ${sufijo}`,
+    categoria_id: 'comida-antojitos',
+    descripcion: 'Tacos de prueba automatizada con sazón casero y servicio amable todos los días.',
+    sobre: '',
+    telefono: '7135550199',
+    whatsapp: '',
+    correo_publico: '',
+    sitio_web: 'miqa.com',
+    facebook: '',
+    instagram: '',
+    zip: '77036',
+    direccion: '1234 Kirby Dr',
+    precio_desde: '25',
+    habla_espanol: true,
+    abierto_24h: false,
+    a_domicilio: true,
+    horario: { lun: ['09:00', '18:00'], mar: ['09:00', '18:00'] },
+    empresa: '',
+    ts: sello,
+  };
+
+  revisar('Alta sin sesión → 401', (await pedir('/api/negocios', { metodo: 'POST', json: base })).estado === 401);
+
+  const invalido = await pedir('/api/negocios', {
+    metodo: 'POST',
+    sesion: sesionDueno,
+    json: { ...base, nombre: 'X', descripcion: 'corta', telefono: '123', zip: '00000' },
+  });
+  revisar('Alta inválida → 422 con campos', invalido.estado === 422 && Boolean(invalido.datos?.campos?.nombre && invalido.datos?.campos?.descripcion && invalido.datos?.campos?.telefono && invalido.datos?.campos?.zip));
+
+  const enlaces = await pedir('/api/negocios', {
+    metodo: 'POST',
+    sesion: sesionDueno,
+    json: { ...base, descripcion: 'Visita https://spam-uno.com y también https://spam-dos.com para ofertas increíbles de temporada.' },
+  });
+  revisar('Descripción con enlaces → 422', enlaces.estado === 422 && Boolean(enlaces.datos?.campos?.descripcion));
+
+  const creado = await pedir('/api/negocios', { metodo: 'POST', sesion: sesionDueno, json: base });
+  negocioId = String(creado.datos?.id || '');
+  negocioSlug = String(creado.datos?.slug || '');
+  revisar('Alta válida publica la ficha al instante', creado.estado === 200 && creado.datos?.ok === true && Boolean(negocioId && negocioSlug), negocioSlug);
+
+  // El dueño elige su ZIP (Houston 77036) para ver distancias en su ficha.
+  await pedir('/api/ubicacion', { metodo: 'POST', sesion: sesionDueno, json: { zip: '77036' } });
+  const ficha = await pedir(`/negocio/${negocioSlug}/`, { sesion: sesionDueno });
+  revisar('Ficha nueva visible con precio y servicios', ficha.estado === 200 && ficha.texto.includes(`Taquería QA ${sufijo}`) && ficha.texto.includes('Desde $25') && ficha.texto.includes('A domicilio'));
+  revisar('Ficha nueva muestra distancia en millas (mismo ZIP)', ficha.texto.includes('a menos de 0.1 mi'));
+
+  const busqueda = await pedir(`/buscar?q=${sufijo}&zip=77036`, { sesion: sesionDueno });
+  revisar('Ficha nueva aparece en la búsqueda por texto', busqueda.texto.includes(`Taquería QA ${sufijo}`));
+
+  const editar = await pedir('/api/negocios/actualizar', {
+    metodo: 'POST',
+    sesion: sesionDueno,
+    json: { ...base, id: negocioId, nombre: `Taquería QA ${sufijo} Actualizada`, ts: sello },
+  });
+  revisar('Edición de ficha → 200', editar.estado === 200 && editar.datos?.ok === true);
+  const fichaEditada = await pedir(`/negocio/${negocioSlug}/`);
+  revisar('Cambios visibles en la ficha', fichaEditada.texto.includes(`Taquería QA ${sufijo} Actualizada`));
+
+  const sinDueno = await pedir('/api/negocios/actualizar', { metodo: 'POST', json: { ...base, id: negocioId, ts: sello } });
+  revisar('Editar sin sesión → 401', sinDueno.estado === 401);
+
+  const pausar = await pedir('/api/negocios/estado', { metodo: 'POST', sesion: sesionDueno, json: { id: negocioId, estado: 'pausado' } });
+  revisar('Pausar ficha → 200', pausar.estado === 200 && pausar.datos?.ok === true);
+  revisar('Ficha pausada no es pública (404)', (await pedir(`/negocio/${negocioSlug}/`)).estado === 404);
+  const activar = await pedir('/api/negocios/estado', { metodo: 'POST', sesion: sesionDueno, json: { id: negocioId, estado: 'activo' } });
+  revisar('Reactivar ficha → 200 y visible', activar.estado === 200 && (await pedir(`/negocio/${negocioSlug}/`)).estado === 200);
+
+  // Logo: PNG 1×1 válido (68 bytes) en R2 local.
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=', 'base64');
+  const fd = new FormData();
+  fd.append('id', negocioId);
+  fd.append('tipo', 'logo');
+  fd.append('archivo', new File([png], 'logo.png', { type: 'image/png' }));
+  const subida = await pedir('/api/negocios/fotos', { metodo: 'POST', sesion: sesionDueno, multipart: fd });
+  const logoUrl = String(subida.datos?.url || '');
+  const logoClave = String(subida.datos?.clave || '');
+  revisar('Subir logo a R2 → 200', subida.estado === 200 && Boolean(logoUrl && logoClave), logoUrl);
+  const media = await fetch(BASE + logoUrl);
+  revisar('Logo servido desde R2 con image/png', media.status === 200 && (media.headers.get('content-type') || '').startsWith('image/png'));
+
+  const fdFalso = new FormData();
+  fdFalso.append('id', negocioId);
+  fdFalso.append('tipo', 'foto');
+  fdFalso.append('archivo', new File([Buffer.from('esto no es una imagen, es texto plano para probar la firma mágica del servidor')], 'falso.png', { type: 'image/png' }));
+  const rechazada = await pedir('/api/negocios/fotos', { metodo: 'POST', sesion: sesionDueno, multipart: fdFalso });
+  revisar('Archivo con firma falsa → 422', rechazada.estado === 422);
+
+  const borrar = await pedir('/api/negocios/fotos/eliminar', { metodo: 'POST', sesion: sesionDueno, json: { id: negocioId, clave: logoClave } });
+  revisar('Eliminar logo → 200 y ya no se sirve', borrar.estado === 200 && (await fetch(BASE + logoUrl)).status === 404);
+
+  const metrica = await pedir('/api/metrica', { metodo: 'POST', json: { negocio: negocioId, tipo: 'whatsapp' } });
+  revisar('Métrica de clic registra sin error (204)', metrica.estado === 204);
+
+  const panel = await pedir('/mi-negocio', { sesion: sesionDueno });
+  revisar('Panel del dueño carga su ficha', panel.estado === 200 && panel.texto.includes(`Taquería QA ${sufijo} Actualizada`) && panel.texto.includes('Estadísticas de los últimos 30 días'));
+  higiene(panel.texto, 'panel del dueño');
+  const panelId = await pedir(`/mi-negocio/${negocioId}`, { sesion: sesionDueno });
+  revisar('Panel por id carga la ficha correcta', panelId.estado === 200 && panelId.texto.includes('Apoyos y Destacados'));
+
+  const fav = await pedir(`/api/favoritos/resumen?slugs=${negocioSlug}`);
+  revisar('Favoritos: resumen devuelve la ficha', fav.datos?.ok === true && fav.datos.items?.[0]?.slug === negocioSlug);
+}
+
+console.log('\n5) Enlace mágico y sesión');
+{
+  const enlace = await pedir('/api/entrar/enlace', { metodo: 'POST', json: { correo: correoNuevo, empresa: '', ts: sello } });
+  const url = String(enlace.datos?.devEnlace || '');
+  revisar('Solicitar enlace mágico (modo dev)', enlace.estado === 200 && url.includes('/entrar/enlace?token='), url ? 'con enlace' : '');
+  const token = new URL(url).searchParams.get('token') || '';
+
+  const pagina = await pedir(`/entrar/enlace?token=${token}`);
+  revisar('Página de enlace mágico carga', pagina.estado === 200 && pagina.texto.includes('Entrar a mi panel'));
+
+  const sesionMagica = new Sesion();
+  const entrar = await pedir('/api/entrar/magia', { metodo: 'POST', form: { token, empresa: '' }, sesion: sesionMagica });
+  revisar('Consumir enlace mágico → 303 a /mi-negocio con sesión', entrar.estado === 303 && entrar.ubicacion === '/mi-negocio' && sesionMagica.cookies.has('lyp_sesion'));
+  const reuso = await pedir('/api/entrar/magia', { metodo: 'POST', form: { token, empresa: '' }, sesion: new Sesion() });
+  revisar('Enlace mágico de un solo uso', reuso.estado === 303 && reuso.ubicacion === '/entrar?error=enlace');
+
+  const conSesion = await pedir('/mi-negocio', { sesion: sesionMagica });
+  revisar('Sesión mágica entra al panel', conSesion.estado === 200 && conSesion.texto.includes('Estadísticas de los últimos 30 días'));
+
+  const salir = await pedir('/api/salir', { metodo: 'POST', sesion: sesionMagica });
+  revisar('Cerrar sesión → 303 a /', salir.estado === 303 && salir.ubicacion === '/');
+  const despues = await pedir('/mi-negocio', { sesion: sesionMagica });
+  revisar('Sin sesión, /mi-negocio redirige a /entrar', despues.estado === 303 && despues.ubicacion === '/entrar');
+  const anonimo = await pedir('/api/negocios/actualizar', { metodo: 'POST', json: { id: negocioId } });
+  revisar('API de edición sin sesión → 401', anonimo.estado === 401);
+}
+
+console.log('\n6) Límite de códigos por correo');
+{
+  const correoLimite = `qa.limite.${sufijo}@latinoyp.com`;
+  const estados = [];
+  for (let i = 0; i < 6; i += 1) {
+    const r = await pedir('/api/codigo', { metodo: 'POST', json: { correo: correoLimite, proposito: 'alta', ts: sello } });
+    estados.push(r.estado);
+  }
+  revisar('5 códigos permitidos y el 6.º se rechaza con 429', estados.slice(0, 5).every((e) => e === 200) && estados[5] === 429, estados.join(','));
+}
+
+console.log(`\nQA: ${pasaron} pruebas aprobadas, ${fallaron.length} fallas.`);
+if (fallaron.length) {
+  console.log('Fallaron:');
+  for (const f of fallaron) console.log(`  · ${f}`);
+  process.exit(1);
+}

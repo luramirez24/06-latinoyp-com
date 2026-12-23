@@ -1,0 +1,130 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITIO } from '../data/siteConfig';
+---
+
+<Base
+  titulo="Aviso de privacidad · LatinoYP.com"
+  descripcion="Aviso de privacidad de LatinoYP.com conforme a la CCPA/CPRA de California: qué datos recabamos, cómo los usamos y cómo ejercer tus derechos."
+>
+  <!-- PENDIENTE LEGAL (lanzamiento): añadir la razón social o persona titular y su dirección postal de contacto. -->
+  <section class="caja pagina-cabeza">
+    <nav class="migas" aria-label="Miga de pan">
+      <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Aviso de privacidad</span>
+    </nav>
+    <h1 class="pagina-titulo">Aviso de privacidad</h1>
+    <p class="prosa__fecha">Última actualización: 22 de diciembre de 2026</p>
+  </section>
+
+  <section class="bloque">
+    <div class="caja">
+      <div class="prosa">
+        <p>
+          Este aviso explica qué información recabamos en <strong>LatinoYP.com</strong>, cómo la usamos y cuáles son
+          tus derechos. Aplica a visitantes y a dueños de negocios en Estados Unidos. Al usar el sitio aceptas las
+          prácticas descritas aquí.
+        </p>
+
+        <h2>1. Datos que recabamos</h2>
+        <ul>
+          <li><strong>Dueños de negocios:</strong> nombre, correo electrónico, teléfono (opcional), datos del negocio (nombre, categoría, descripción, dirección, ZIP Code, horario, precios, fotos y redes sociales) y los registros de tus suscripciones.</li>
+          <li><strong>Ubicación:</strong> si escribes tu ZIP Code o eliges «Usar mi ubicación», guardamos tu ubicación aproximada (ZIP, ciudad, estado y coordenadas del centro del ZIP) en una cookie de tu navegador para ordenar resultados y mostrar distancias en millas. No guardamos tu dirección exacta ni rastreamos tu ubicación en segundo plano.</li>
+          <li><strong>Favoritos:</strong> si guardas negocios, la lista vive en el almacenamiento local de tu navegador.</li>
+          <li><strong>Datos técnicos de seguridad:</strong> dirección IP y marca de tiempo de las solicitudes a formularios, transformadas en un hash para limitar abusos; no se guarda la IP en claro.</li>
+          <li><strong>Métricas de la ficha:</strong> contamos visitas y clics en botones de contacto por negocio y por día. Son contadores agregados, sin cookies ni perfiles personales.</li>
+          <li><strong>Reseñas (cuando estén disponibles):</strong> nombre visible, correo verificado (guardado solo como hash) y texto de la reseña.</li>
+        </ul>
+
+        <h2>2. Cómo y para qué usamos los datos</h2>
+        <ul>
+          <li>Publicar y mostrar tu ficha, permitirte editarla y enviarte los correos que pides o que son parte del servicio (código de verificación, enlace mágico, confirmación de alta y, si corresponde, recordatorios mensuales y avisos de pago).</li>
+          <li>Ordenar resultados por cercanía y calcular distancias en millas.</li>
+          <li>Prevenir spam, fraude y abuso de los formularios.</li>
+          <li>Procesar pagos opcionales a través de Stripe.</li>
+          <li>Entender de forma agregada cómo se usa el directorio para mejorarlo.</li>
+        </ul>
+        <p>
+          <strong>No vendemos ni compartimos tu información personal</strong> en el sentido que les dan la CCPA/CPRA
+          de California y leyes similares. Tampoco usamos datos personales sensibles para inferir características.
+        </p>
+
+        <h2>3. Cookies y tecnologías similares</h2>
+        <ul>
+          <li><code>lyp_sesion</code>: mantiene tu sesión iniciada en el panel. Es esencial; dura 30 días.</li>
+          <li><code>lyp_ubi</code>: recuerda tu ZIP Code o ubicación aproximada para ordenar resultados. Dura 180 días; puedes borrarla desde el pie de página («Cambiar ubicación») o en tu navegador.</li>
+          <li><code>lyp_favoritos</code> (almacenamiento local): tus negocios guardados en este dispositivo.</li>
+          <li><strong>Analítica:</strong> solo si el sitio tiene configuradas herramientas de analítica (por ejemplo, Google Analytics 4 o Google Ads), se cargarán cookies de medición; en ese caso esta sección y la información del pie de página lo indicarán. No usamos cookies publicitarias de terceros ni vendemos audiencias.</li>
+        </ul>
+        <p>
+          La mayoría de los navegadores permiten bloquear o eliminar cookies desde su configuración. Si bloqueas las
+          cookies esenciales, el panel de dueño y la ubicación recordada pueden no funcionar.
+        </p>
+
+        <h2>4. Proveedores de servicios</h2>
+        <p>Compartimos lo estrictamente necesario con proveedores que nos ayudan a operar el sitio:</p>
+        <ul>
+          <li><strong>Cloudflare</strong>: alojamiento, base de datos, almacenamiento de imágenes y seguridad.</li>
+          <li><strong>Resend</strong>: envío de correos transaccionales inmediatos (código de verificación, enlace mágico y confirmación de alta).</li>
+          <li><strong>Amazon Web Services (SES)</strong>: envío del recordatorio mensual por correo.</li>
+          <li><strong>Stripe</strong>: procesamiento de pagos y gestión de suscripciones. No recibimos ni almacenamos los números completos de tu tarjeta.</li>
+          <li><strong>Google</strong>: solo si se activa la analítica (GA4/Ads) o cuando eliges abrir «Cómo llegar» en Google Maps.</li>
+        </ul>
+
+        <h2>5. Cuánto tiempo conservamos los datos</h2>
+        <ul>
+          <li>Datos de tu cuenta y ficha: mientras tu ficha esté publicada o tu cuenta activa, y hasta 24 meses después de que la elimines, salvo obligación legal o contable.</li>
+          <li>Códigos de verificación y enlaces mágicos: se invalidan a los 10 o 30 minutos y se borran en un máximo de 24 horas.</li>
+          <li>Registros de límites anti-spam: máximo 48 horas.</li>
+          <li>Registros de correos enviados y pagos: hasta 5 años por razones contables y de soporte.</li>
+        </ul>
+
+        <h2>6. Tus derechos (CCPA/CPRA y leyes estatales)</h2>
+        <p>Si vives en California (o en otro estado con ley de privacidad del consumidor), tienes derecho a:</p>
+        <ul>
+          <li>Saber qué datos personales recabamos, de qué fuentes y con qué finalidad.</li>
+          <li>Solicitar una copia de tus datos personales.</li>
+          <li>Solicitar la corrección o eliminación de tus datos.</li>
+          <li>Oponerte a que tus datos se vendan o compartan (no lo hacemos) y a la publicidad dirigida (no la usamos).</li>
+          <li>No recibir trato discriminatorio por ejercer estos derechos.</li>
+        </ul>
+        <p>
+          Para ejercerlos, escríbenos a <a href={`mailto:${SITIO.correo}`}>{SITIO.correo}</a> con el asunto «Solicitud de
+          privacidad». Podemos pedirte que verifiques tu identidad (por ejemplo, confirmando el correo asociado a tu
+          cuenta). Responderemos en un plazo de 45 días, prorrogable cuando la ley lo permita. Si no estás de acuerdo
+          con la respuesta, puedes presentar una queja ante la autoridad de protección al consumidor de tu estado.
+        </p>
+
+        <h2>7. Menores de edad</h2>
+        <p>
+          LatinoYP no está dirigido a menores de 13 años y no recabamos a sabiendas datos personales de menores. Si
+          crees que un menor nos proporcionó datos, escríbenos y los eliminaremos.
+        </p>
+
+        <h2>8. Seguridad</h2>
+        <p>
+          Usamos conexiones cifradas (HTTPS), contraseñas no almacenadas (acceso por códigos y enlaces de un solo uso),
+          límites contra abusos y acceso restringido a la administración. Ningún sistema es 100% infalible, pero
+          trabajamos para proteger tu información.
+        </p>
+
+        <h2>9. Datos de códigos postales</h2>
+        <p>
+          Las coordenadas y zonas horarias de los ZIP Codes provienen de <strong>GeoNames</strong>
+          (<a href="https://www.geonames.org/" target="_blank" rel="noopener">geonames.org</a>), disponibles bajo la
+          licencia Creative Commons Attribution 4.0.
+        </p>
+
+        <h2>10. Cambios a este aviso</h2>
+        <p>
+          Podemos actualizar este aviso; publicaremos la fecha de la última revisión. Si los cambios son importantes,
+          te lo haremos saber en el sitio o por correo cuando corresponda.
+        </p>
+
+        <h2>11. Contacto</h2>
+        <p>
+          Para dudas o solicitudes de privacidad: <a href={`mailto:${SITIO.correo}`}>{SITIO.correo}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

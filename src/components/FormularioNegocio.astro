@@ -1,0 +1,499 @@
+---
+import Icono from './Icono.astro';
+import { DIAS, NOMBRE_DIA, parsearHorario } from '../lib/horario';
+import { formatearTelefono } from '../lib/seguridad';
+import type { Categoria, Negocio } from '../lib/tipos';
+
+interface Props {
+  modo: 'alta' | 'edicion';
+  negocio?: Negocio | null;
+  categorias: Categoria[];
+  categoriaInicial?: string;
+  accion?: string;
+}
+
+const { modo, negocio: n = null, categorias, categoriaInicial = '', accion } = Astro.props;
+const esAlta = modo === 'alta';
+const horario = parsearHorario(n?.horario ?? null);
+const catSel = n?.categoria_id || categoriaInicial || '';
+const accionForm = accion || (esAlta ? '/api/negocios' : '/api/negocios/actualizar');
+const waMismo = !n || !n.whatsapp || n.whatsapp === n.telefono;
+const telVisible = n?.telefono ? formatearTelefono(n.telefono) : '';
+const waVisible = n?.whatsapp && !waMismo ? formatearTelefono(n.whatsapp) : '';
+const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu negocio y calculamos distancias en millas.';
+---
+
+<form class="formulario" id="form-negocio" action={accionForm} method="post" data-modo={modo} data-negocio-id={n?.id || ''}>
+  {n && <input type="hidden" name="id" value={n.id} />}
+  <div class="campo-oculto" aria-hidden="true">
+    <label for="f-empresa">Empresa (no llenar)</label>
+    <input id="f-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  <input type="hidden" name="ts" value="" />
+
+  <div class="aviso" data-aviso role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="aviso aviso--info">Activa JavaScript en tu navegador para enviar el formulario.</div>
+  </noscript>
+
+  <div class="form-grupo">
+    <h3 class="form-grupo__titulo">Lo básico</h3>
+
+    <div class="campo">
+      <label class="campo__etiqueta" for="f-nombre">Nombre del negocio</label>
+      <input class="entrada" id="f-nombre" name="nombre" type="text" required minlength="2" maxlength="90" autocomplete="organization" placeholder="Ej. Taquería El Buen Sabor" value={n?.nombre || ''} />
+      <p class="campo__error" data-error="nombre"></p>
+    </div>
+
+    <div class="campo">
+      <label class="campo__etiqueta" for="f-categoria">Categoría</label>
+      <select class="select" id="f-categoria" name="categoria_id" required>
+        <option value="">Elige una categoría</option>
+        {categorias.map((c) => (
+          <option value={c.id} selected={catSel === c.id}>{c.nombre}</option>
+        ))}
+      </select>
+      <p class="campo__error" data-error="categoria_id"></p>
+    </div>
+
+    <div class="campo">
+      <label class="campo__etiqueta" for="f-descripcion">Descripción corta</label>
+      <textarea class="area" id="f-descripcion" name="descripcion" required minlength="20" maxlength="280" rows="3" placeholder="Ej. Tacos al pastor, quesadillas y antojitos hechos al momento. Servimos desayunos y comidas.">{n?.descripcion || ''}</textarea>
+      <p class="contador" id="f-desc-contador" aria-live="polite">0/280</p>
+      <p class="campo__ayuda">Es lo que la gente lee en los resultados. Sin enlaces ni datos de contacto.</p>
+      <p class="campo__error" data-error="descripcion"></p>
+    </div>
+
+    <details class="desplegable">
+      <summary>Agregar «Quiénes somos» (opcional)</summary>
+      <div class="desplegable__cuerpo">
+        <div class="campo">
+          <label class="campo__etiqueta" for="f-sobre">Cuenta más de tu negocio <span class="campo__opcional">(hasta 1200 caracteres)</span></label>
+          <textarea class="area" id="f-sobre" name="sobre" maxlength="1200" rows="4" placeholder="Tu historia, especialidades, formas de pago, estacionamiento…">{n?.sobre || ''}</textarea>
+          <p class="campo__error" data-error="sobre"></p>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="form-grupo">
+    <h3 class="form-grupo__titulo">Contacto</h3>
+
+    <div class="campo">
+      <label class="campo__etiqueta" for="f-telefono">Teléfono</label>
+      <input class="entrada" id="f-telefono" name="telefono" type="tel" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(213) 555-0123" value={telVisible} />
+      <p class="campo__ayuda">Número de EE. UU. de 10 dígitos. Se muestra como botón para llamar.</p>
+      <p class="campo__error" data-error="telefono"></p>
+    </div>
+
+    <label class="casilla casilla--simple" for="f-wa-mismo">
+      <input id="f-wa-mismo" type="checkbox" checked={waMismo} />
+      <span><strong>WhatsApp: mismo número que el teléfono</strong></span>
+    </label>
+
+    <div class="campo" id="f-wa-campo" hidden={waMismo}>
+      <label class="campo__etiqueta" for="f-whatsapp">Número de WhatsApp</label>
+      <input class="entrada" id="f-whatsapp" name="whatsapp" type="tel" inputmode="tel" maxlength="20" placeholder="(213) 555-0123" value={waVisible} />
+      <p class="campo__error" data-error="whatsapp"></p>
+    </div>
+
+    <details class="desplegable">
+      <summary>Correo público, sitio web y redes (opcional)</summary>
+      <div class="desplegable__cuerpo">
+        <div class="campo">
+          <label class="campo__etiqueta" for="f-correo-publico">Correo público <span class="campo__opcional">(se muestra en tu ficha)</span></label>
+          <input class="entrada" id="f-correo-publico" name="correo_publico" type="email" maxlength="120" autocomplete="email" placeholder="contacto@minegocio.com" value={n?.correo_publico || ''} />
+          <p class="campo__error" data-error="correo_publico"></p>
+        </div>
+        <div class="campo">
+          <label class="campo__etiqueta" for="f-sitio">Sitio web</label>
+          <input class="entrada" id="f-sitio" name="sitio_web" type="text" inputmode="url" maxlength="240" placeholder="minegocio.com" value={n?.sitio_web || ''} />
+          <p class="campo__error" data-error="sitio_web"></p>
+        </div>
+        <div class="fila-campos fila-campos--2">
+          <div class="campo">
+            <label class="campo__etiqueta" for="f-facebook">Facebook</label>
+            <input class="entrada" id="f-facebook" name="facebook" type="text" maxlength="240" placeholder="facebook.com/minegocio o @minegocio" value={n?.facebook || ''} />
+            <p class="campo__error" data-error="facebook"></p>
+          </div>
+          <div class="campo">
+            <label class="campo__etiqueta" for="f-instagram">Instagram</label>
+            <input class="entrada" id="f-instagram" name="instagram" type="text" maxlength="240" placeholder="@minegocio" value={n?.instagram || ''} />
+            <p class="campo__error" data-error="instagram"></p>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="form-grupo">
+    <h3 class="form-grupo__titulo">Ubicación</h3>
+    <div class="fila-campos fila-campos--2">
+      <div class="campo">
+        <label class="campo__etiqueta" for="f-zip">ZIP Code</label>
+        <input class="entrada" id="f-zip" name="zip" type="text" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="90011" value={n?.zip || ''} />
+        <p class="campo__ayuda" id="f-zip-info" aria-live="polite">{infoZip}</p>
+        <p class="campo__error" data-error="zip"></p>
+      </div>
+      <div class="campo">
+        <label class="campo__etiqueta" for="f-direccion">Dirección <span class="campo__opcional">(opcional)</span></label>
+        <input class="entrada" id="f-direccion" name="direccion" type="text" maxlength="130" autocomplete="street-address" placeholder="Calle y número" value={n?.direccion || ''} />
+        <p class="campo__error" data-error="direccion"></p>
+      </div>
+    </div>
+    <p class="campo__ayuda">Tu ciudad y estado salen del ZIP Code. Quien te busque verá la distancia en millas.</p>
+  </div>
+
+  <div class="form-grupo">
+    <h3 class="form-grupo__titulo">Horario y características</h3>
+
+    <div class="casillas">
+      <label class="casilla" for="f-espanol">
+        <input id="f-espanol" type="checkbox" checked={n ? !!n.habla_espanol : true} />
+        <span><strong>Se habla español</strong><span>Tu equipo atiende en español</span></span>
+      </label>
+      <label class="casilla" for="f-24h">
+        <input id="f-24h" type="checkbox" checked={!!n?.abierto_24h} />
+        <span><strong>Abierto 24/7</strong><span>Todos los días, a toda hora</span></span>
+      </label>
+      <label class="casilla" for="f-domicilio">
+        <input id="f-domicilio" type="checkbox" checked={!!n?.a_domicilio} />
+        <span><strong>A domicilio</strong><span>Llegas a casa del cliente</span></span>
+      </label>
+    </div>
+
+    <div class="campo">
+      <label class="campo__etiqueta" for="f-precio">Precio desde <span class="campo__opcional">(USD, opcional)</span></label>
+      <input class="entrada" id="f-precio" name="precio_desde" type="text" inputmode="decimal" maxlength="7" placeholder="50" value={n?.precio_desde ?? ''} />
+      <p class="campo__ayuda">Se muestra como «Desde $50». Déjalo vacío si prefieres no publicar precio.</p>
+      <p class="campo__error" data-error="precio_desde"></p>
+    </div>
+
+    <details class="desplegable" id="f-horario-detalles">
+      <summary>Horario de atención (opcional)</summary>
+      <div class="desplegable__cuerpo">
+        <p class="campo__ayuda">Escribe la hora de apertura y cierre de cada día. Deja el día vacío si está cerrado. Con tu horario calculamos «Abierto ahora» según tu zona horaria.</p>
+        <div class="horario-editor" id="f-horario">
+          {DIAS.map((dia) => (
+            <div class="horario-editor__fila">
+              <span class="horario-editor__dia">{NOMBRE_DIA[dia]}</span>
+              <input
+                type="time"
+                id={`h-${dia}-a`}
+                name={`h-${dia}-a`}
+                aria-label={`${NOMBRE_DIA[dia]}: hora de apertura`}
+                value={horario?.[dia]?.[0] || ''}
+              />
+              <span class="horario-editor__sep" aria-hidden="true">a</span>
+              <input
+                type="time"
+                id={`h-${dia}-c`}
+                name={`h-${dia}-c`}
+                aria-label={`${NOMBRE_DIA[dia]}: hora de cierre`}
+                value={horario?.[dia]?.[1] || ''}
+              />
+            </div>
+          ))}
+        </div>
+        <p class="campo__error" data-error="horario"></p>
+      </div>
+    </details>
+  </div>
+
+  {esAlta && (
+    <div class="form-grupo">
+      <h3 class="form-grupo__titulo">Logo y fotos <span class="campo__opcional">(opcional)</span></h3>
+      <p class="campo__ayuda">
+        Puedes agregarlas ahora o después desde tu panel. Las imágenes se convierten a WebP en tu dispositivo
+        para que tu ficha cargue rápido. Logo: 1 imagen. Fotos: hasta 6.
+      </p>
+
+      <div class="subida">
+        <input id="f-logo" name="logo" type="file" accept="image/webp,image/jpeg,image/png" />
+        <label class="boton boton--contorno" for="f-logo"><Icono nombre="camara" tam={18} /> Elegir logo</label>
+        <span class="campo__ayuda" id="f-logo-nombre">Sin archivo</span>
+      </div>
+
+      <div class="subida">
+        <input id="f-fotos" name="fotos" type="file" accept="image/webp,image/jpeg,image/png" multiple />
+        <label class="boton boton--contorno" for="f-fotos"><Icono nombre="camara" tam={18} /> Elegir fotos</label>
+        <span class="campo__ayuda" id="f-fotos-nombre">Sin archivos</span>
+      </div>
+      <p class="campo__error" data-error="archivos"></p>
+    </div>
+  )}
+
+  <div class="formulario__acciones">
+    <button class="boton boton--acento" type="submit">
+      <Icono nombre="check" tam={18} />
+      {esAlta ? 'Publicar mi ficha gratis' : 'Guardar cambios'}
+    </button>
+    {esAlta ? (
+      <span class="campo__ayuda">Gratis y sin tarjeta de crédito. Tu ficha se publica al instante.</span>
+    ) : (
+      <a class="enlace" href={`/negocio/${n?.slug}/`} target="_blank" rel="noopener">Ver mi ficha pública</a>
+    )}
+  </div>
+</form>
+
+<script>
+  import { convertirAWebp, enviarJson, eventoMedicion, marcarCarga } from '../scripts/imagenes';
+
+  const DIAS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
+  const form = document.getElementById('form-negocio') as HTMLFormElement | null;
+
+  function iniciar(form: HTMLFormElement) {
+    const modo = form.dataset.modo || 'alta';
+    const aviso = form.querySelector<HTMLElement>('[data-aviso]');
+    const boton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const textoBoton = boton?.innerHTML || '';
+
+    marcarCarga(form);
+
+    const chkEspanol = form.querySelector<HTMLInputElement>('#f-espanol');
+    const chk24 = form.querySelector<HTMLInputElement>('#f-24h');
+    const chkDom = form.querySelector<HTMLInputElement>('#f-domicilio');
+    const chkWaMismo = form.querySelector<HTMLInputElement>('#f-wa-mismo');
+    const waCampo = form.querySelector<HTMLElement>('#f-wa-campo');
+    const waInput = form.querySelector<HTMLInputElement>('#f-whatsapp');
+    const descripcion = form.querySelector<HTMLTextAreaElement>('#f-descripcion');
+    const contador = form.querySelector<HTMLElement>('#f-desc-contador');
+    const zipInput = form.querySelector<HTMLInputElement>('#f-zip');
+    const zipInfo = form.querySelector<HTMLElement>('#f-zip-info');
+    const horas = Array.from(form.querySelectorAll<HTMLInputElement>('#f-horario input[type="time"]'));
+
+    // WhatsApp: mismo número que el teléfono o uno distinto.
+    function sincronizarWhatsapp() {
+      const mismo = !!chkWaMismo?.checked;
+      if (waCampo) waCampo.hidden = mismo;
+      if (waInput) {
+        waInput.disabled = mismo;
+        waInput.required = !mismo;
+      }
+    }
+    chkWaMismo?.addEventListener('change', sincronizarWhatsapp);
+    sincronizarWhatsapp();
+
+    // 24 horas: desactiva el editor de horario.
+    function sincronizar24() {
+      const siempre = !!chk24?.checked;
+      horas.forEach((h) => {
+        h.disabled = siempre;
+      });
+    }
+    chk24?.addEventListener('change', sincronizar24);
+    sincronizar24();
+
+    // Contador de la descripción.
+    function pintarContador() {
+      if (!descripcion || !contador) return;
+      const n = descripcion.value.length;
+      contador.textContent = `${n}/280`;
+      contador.classList.toggle('contador--limite', n > 280);
+    }
+    descripcion?.addEventListener('input', pintarContador);
+    pintarContador();
+
+    // Revisión del ZIP contra la tabla de EE. UU.
+    let zipTimer: number | undefined;
+    let ultimoZip = '';
+    async function revisarZip() {
+      if (!zipInput || !zipInfo) return;
+      const zip = zipInput.value.replace(/\D/g, '').slice(0, 5);
+      if (zipInput.value !== zip) zipInput.value = zip;
+      if (zip.length !== 5) {
+        zipInfo.style.color = '';
+        zipInfo.textContent = 'Con tu ZIP ubicamos tu negocio y calculamos distancias en millas.';
+        return;
+      }
+      if (zip === ultimoZip) return;
+      zipInfo.style.color = '';
+      zipInfo.textContent = 'Buscando ZIP…';
+      try {
+        const r = await fetch(`/api/geo/zip?zip=${zip}`);
+        const datos = await r.json().catch(() => ({}));
+        if (r.ok && datos.ok) {
+          ultimoZip = zip;
+          zipInfo.style.color = 'var(--ok)';
+          zipInfo.textContent = `${datos.zip.ciudad}, ${datos.zip.estado_us}`;
+        } else {
+          zipInfo.style.color = 'var(--mal)';
+          zipInfo.textContent = datos.error || 'No reconocemos ese ZIP Code.';
+        }
+      } catch {
+        zipInfo.textContent = 'No pudimos revisar el ZIP Code. Lo validaremos al guardar.';
+      }
+    }
+    zipInput?.addEventListener('input', () => {
+      zipInput.value = zipInput.value.replace(/\D/g, '').slice(0, 5);
+      window.clearTimeout(zipTimer);
+      zipTimer = window.setTimeout(revisarZip, 350);
+    });
+    zipInput?.addEventListener('blur', revisarZip);
+
+    // Archivos opcionales (solo alta).
+    const logoInput = form.querySelector<HTMLInputElement>('#f-logo');
+    const fotosInput = form.querySelector<HTMLInputElement>('#f-fotos');
+    const logoNombre = document.querySelector<HTMLElement>('#f-logo-nombre');
+    const fotosNombre = document.querySelector<HTMLElement>('#f-fotos-nombre');
+
+    logoInput?.addEventListener('change', () => {
+      const f = logoInput.files?.[0];
+      if (logoNombre) logoNombre.textContent = f ? f.name : 'Sin archivo';
+      if (f && f.size > 12 * 1024 * 1024) {
+        ponerError('archivos', 'El logo es demasiado pesado (máximo 12 MB antes de convertir).');
+      }
+    });
+    fotosInput?.addEventListener('change', () => {
+      const files = Array.from(fotosInput.files || []);
+      if (fotosNombre) fotosNombre.textContent = files.length ? `${files.length} foto${files.length === 1 ? '' : 's'}` : 'Sin archivos';
+      if (files.length > 6) {
+        ponerError('archivos', 'Puedes subir hasta 6 fotos. Elige las más importantes.');
+      }
+    });
+
+    // Errores por campo.
+    function limpiarErrores() {
+      form.querySelectorAll<HTMLElement>('[data-error]').forEach((el) => {
+        el.textContent = '';
+      });
+      form.querySelectorAll('.entrada--error, .select--error, .area--error').forEach((el) => {
+        el.classList.remove('entrada--error', 'select--error', 'area--error');
+      });
+      if (aviso) {
+        aviso.textContent = '';
+        aviso.className = 'aviso';
+      }
+    }
+
+    function ponerError(campo: string, mensaje: string) {
+      const el = form.querySelector<HTMLElement>(`[data-error="${campo}"]`);
+      if (el) el.textContent = mensaje;
+    }
+
+    function mostrarErrores(campos: Record<string, string>, mensaje: string) {
+      const claves = Object.keys(campos);
+      claves.forEach((clave) => ponerError(clave, campos[clave]));
+      if (claves.includes('horario')) {
+        const detalles = form.querySelector<HTMLDetailsElement>('#f-horario-detalles');
+        if (detalles) detalles.open = true;
+      }
+      if (aviso) {
+        aviso.className = 'aviso aviso--error';
+        aviso.textContent = mensaje;
+        aviso.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+      const primero = claves[0];
+      const input = primero ? form.querySelector<HTMLElement>(`[name="${primero === 'horario' ? 'h-lun-a' : primero}"]`) : null;
+      input?.focus({ preventScroll: true });
+    }
+
+    async function subirArchivos(id: string) {
+      const archivos: Array<{ file: File; tipo: 'logo' | 'foto'; max: number; calidad: number }> = [];
+      const logo = logoInput?.files?.[0];
+      if (logo) archivos.push({ file: logo, tipo: 'logo', max: 512, calidad: 0.85 });
+      for (const foto of Array.from(fotosInput?.files || []).slice(0, 6)) {
+        archivos.push({ file: foto, tipo: 'foto', max: 1600, calidad: 0.82 });
+      }
+      for (const item of archivos) {
+        try {
+          const convertida = await convertirAWebp(item.file, item.max, item.calidad);
+          const fd = new FormData();
+          fd.append('id', id);
+          fd.append('tipo', item.tipo);
+          fd.append('archivo', convertida, convertida.name);
+          await fetch('/api/negocios/fotos', { method: 'POST', body: fd, credentials: 'same-origin' });
+        } catch {
+          // La ficha ya quedó publicada; si una imagen falla se puede subir desde el panel.
+        }
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      limpiarErrores();
+      if (!form.reportValidity()) return;
+
+      const fd = new FormData(form);
+      const horario: Record<string, [string, string]> = {};
+      if (!chk24?.checked) {
+        for (const dia of DIAS) {
+          const a = String(fd.get(`h-${dia}-a`) || '');
+          const c = String(fd.get(`h-${dia}-c`) || '');
+          if (a || c) horario[dia] = [a, c];
+        }
+      }
+
+      const cuerpo = {
+        id: form.dataset.negocioId || undefined,
+        nombre: String(fd.get('nombre') || ''),
+        categoria_id: String(fd.get('categoria_id') || ''),
+        descripcion: String(fd.get('descripcion') || ''),
+        sobre: String(fd.get('sobre') || ''),
+        telefono: String(fd.get('telefono') || ''),
+        whatsapp: chkWaMismo?.checked ? '' : String(fd.get('whatsapp') || ''),
+        correo_publico: String(fd.get('correo_publico') || ''),
+        sitio_web: String(fd.get('sitio_web') || ''),
+        facebook: String(fd.get('facebook') || ''),
+        instagram: String(fd.get('instagram') || ''),
+        zip: String(fd.get('zip') || ''),
+        direccion: String(fd.get('direccion') || ''),
+        precio_desde: String(fd.get('precio_desde') || ''),
+        habla_espanol: !!chkEspanol?.checked,
+        abierto_24h: !!chk24?.checked,
+        a_domicilio: !!chkDom?.checked,
+        horario,
+        empresa: String(fd.get('empresa') || ''),
+        ts: Number(fd.get('ts') || 0),
+      };
+
+      if (boton) {
+        boton.disabled = true;
+        boton.textContent = modo === 'alta' ? 'Publicando…' : 'Guardando…';
+      }
+
+      const { estado, datos } = await enviarJson<Record<string, any>>(form.action, cuerpo);
+
+      if (estado === 200 && datos.ok) {
+        if (modo === 'alta') {
+          eventoMedicion('form_submit', { formulario: 'alta', ok: true });
+          if (datos.id) await subirArchivos(String(datos.id));
+          window.location.href = `/crear-ficha/listo?n=${encodeURIComponent(String(datos.slug || ''))}`;
+          return;
+        }
+        eventoMedicion('form_submit', { formulario: 'editar_ficha', ok: true });
+        if (aviso) {
+          aviso.className = 'aviso aviso--ok';
+          aviso.textContent = 'Cambios guardados. Tu ficha ya muestra la información nueva.';
+          aviso.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+        // Evita que la trampa de tiempo bloquee un segundo guardado inmediato.
+        const ts = form.querySelector<HTMLInputElement>('input[name="ts"]');
+        if (ts) ts.value = String(Date.now() - 5000);
+        if (boton) {
+          boton.disabled = false;
+          boton.innerHTML = textoBoton;
+        }
+        return;
+      }
+
+      if (boton) {
+        boton.disabled = false;
+        boton.innerHTML = textoBoton;
+      }
+
+      if (estado === 422 && datos.campos) {
+        mostrarErrores(datos.campos as Record<string, string>, datos.error || 'Revisa los campos marcados.');
+        return;
+      }
+      if (aviso) {
+        aviso.className = 'aviso aviso--error';
+        aviso.textContent =
+          datos.error || 'No pudimos guardar los cambios. Revisa tu conexión e inténtalo de nuevo.';
+      }
+    });
+  }
+
+  if (form) iniciar(form);
+</script>

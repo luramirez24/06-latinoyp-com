@@ -1,0 +1,71 @@
+import type { AstroCookies } from 'astro';
+import { buscarZip, guardarUbicacion, leerUbicacion, ubicacionDesdeZip, zipValido } from './geo';
+import type { D1, Ubicacion } from './tipos';
+
+export type FiltrosUrl = {
+  q: string;
+  espanol: boolean;
+  veinticuatro: boolean;
+  domicilio: boolean;
+  cat: string;
+  zip: string;
+  pagina: number;
+};
+
+/** Lee los filtros de la URL. `catForzada` se usa en /categoria/[slug]. */
+export function leerFiltros(url: URL, catForzada?: string): FiltrosUrl {
+  const p = url.searchParams;
+  const pagina = Math.floor(Number(p.get('pagina')) || 1);
+  return {
+    q: (p.get('q') || '').trim().slice(0, 80),
+    espanol: p.get('espanol') === '1',
+    veinticuatro: p.get('veinticuatro') === '1',
+    domicilio: p.get('domicilio') === '1',
+    cat: catForzada ?? (p.get('cat') || '').trim().slice(0, 40),
+    zip: zipValido(p.get('zip')) ? String(p.get('zip')).trim() : '',
+    pagina: Math.max(1, Math.min(500, pagina)),
+  };
+}
+
+/**
+ * Ubicación para la página: si la URL trae ?zip= válido, se valida contra `zips`
+ * y se guarda en cookie; si no, se usa la cookie existente.
+ */
+export async function resolverUbicacion(
+  db: D1,
+  cookies: AstroCookies,
+  zipParam: string,
+  seguro: boolean
+): Promise<Ubicacion | null> {
+  if (zipParam) {
+    const fila = await buscarZip(db, zipParam);
+    if (fila) {
+      const ubi = ubicacionDesdeZip(fila, 'zip');
+      guardarUbicacion(cookies, ubi, seguro);
+      return ubi;
+    }
+  }
+  return leerUbicacion(cookies);
+}
+
+export function urlConFiltros(
+  base: string,
+  f: {
+    q?: string;
+    espanol?: boolean;
+    veinticuatro?: boolean;
+    domicilio?: boolean;
+    cat?: string;
+    pagina?: number;
+  }
+): string {
+  const p = new URLSearchParams();
+  if (f.q) p.set('q', f.q);
+  if (f.espanol) p.set('espanol', '1');
+  if (f.veinticuatro) p.set('veinticuatro', '1');
+  if (f.domicilio) p.set('domicilio', '1');
+  if (f.cat) p.set('cat', f.cat);
+  if (f.pagina && f.pagina > 1) p.set('pagina', String(f.pagina));
+  const s = p.toString();
+  return s ? `${base}?${s}` : base;
+}

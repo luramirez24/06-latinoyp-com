@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+import { PLANES } from '../data/siteConfig';
+import { entorno } from '../lib/entorno';
+
+const env = entorno();
+const stripeActivo = Boolean(env?.STRIPE_SECRET_KEY);
+const p = PLANES.propina;
+---
+
+<Base
+  titulo="Apoya a la comunidad · LatinoYP.com"
+  descripcion="LatinoYP.com no tiene anuncios invasivos: se sostiene con el apoyo voluntario de los negocios, desde $3 USD/mes (sugerido $5 USD)."
+>
+  <section class="hero" style="padding-bottom: 6px;">
+    <div class="caja">
+      <nav class="migas" aria-label="Miga de pan">
+        <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Apoya LatinoYP</span>
+      </nav>
+      <h1 class="hero__titulo" style="margin-top: 10px; max-width: 15ch;">Un directorio que se sostiene <em>juntos</em></h1>
+      <p class="hero__lead">
+        LatinoYP.com no vive de anuncios invasivos ni de vender tus datos. Se sostiene con el apoyo voluntario
+        de los negocios que quieren que la comunidad latina tenga un directorio claro, en español y sin fricción.
+      </p>
+    </div>
+  </section>
+
+  <section class="bloque">
+    <div class="caja">
+      <div class="layout-ficha">
+        <div class="carta">
+          <h2 class="carta__titulo"><Icono nombre="cafe" tam={20} /> ¿Nos invitas un café?</h2>
+          <p style="margin-bottom: 12px;">{p.texto}</p>
+          <ul class="plan__lista" style="margin-bottom: 16px;">
+            <li><Icono nombre="check" tam={16} /> <span><strong>Tú eliges el monto:</strong> desde $3 USD al mes. Lo más común es $5 USD; también puedes aportar $10, $25 o más.</span></li>
+            <li><Icono nombre="check" tam={16} /> <span><strong>Insignia discreta:</strong> tu ficha muestra «☕ Apoya la comunidad».</span></li>
+            <li><Icono nombre="check" tam={16} /> <span><strong>Sin presión:</strong> si algún mes no puedes o no quieres, tu ficha sigue activa y gratis.</span></li>
+            <li><Icono nombre="check" tam={16} /> <span><strong>Cancelas cuando quieras</strong> desde el portal de pagos seguro (Stripe).</span></li>
+            <li><Icono nombre="check" tam={16} /> <span><strong>Transparencia:</strong> el apoyo paga hosting, dominio, correos y el mantenimiento del directorio.</span></li>
+          </ul>
+
+          {stripeActivo ? (
+            <a class="boton boton--acento" href="/api/stripe/checkout?plan=propina&monto=500"><Icono nombre="cafe" tam={18} /> Invitar un café de $5 USD/mes</a>
+          ) : (
+            <div class="aviso aviso--info">
+              <strong>Muy pronto podrás hacerlo desde aquí.</strong> Estamos terminando de conectar los pagos seguros con Stripe.
+              Mientras tanto, si ya tienes ficha, tu negocio sigue apareciendo gratis.
+            </div>
+          )}
+        </div>
+
+        <aside class="layout-ficha__lado">
+          <div class="carta">
+            <h2 class="carta__titulo"><Icono nombre="escudo" tam={20} /> En qué se usa tu apoyo</h2>
+            <ul class="datos-lista">
+              <li><Icono nombre="check" tam={18} /><span>Servidores y base de datos (Cloudflare)</span></li>
+              <li><Icono nombre="check" tam={18} /><span>Dominio y correo transaccional</span></li>
+              <li><Icono nombre="check" tam={18} /><span>Mantenimiento y mejoras del directorio</span></li>
+              <li><Icono nombre="check" tam={18} /><span>Más y mejores fichas para la comunidad</span></li>
+            </ul>
+            <p class="campo__ayuda" style="margin-top: 12px;">
+              ¿Tienes un negocio? <a class="enlace" href="/crear-ficha">Publica tu ficha gratis</a>.
+              ¿Dudas sobre tu apoyo? Escríbenos a <a class="enlace" href="mailto:hola@latinoyp.com" data-email data-origen="apoya">hola@latinoyp.com</a>.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</Base>

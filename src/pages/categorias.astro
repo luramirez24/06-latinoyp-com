@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+import { entorno } from '../lib/entorno';
+import { conteosPorCategoria, listarCategorias } from '../lib/negocios';
+
+const db = entorno()?.LATINOYP_DB || null;
+const categorias = db ? await listarCategorias(db) : [];
+const conteos = db ? await conteosPorCategoria(db) : {};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Categorías de negocios latinos · LatinoYP.com',
+  inLanguage: 'es-US',
+  hasPart: categorias.map((c) => ({ '@type': 'WebPage', name: c.nombre, url: `https://latinoyp.com/categoria/${c.id}/` })),
+};
+---
+
+<Base
+  titulo="Categorías de negocios latinos en EE. UU. · LatinoYP.com"
+  descripcion="Explora por categoría: comida y antojitos, talleres y mecánica, construcción y handyman, servicios y tiendas latinas cerca de ti."
+  jsonLd={jsonLd}
+>
+  <section class="caja pagina-cabeza">
+    <nav class="migas" aria-label="Miga de pan">
+      <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Categorías</span>
+    </nav>
+    <h1 class="pagina-titulo">¿Qué estás buscando?</h1>
+    <p class="pagina-sub">Cinco categorías para encontrar negocios latinos cerca de ti. Usa tu ZIP Code para ver primero los más cercanos.</p>
+  </section>
+
+  <section class="bloque">
+    <div class="caja">
+      <div class="categorias-lista">
+        {categorias.map((c) => (
+          <a class="categoria-ficha" href={`/categoria/${c.id}/`}>
+            <span class="categoria-ficha__icono"><Icono nombre={c.icono || 'servicios'} tam={24} /></span>
+            <span>
+              <h2>{c.nombre}</h2>
+              <p>{c.descripcion}</p>
+              <p style="margin-top: 6px; font-weight: 650; color: var(--primario);">
+                {(conteos[c.id] || 0).toLocaleString('en-US')} {(conteos[c.id] || 0) === 1 ? 'negocio' : 'negocios'} →
+              </p>
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <div class="vacio" style="margin-top: 22px;">
+        <h3>¿Tu negocio no encaja en ninguna?</h3>
+        <p>Escríbenos y lo ubicamos en la mejor categoría, o publícalo y lo revisamos.</p>
+        <div class="vacio__acciones">
+          <a class="boton boton--acento" href="/crear-ficha">Agregar mi negocio</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

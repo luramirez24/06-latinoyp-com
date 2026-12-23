@@ -1,0 +1,46 @@
+---
+import Icono from './Icono.astro';
+import type { Usuario } from '../lib/tipos';
+
+interface Props {
+  usuario?: Usuario | null;
+  consulta?: string;
+}
+const { usuario = null, consulta = '' } = Astro.props;
+---
+
+<header class="cabecera">
+  <div class="caja cabecera__fila">
+    <a class="marca" href="/" aria-label="LatinoYP.com, ir al inicio">Latino<span>YP</span><small>.com</small></a>
+
+    <form class="cabecera__buscador" action="/buscar" method="get" role="search">
+      <label class="sr-only" for="q-cabecera">Qué buscas</label>
+      <input
+        id="q-cabecera"
+        name="q"
+        type="search"
+        placeholder="Tacos, plomero, taller…"
+        autocomplete="off"
+        maxlength="80"
+        value={consulta}
+      />
+      <button type="submit" aria-label="Buscar"><Icono nombre="buscar" tam={18} /></button>
+    </form>
+
+    <nav class="cabecera__nav" aria-label="Cuenta y alta de negocios">
+      {usuario ? (
+        <a class="cabecera__cuenta" href="/mi-negocio" title="Mi negocio">
+          <Icono nombre="usuario" tam={20} /><span>Mi negocio</span>
+        </a>
+      ) : (
+        <a class="cabecera__cuenta" href="/entrar" title="Entrar">
+          <Icono nombre="usuario" tam={20} /><span>Entrar</span>
+        </a>
+      )}
+      <a class="boton boton--acento boton--chico" href="/crear-ficha" aria-label="Agregar mi negocio">
+        <Icono nombre="mas" tam={16} />
+        <span class="solo-angosto">Agregar</span><span class="solo-ancho">Agregar mi negocio</span>
+      </a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icono from '../../components/Icono.astro';
+import TarjetaPropina from '../../components/TarjetaPropina.astro';
+import { entorno } from '../../lib/entorno';
+import { obtenerNegocioPorSlug } from '../../lib/negocios';
+import { usuarioActual } from '../../lib/sesion';
+import type { Negocio } from '../../lib/tipos';
+
+const env = entorno();
+const db = env?.LATINOYP_DB || null;
+if (!db) return Astro.redirect('/entrar', 303);
+
+const usuario = await usuarioActual(db, Astro.cookies).catch(() => null);
+if (!usuario) return Astro.redirect('/entrar', 303);
+
+const slug = (Astro.url.searchParams.get('n') || '').trim();
+let negocio: Negocio | null = null;
+if (slug) {
+  const fila = await obtenerNegocioPorSlug(db, slug);
+  if (fila && fila.propietario_id === usuario.id) negocio = fila;
+}
+if (!negocio) return Astro.redirect('/mi-negocio', 303);
+
+const stripeActivo = Boolean(env?.STRIPE_SECRET_KEY);
+const nombrePila = (usuario.nombre || '').split(' ')[0] || '';
+---
+
+<Base titulo="¡Tu ficha ya está activa! · LatinoYP.com" descripcion="Tu negocio ya está publicado en LatinoYP.com." noindex={true}>
+  <section class="caja">
+    <div class="confirmacion pagina-cabeza">
+      <div class="confirmacion__icono"><Icono nombre="check" tam={36} /></div>
+      <h1>¡Listo{nombrePila ? `, ${nombrePila}` : ''}! Tu ficha ya está activa</h1>
+      <p class="pagina-sub" style="margin-inline: auto;">
+        <strong>{negocio.nombre}</strong> ya aparece en LatinoYP.com y se puede encontrar por búsqueda y por ZIP Code
+        en {negocio.ciudad}, {negocio.estado_us} {negocio.zip}. Publicarla fue y seguirá siendo gratis.
+      </p>
+
+      <div class="confirmacion__acciones">
+        <a class="boton boton--acento" href={`/negocio/${negocio.slug}/`}><Icono nombre="globo" tam={18} /> Ver mi ficha</a>
+        <a class="boton boton--primario" href={`/mi-negocio/${negocio.id}`}><Icono nombre="editar" tam={18} /> Ir a mi panel</a>
+      </div>
+
+      <ol class="siguientes">
+        <li><strong>Agrega tu logo y fotos</strong> desde tu panel: se ven mejor y generan más confianza.</li>
+        <li><strong>Completa tu horario</strong> para que la gente vea «Abierto ahora» cuando te toca.</li>
+        <li><strong>Comparte tu ficha</strong> con tus clientes por WhatsApp: es tu enlace directo para recibir llamadas y mensajes.</li>
+      </ol>
+
+      <TarjetaPropina activo={stripeActivo} />
+    </div>
+  </section>
+</Base>

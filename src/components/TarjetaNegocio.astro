@@ -1,0 +1,57 @@
+---
+import Icono from './Icono.astro';
+import { entorno } from '../lib/entorno';
+import { formatearMillas } from '../lib/geo';
+import { iniciales, precioDesde } from '../lib/formato';
+import { estadoHorario, parsearHorario } from '../lib/horario';
+import { urlMedia } from '../lib/media';
+import type { Negocio } from '../lib/tipos';
+
+interface Props {
+  negocio: Negocio & { distancia_mi?: number | null };
+  /** Fuerza la etiqueta «Destacado» (bloque de Destacados). */
+  enDestacados?: boolean;
+}
+const { negocio: n, enDestacados = false } = Astro.props;
+
+const env = entorno();
+const estado = estadoHorario(parsearHorario(n.horario), !!n.abierto_24h, n.zona_horaria);
+const meta = [n.categoria_nombre, formatearMillas(n.distancia_mi), precioDesde(n.precio_desde)].filter(Boolean);
+const logo = n.logo_clave ? urlMedia(env, n.logo_clave) : '';
+const href = `/negocio/${n.slug}/`;
+const vigente = !!n.destacado_hasta && new Date(n.destacado_hasta).getTime() > Date.now();
+const esDestacado = enDestacados || vigente;
+---
+
+<article class="tarjeta">
+  <a class="tarjeta__media" href={href} tabindex="-1" aria-hidden="true">
+    {logo ? (
+      <img src={logo} alt="" width="60" height="60" loading="lazy" decoding="async" />
+    ) : (
+      <span>{iniciales(n.nombre)}</span>
+    )}
+  </a>
+
+  <div class="tarjeta__cuerpo">
+    <div class="tarjeta__top">
+      <h3 class="tarjeta__nombre"><a href={href}>{n.nombre}</a></h3>
+      {esDestacado && <span class="etiqueta etiqueta--destacado">Destacado</span>}
+    </div>
+
+    <p class="tarjeta__meta">{meta.join(' · ')}</p>
+    <p class="tarjeta__desc">{n.descripcion}</p>
+
+    <p class="tarjeta__pie">
+      {estado.conocido && (
+        <span class:list={['estado', estado.abierto ? 'estado--abierto' : 'estado--cerrado']}>
+          <i aria-hidden="true"></i>{estado.texto}
+        </span>
+      )}
+      {!!n.abierto_24h && estado.conocido && (
+        <span class="etiqueta etiqueta--24"><Icono nombre="reloj" tam={13} /> 24 h</span>
+      )}
+      {!!n.a_domicilio && <span class="etiqueta">A domicilio</span>}
+      {!!n.apoya_comunidad && <span class="etiqueta etiqueta--apoyo">☕ Apoya la comunidad</span>}
+    </p>
+  </div>
+</article>

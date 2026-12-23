@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+---
+
+<Base
+  titulo="Página no encontrada · LatinoYP.com"
+  descripcion="La página que buscas no existe en LatinoYP.com. Busca negocios latinos cerca de ti por ZIP Code."
+  noindex={true}
+>
+  <section class="caja pagina-cabeza">
+    <nav class="migas" aria-label="Miga de pan">
+      <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Página no encontrada</span>
+    </nav>
+    <h1 class="pagina-titulo">No encontramos esta página</h1>
+    <p class="pagina-sub" style="margin-bottom: 18px;">
+      Puede que el enlace haya cambiado o que la página ya no exista. Busca lo que necesitas o vuelve al inicio.
+    </p>
+
+    <form class="buscador" action="/buscar" method="get" role="search" style="margin-bottom: 18px;">
+      <div class="buscador__caja">
+        <Icono nombre="buscar" tam={20} clase="buscador__lupa" />
+        <label class="sr-only" for="q-404">Qué buscas</label>
+        <input id="q-404" name="q" type="search" placeholder="Tacos, plomero, taller, tienda…" autocomplete="off" maxlength="80" />
+        <button class="boton boton--acento buscador__btn" type="submit"><Icono nombre="buscar" tam={18} /><span>Buscar</span></button>
+      </div>
+    </form>
+
+    <div class="vacio__acciones" style="justify-content: flex-start;">
+      <a class="boton boton--acento" href="/">Ir al inicio</a>
+      <a class="boton boton--contorno" href="/categorias">Ver categorías</a>
+    </div>
+  </section>
+</Base>

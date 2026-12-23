@@ -1,0 +1,166 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  titulo="Mis favoritos · LatinoYP.com"
+  descripcion="Los negocios latinos que guardaste en LatinoYP.com."
+  noindex={true}
+>
+  <section class="caja pagina-cabeza">
+    <nav class="migas" aria-label="Miga de pan">
+      <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Favoritos</span>
+    </nav>
+    <h1 class="pagina-titulo">Mis favoritos</h1>
+    <p class="pagina-sub">
+      Los negocios que guardaste quedan en este dispositivo, sin necesidad de crear una cuenta.
+    </p>
+  </section>
+
+  <section class="bloque">
+    <div class="caja">
+      <div class="rejilla" id="favoritos-lista" aria-live="polite">
+        <p class="campo__ayuda">Cargando tus favoritos…</p>
+      </div>
+
+      <div class="vacio" id="favoritos-vacio" hidden>
+        <h3>Todavía no guardas negocios</h3>
+        <p>
+          Cuando encuentres un negocio que te interese, pulsa «Guardar» en su ficha y aparecerá aquí para encontrarlo rápido.
+        </p>
+        <div class="vacio__acciones">
+          <a class="boton boton--acento" href="/buscar">Buscar negocios</a>
+          <a class="boton boton--contorno" href="/categorias">Ver categorías</a>
+        </div>
+      </div>
+
+      <noscript>
+        <div class="aviso aviso--info" style="margin-top: 12px;">
+          Activa JavaScript para ver tus favoritos guardados en este dispositivo.
+        </div>
+      </noscript>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { formatearUsd, iniciales } from '../lib/formato';
+
+  const CLAVE = 'lyp_favoritos';
+  const lista = document.getElementById('favoritos-lista');
+  const vacio = document.getElementById('favoritos-vacio');
+
+  function leer(): string[] {
+    try {
+      const crudo = JSON.parse(localStorage.getItem(CLAVE) || '[]');
+      return Array.isArray(crudo) ? crudo.filter((x) => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function guardar(slugs: string[]) {
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(slugs));
+    } catch {
+      /* sin almacenamiento disponible */
+    }
+  }
+
+  function crear<K extends keyof HTMLElementTagNameMap>(etiqueta: K, clase = '', texto = '') {
+    const el = document.createElement(etiqueta);
+    if (clase) el.className = clase;
+    if (texto) el.textContent = texto;
+    return el;
+  }
+
+  function pintar(items: Array<Record<string, any>>) {
+    if (!lista) return;
+    lista.replaceChildren();
+    if (!items.length) {
+      if (vacio) vacio.hidden = false;
+      return;
+    }
+    if (vacio) vacio.hidden = true;
+
+    for (const item of items) {
+      const href = `/negocio/${item.slug}/`;
+      const card = crear('article', 'tarjeta');
+
+      const media = crear('a', 'tarjeta__media');
+      media.href = href;
+      media.tabIndex = -1;
+      media.setAttribute('aria-hidden', 'true');
+      if (item.logo_url) {
+        const img = crear('img');
+        img.src = String(item.logo_url);
+        img.alt = '';
+        img.width = 60;
+        img.height = 60;
+        img.loading = 'lazy';
+        media.appendChild(img);
+      } else {
+        media.appendChild(crear('span', '', iniciales(String(item.nombre || ''))));
+      }
+
+      const cuerpo = crear('div', 'tarjeta__cuerpo');
+      const top = crear('div', 'tarjeta__top');
+      const h3 = crear('h3', 'tarjeta__nombre');
+      const a = crear('a', '', String(item.nombre || ''));
+      a.href = href;
+      h3.appendChild(a);
+      top.appendChild(h3);
+      cuerpo.appendChild(top);
+
+      cuerpo.appendChild(
+        crear('p', 'tarjeta__meta', `${item.categoria_nombre || ''} · ${item.ciudad || ''}, ${item.estado_us || ''}`)
+      );
+      cuerpo.appendChild(crear('p', 'tarjeta__desc', String(item.descripcion || '')));
+
+      const pie = crear('p', 'tarjeta__pie');
+      if (item.precio_desde != null) {
+        pie.appendChild(crear('span', 'etiqueta', `Desde ${formatearUsd(Number(item.precio_desde))}`));
+      }
+      if (item.apoya_comunidad) {
+        pie.appendChild(crear('span', 'etiqueta etiqueta--apoyo', '☕ Apoya la comunidad'));
+      }
+      const quitar = crear('button', 'boton boton--contorno boton--chico', 'Quitar');
+      quitar.type = 'button';
+      quitar.addEventListener('click', () => {
+        const nuevas = leer().filter((s) => s !== item.slug);
+        guardar(nuevas);
+        void cargar();
+      });
+      pie.appendChild(quitar);
+      cuerpo.appendChild(pie);
+
+      card.appendChild(media);
+      card.appendChild(cuerpo);
+      lista.appendChild(card);
+    }
+  }
+
+  async function cargar() {
+    const slugs = leer();
+    if (!slugs.length) {
+      pintar([]);
+      return;
+    }
+    try {
+      const r = await fetch(`/api/favoritos/resumen?slugs=${encodeURIComponent(slugs.join(','))}`);
+      const datos = await r.json();
+      const items: Array<Record<string, any>> = datos.ok && Array.isArray(datos.items) ? datos.items : [];
+      // Conserva solo los que siguen activos para no acumular fichas retiradas.
+      const activos = new Set(items.map((i) => String(i.slug)));
+      const limpios = slugs.filter((s) => activos.has(s));
+      if (limpios.length !== slugs.length) guardar(limpios);
+      pintar(items);
+    } catch {
+      if (lista) {
+        lista.replaceChildren(crear('p', 'aviso aviso--error', 'No pudimos cargar tus favoritos. Revisa tu conexión e inténtalo de nuevo.'));
+      }
+    }
+  }
+
+  void cargar();
+</script>

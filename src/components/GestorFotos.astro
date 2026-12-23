@@ -1,0 +1,149 @@
+---
+import Icono from './Icono.astro';
+import { entorno } from '../lib/entorno';
+import { fotosDe, MAX_FOTOS, urlMedia } from '../lib/media';
+import type { Negocio } from '../lib/tipos';
+
+interface Props {
+  negocio: Negocio;
+}
+const { negocio: n } = Astro.props;
+const env = entorno();
+const fotos = fotosDe(n);
+const logoUrl = n.logo_clave ? urlMedia(env, n.logo_clave) : '';
+---
+
+<div class="gestor-fotos" data-gestor-fotos data-negocio-id={n.id}>
+  <div class="aviso" data-aviso-fotos role="status" aria-live="polite"></div>
+
+  <h3 class="gestor-fotos__subtitulo">Logo</h3>
+  {logoUrl ? (
+    <div class="fotos-grid">
+      <div class="foto-item foto-item--logo">
+        <img src={logoUrl} alt={`Logo de ${n.nombre}`} width="320" height="240" loading="lazy" decoding="async" />
+        <button type="button" data-eliminar-clave={n.logo_clave} aria-label="Eliminar logo" title="Eliminar logo">
+          <Icono nombre="basura" tam={18} />
+        </button>
+      </div>
+    </div>
+  ) : (
+    <p class="campo__ayuda">Aún no tienes logo. Sin logo mostramos las iniciales de tu negocio.</p>
+  )}
+
+  <div class="subida">
+    <input id="g-logo" type="file" accept="image/webp,image/jpeg,image/png" data-subir-logo />
+    <label class="boton boton--contorno boton--chico" for="g-logo"><Icono nombre="camara" tam={16} /> {logoUrl ? 'Cambiar logo' : 'Subir logo'}</label>
+    <span class="campo__ayuda">WebP, JPG o PNG · se optimiza a 512 px</span>
+  </div>
+
+  <h3 class="gestor-fotos__subtitulo">Fotos <span class="campo__opcional">({fotos.length} de {MAX_FOTOS})</span></h3>
+  {fotos.length ? (
+    <div class="fotos-grid">
+      {fotos.map((clave, i) => (
+        <div class="foto-item">
+          <img src={urlMedia(env, clave)} alt={`Foto ${i + 1} de ${n.nombre}`} width="400" height="300" loading="lazy" decoding="async" />
+          <button type="button" data-eliminar-clave={clave} aria-label={`Eliminar foto ${i + 1}`} title="Eliminar foto">
+            <Icono nombre="basura" tam={18} />
+          </button>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p class="campo__ayuda">Aún no tienes fotos. Sube hasta {MAX_FOTOS} imágenes de tu negocio, productos o local.</p>
+  )}
+
+  {fotos.length < MAX_FOTOS && (
+    <div class="subida">
+      <input id="g-fotos" type="file" accept="image/webp,image/jpeg,image/png" multiple data-subir-fotos />
+      <label class="boton boton--contorno boton--chico" for="g-fotos"><Icono nombre="camara" tam={16} /> Subir fotos</label>
+      <span class="campo__ayuda">Hasta {MAX_FOTOS - fotos.length} más · se optimizan a 1600 px</span>
+    </div>
+  )}
+</div>
+
+<script>
+  import { convertirAWebp } from '../scripts/imagenes';
+
+  const gestor = document.querySelector<HTMLElement>('[data-gestor-fotos]');
+  if (gestor) {
+    const negocioId = gestor.dataset.negocioId || '';
+    const aviso = gestor.querySelector<HTMLElement>('[data-aviso-fotos]');
+    const inputLogo = gestor.querySelector<HTMLInputElement>('[data-subir-logo]');
+    const inputFotos = gestor.querySelector<HTMLInputElement>('[data-subir-fotos]');
+
+    function decir(texto: string, tipo: 'ok' | 'error') {
+      if (!aviso) return;
+      aviso.className = `aviso aviso--${tipo}`;
+      aviso.textContent = texto;
+    }
+
+    async function subir(archivo: File, tipo: 'logo' | 'foto') {
+      const convertida = await convertirAWebp(archivo, tipo === 'logo' ? 512 : 1600, tipo === 'logo' ? 0.85 : 0.82);
+      const fd = new FormData();
+      fd.append('id', negocioId);
+      fd.append('tipo', tipo);
+      fd.append('archivo', convertida, convertida.name);
+      const r = await fetch('/api/negocios/fotos', { method: 'POST', body: fd, credentials: 'same-origin' });
+      const datos = await r.json().catch(() => ({}));
+      if (!r.ok || !datos.ok) throw new Error(datos.error || 'No pudimos subir la imagen.');
+    }
+
+    inputLogo?.addEventListener('change', async () => {
+      const archivo = inputLogo.files?.[0];
+      if (!archivo) return;
+      decir('Optimizando y subiendo logo…', 'ok');
+      try {
+        await subir(archivo, 'logo');
+        window.location.reload();
+      } catch (error) {
+        decir(error instanceof Error ? error.message : 'No pudimos subir el logo.', 'error');
+        inputLogo.value = '';
+      }
+    });
+
+    inputFotos?.addEventListener('change', async () => {
+      const archivos = Array.from(inputFotos.files || []);
+      if (!archivos.length) return;
+      decir(`Optimizando y subiendo ${archivos.length} foto${archivos.length === 1 ? '' : 's'}…`, 'ok');
+      let subidas = 0;
+      let ultimoError = '';
+      for (const archivo of archivos) {
+        try {
+          await subir(archivo, 'foto');
+          subidas += 1;
+        } catch (error) {
+          ultimoError = error instanceof Error ? error.message : 'No pudimos subir una foto.';
+          if (ultimoError.includes('6 fotos')) break;
+        }
+      }
+      if (subidas > 0) {
+        window.location.reload();
+        return;
+      }
+      decir(ultimoError || 'No pudimos subir las fotos.', 'error');
+      inputFotos.value = '';
+    });
+
+    gestor.querySelectorAll<HTMLButtonElement>('[data-eliminar-clave]').forEach((boton) => {
+      boton.addEventListener('click', async () => {
+        const clave = boton.dataset.eliminarClave || '';
+        if (!clave || boton.disabled) return;
+        boton.disabled = true;
+        decir('Eliminando imagen…', 'ok');
+        const r = await fetch('/api/negocios/fotos/eliminar', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ id: negocioId, clave }),
+        }).catch(() => null);
+        const datos = r ? await r.json().catch(() => ({})) : {};
+        if (r && r.ok && datos.ok) {
+          window.location.reload();
+          return;
+        }
+        boton.disabled = false;
+        decir(datos.error || 'No pudimos eliminar la imagen. Inténtalo de nuevo.', 'error');
+      });
+    });
+  }
+</script>

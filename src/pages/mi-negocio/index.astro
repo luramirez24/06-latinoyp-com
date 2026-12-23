@@ -1,0 +1,84 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icono from '../../components/Icono.astro';
+import PanelNegocio from '../../components/PanelNegocio.astro';
+import { entorno } from '../../lib/entorno';
+import { fechaCorta } from '../../lib/formato';
+import { listarCategorias, negociosDePropietario, resumenMetricas } from '../../lib/negocios';
+import { usuarioActual } from '../../lib/sesion';
+
+const env = entorno();
+const db = env?.LATINOYP_DB || null;
+if (!db) return Astro.redirect('/entrar', 303);
+
+const usuario = await usuarioActual(db, Astro.cookies).catch(() => null);
+if (!usuario) return Astro.redirect('/entrar', 303);
+
+const negocios = await negociosDePropietario(db, usuario.id);
+const categorias = await listarCategorias(db);
+const unico = negocios.length === 1 ? negocios[0] : null;
+const metricas = unico ? await resumenMetricas(db, unico.id, unico.zona_horaria, 30) : null;
+const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pausada', rechazado: 'Retirada' };
+---
+
+<Base titulo="Mi negocio · LatinoYP.com" descripcion="Administra tus fichas de negocio en LatinoYP.com." noindex={true} cuerpoClase={unico ? '' : ''}>
+  {unico && metricas ? (
+    <div class="caja">
+      <PanelNegocio negocio={unico} categorias={categorias} metricas={metricas} correo={usuario.correo} />
+    </div>
+  ) : negocios.length === 0 ? (
+    <section class="caja pagina-cabeza">
+      <nav class="migas" aria-label="Miga de pan">
+        <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Mi negocio</span>
+      </nav>
+      <h1 class="pagina-titulo">Mi negocio</h1>
+      <div class="vacio" style="margin-top: 16px;">
+        <h3>Aún no tienes una ficha publicada</h3>
+        <p>
+          Publica tu negocio en 2 minutos y empieza a recibir llamadas, WhatsApp y SMS desde LatinoYP.com. Es gratis y sin tarjeta.
+        </p>
+        <div class="vacio__acciones">
+          <a class="boton boton--acento" href="/crear-ficha/negocio"><Icono nombre="mas" tam={18} /> Agregar mi negocio</a>
+        </div>
+      </div>
+      <p class="campo__ayuda" style="margin-top: 14px;">
+        Sesión iniciada como <strong>{usuario.correo}</strong>.
+      </p>
+    </section>
+  ) : (
+    <section class="caja pagina-cabeza">
+      <nav class="migas" aria-label="Miga de pan">
+        <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Mis negocios</span>
+      </nav>
+      <div class="panel-cabeza">
+        <div>
+          <h1 class="pagina-titulo">Mis negocios</h1>
+          <p class="pagina-sub">Tienes {negocios.length} fichas en LatinoYP.com. Elige una para administrarla.</p>
+        </div>
+        <div class="panel-cabeza__acciones">
+          <a class="boton boton--acento boton--chico" href="/crear-ficha/negocio"><Icono nombre="mas" tam={16} /> Agregar otro negocio</a>
+        </div>
+      </div>
+
+      <div class="lista-negocios" style="margin-top: 18px;">
+        {negocios.map((n) => (
+          <article class="negocio-fila">
+            <div class="negocio-fila__top">
+              <div>
+                <h2>{n.nombre}</h2>
+                <p class="negocio-fila__meta">
+                  {n.categoria_nombre} · {n.ciudad}, {n.estado_us} {n.zip} · Creada el {fechaCorta(n.creado)}
+                </p>
+              </div>
+              <span class:list={['pill', `pill--${n.estado}`]}>{textosEstado[n.estado] || n.estado}</span>
+            </div>
+            <div class="negocio-fila__acciones">
+              <a class="boton boton--primario boton--chico" href={`/mi-negocio/${n.id}`}><Icono nombre="editar" tam={16} /> Abrir panel</a>
+              <a class="boton boton--contorno boton--chico" href={`/negocio/${n.slug}/`} target="_blank" rel="noopener"><Icono nombre="globo" tam={16} /> Ver ficha</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>

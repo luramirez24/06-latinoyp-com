@@ -1,0 +1,38 @@
+{
+  "name": "latinoyp-com",
+  "compatibility_date": "2026-12-07",
+  "keep_vars": true,
+  "d1_databases": [
+    {
+      "binding": "LATINOYP_DB",
+      "database_name": "latinoyp_db"
+      // "database_id": "<se agrega al crear la base con: npx wrangler d1 create latinoyp_db>"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_R2",
+      "bucket_name": "latinoyp-publico"
+    }
+  ],
+  "routes": [
+    { "pattern": "latinoyp.com", "custom_domain": true },
+    { "pattern": "www.latinoyp.com", "custom_domain": true }
+  ],
+  "vars": {
+    "SITE_URL": "https://latinoyp.com",
+    // Correo transaccional inmediato (Resend): código de 6 dígitos, enlace mágico y bienvenida.
+    "RESEND_FROM": "LatinoYP <notificaciones@tuwebeconomica.com>",
+    "CONTACT_EMAIL": "hola@latinoyp.com",
+    "ADMIN_EMAILS": "",
+    // Recordatorio mensual (Cron, Fase 2) por Amazon SES v2 en us-east-2.
+    "SES_FROM_EMAIL": "hola@latinoyp.com",
+    "SES_FROM_NOMBRE": "LatinoYP",
+    "AWS_REGION": "us-east-2",
+    // Dominio público de R2 para imágenes (si queda vacío se sirven por /media/…).
+    "MEDIA_URL": "",
+    // Medición opcional: sin IDs no se carga ningún script ni cookie de analítica.
+    "PUBLIC_GA4_ID": "",
+    "PUBLIC_ADS_ID": ""
+  }
+}

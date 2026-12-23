@@ -1,0 +1,61 @@
+---
+/**
+ * Medición con gtag.js directo (GA4 + Ads). Solo se carga si hay IDs en las
+ * variables del Worker (PUBLIC_GA4_ID / PUBLIC_ADS_ID). Sin IDs no hay cookies
+ * ni scripts de terceros. La carga se difiere hasta la primera interacción.
+ * Eventos: whatsapp_click, sms_click, tel_click, maps_click, email_click,
+ * form_submit (solo con ok real del servidor), checkout_iniciado, busqueda.
+ */
+interface Props {
+  ga4?: string;
+  ads?: string;
+}
+const ga4 = (Astro.props.ga4 || '').trim();
+const ads = (Astro.props.ads || '').trim();
+const ids = [ga4, ads].filter((id) => /^(G-[A-Z0-9]{4,}|AW-\d{6,})$/i.test(id));
+const activo = ids.length > 0;
+---
+
+{activo && (
+  <script is:inline define:vars={{ ids }}>
+    (function () {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.lypEvento = function (nombre, parametros) {
+        try {
+          var p = Object.assign({ pagina: location.pathname }, parametros || {});
+          window.gtag('event', nombre, p);
+        } catch (e) { /* la medición nunca rompe la página */ }
+      };
+      var cargado = false;
+      function cargar() {
+        if (cargado) return;
+        cargado = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ids[0]);
+        document.head.appendChild(s);
+        window.gtag('js', new Date());
+        ids.forEach(function (id) { window.gtag('config', id); });
+      }
+      ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) {
+        window.addEventListener(ev, cargar, { once: true, passive: true });
+      });
+      setTimeout(cargar, 3500);
+      document.addEventListener('click', function (e) {
+        var el = e.target && e.target.closest ? e.target.closest('[data-wa],[data-tel],[data-sms],[data-maps],[data-email]') : null;
+        if (!el) return;
+        var p = {
+          origen: el.getAttribute('data-origen') || '',
+          servicio: el.getAttribute('data-servicio') || '',
+          negocio: el.getAttribute('data-negocio') || ''
+        };
+        if (el.hasAttribute('data-wa')) window.lypEvento('whatsapp_click', p);
+        else if (el.hasAttribute('data-tel')) window.lypEvento('tel_click', p);
+        else if (el.hasAttribute('data-sms')) window.lypEvento('sms_click', p);
+        else if (el.hasAttribute('data-maps')) window.lypEvento('maps_click', p);
+        else if (el.hasAttribute('data-email')) window.lypEvento('email_click', p);
+      }, true);
+    })();
+  </script>
+)}

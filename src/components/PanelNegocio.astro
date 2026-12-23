@@ -1,0 +1,184 @@
+---
+import Icono from './Icono.astro';
+import FormularioNegocio from './FormularioNegocio.astro';
+import GestorFotos from './GestorFotos.astro';
+import TarjetaPropina from './TarjetaPropina.astro';
+import { entorno } from '../lib/entorno';
+import { fechaCorta, formatearCentavos } from '../lib/formato';
+import { estadoHorario, parsearHorario } from '../lib/horario';
+import type { MetricasResumen } from '../lib/negocios';
+import type { Categoria, Negocio } from '../lib/tipos';
+
+interface Props {
+  negocio: Negocio;
+  categorias: Categoria[];
+  metricas: MetricasResumen;
+  correo: string;
+  volver?: boolean;
+}
+const { negocio: n, categorias, metricas, correo, volver = false } = Astro.props;
+
+const env = entorno();
+const stripeActivo = Boolean(env?.STRIPE_SECRET_KEY);
+const estado = estadoHorario(parsearHorario(n.horario), !!n.abierto_24h, n.zona_horaria);
+const destacadoVigente = !!n.destacado_hasta && new Date(n.destacado_hasta).getTime() > Date.now();
+const pillTexto = n.estado === 'activo' ? 'Publicada' : n.estado === 'pausado' ? 'Pausada' : 'Retirada por moderación';
+const estadoObjetivo = n.estado === 'activo' ? 'pausado' : 'activo';
+const apoyoMonto = n.apoyo_monto_centavos ? formatearCentavos(n.apoyo_monto_centavos) : '';
+---
+
+<header class="pagina-cabeza">
+  <div class="panel-cabeza">
+    <div>
+      <div class="migas">
+        <a href="/">Inicio</a> <span aria-hidden="true">/</span>
+        {volver ? <><a href="/mi-negocio">Mis negocios</a> <span aria-hidden="true">/</span></> : null}
+        <span>Mi negocio</span>
+      </div>
+      <h1 class="pagina-titulo" data-nombre-negocio>{n.nombre}</h1>
+      <div class="panel-sellos">
+        <span class:list={['pill', `pill--${n.estado}`]}>{pillTexto}</span>
+        {estado.conocido && <span>{estado.texto}{estado.detalle ? ` · ${estado.detalle}` : ''}</span>}
+        {destacadoVigente && <span class="pill pill--destacado">Destacado</span>}
+        {!!n.apoya_comunidad && <span class="pill pill--apoyo">☕ Apoya la comunidad</span>}
+      </div>
+    </div>
+    <div class="panel-cabeza__acciones">
+      <a class="boton boton--contorno boton--chico" href={`/negocio/${n.slug}/`} target="_blank" rel="noopener">
+        <Icono nombre="globo" tam={16} /> Ver ficha pública
+      </a>
+      {volver && (
+        <a class="boton boton--contorno boton--chico" href="/mi-negocio">
+          <Icono nombre="flecha-izq" tam={16} /> Mis negocios
+        </a>
+      )}
+    </div>
+  </div>
+
+  <nav class="panel-nav" aria-label="Secciones de tu panel">
+    <a class="chip" href="#estadisticas">Estadísticas</a>
+    <a class="chip" href="#datos">Datos</a>
+    <a class="chip" href="#fotos">Fotos</a>
+    <a class="chip" href="#estado">Estado</a>
+    <a class="chip" href="#apoyos">Apoyos</a>
+  </nav>
+</header>
+
+<div style="margin-top: 16px;">
+  <section class="carta" id="estadisticas" aria-labelledby="t-estadisticas">
+    <h2 class="carta__titulo" id="t-estadisticas"><Icono nombre="bombilla" tam={20} /> Estadísticas de los últimos 30 días</h2>
+    <p class="carta__sub">Se cuentan sin cookies: sumamos cada visita a tu ficha y cada clic en tus botones de contacto.</p>
+    <div class="stats">
+      <div class="stat"><strong>{metricas.vistas.toLocaleString('en-US')}</strong><span>Visitas a tu ficha</span></div>
+      <div class="stat"><strong>{metricas.clics_whatsapp.toLocaleString('en-US')}</strong><span>Clics a WhatsApp</span></div>
+      <div class="stat"><strong>{metricas.clics_telefono.toLocaleString('en-US')}</strong><span>Clics a Llamar</span></div>
+      <div class="stat"><strong>{metricas.clics_sms.toLocaleString('en-US')}</strong><span>Clics a SMS</span></div>
+      <div class="stat"><strong>{metricas.clics_como_llegar.toLocaleString('en-US')}</strong><span>Clics a Cómo llegar</span></div>
+    </div>
+  </section>
+
+  <section class="carta" id="datos" aria-labelledby="t-datos">
+    <h2 class="carta__titulo" id="t-datos"><Icono nombre="editar" tam={20} /> Datos de tu ficha</h2>
+    <FormularioNegocio modo="edicion" negocio={n} categorias={categorias} />
+  </section>
+
+  <section class="carta" id="fotos" aria-labelledby="t-fotos">
+    <h2 class="carta__titulo" id="t-fotos"><Icono nombre="camara" tam={20} /> Logo y fotos</h2>
+    <p class="carta__sub">Las imágenes se convierten a WebP en tu dispositivo y se guardan en Cloudflare R2.</p>
+    <GestorFotos negocio={n} />
+  </section>
+
+  <section class="carta" id="estado" aria-labelledby="t-estado">
+    <h2 class="carta__titulo" id="t-estado"><Icono nombre="play" tam={20} /> Estado de tu ficha</h2>
+    {n.estado === 'activo' && (
+      <p>Tu ficha está <strong>publicada</strong> y cualquier persona puede encontrarla en LatinoYP.com. Si la pausas, dejará de aparecer en las búsquedas y en tu enlace público; puedes reactivarla cuando quieras.</p>
+    )}
+    {n.estado === 'pausado' && (
+      <p>Tu ficha está <strong>pausada</strong>: no aparece en las búsquedas ni en tu enlace público. Tus datos siguen guardados; reactívala cuando quieras.</p>
+    )}
+    {n.estado === 'rechazado' && (
+      <p>Tu ficha fue <strong>retirada por moderación</strong>. Si crees que es un error, escríbenos a <a class="enlace" href={`mailto:${env?.CONTACT_EMAIL || 'hola@latinoyp.com'}`}>nuestro correo de soporte</a> para revisarla.</p>
+    )}
+    <div class="aviso" data-aviso-estado role="status" aria-live="polite"></div>
+    {n.estado !== 'rechazado' && (
+      <button
+        type="button"
+        class:list={['boton', n.estado === 'activo' ? 'boton--peligro' : 'boton--primario']}
+        data-cambiar-estado={estadoObjetivo}
+        data-negocio-id={n.id}
+      >
+        <Icono nombre={n.estado === 'activo' ? 'pausa' : 'play'} tam={18} />
+        {n.estado === 'activo' ? 'Pausar mi ficha' : 'Reactivar mi ficha'}
+      </button>
+    )}
+  </section>
+
+  <section class="carta" id="apoyos" aria-labelledby="t-apoyos">
+    <h2 class="carta__titulo" id="t-apoyos"><Icono nombre="cafe" tam={20} /> Apoyos y Destacados</h2>
+
+    {!!n.apoya_comunidad && (
+      <p class="aviso aviso--ok" style="margin-bottom: 14px;">
+        <strong>Gracias por apoyar a la comunidad.</strong> Apoyas con {apoyoMonto || '$5'} USD al mes{n.apoyo_desde ? ` desde el ${fechaCorta(n.apoyo_desde)}` : ''}. Tu insignia ☕ Apoya la comunidad ya se muestra en tu ficha.
+      </p>
+    )}
+
+    <TarjetaPropina activo={stripeActivo} compacta={true} />
+
+    <div class="plan-apoyo">
+      <div>
+        <h3 class="plan-apoyo__titulo">Destacados <span class="plan-apoyo__precio">$29 USD/mes</span></h3>
+        <p class="campo__ayuda">
+          Aparece en el bloque superior de tu ZIP Code, tu ciudad y tu área (mismo prefijo ZIP), con la etiqueta «Destacado» y el aviso «Pagan por aparecer aquí».
+        </p>
+      </div>
+      {destacadoVigente ? (
+        <p class="aviso aviso--ok">Tu ficha está <strong>Destacada</strong> hasta el {fechaCorta(n.destacado_hasta)}.</p>
+      ) : stripeActivo ? (
+        <a class="boton boton--primario" href="/api/stripe/checkout?plan=destacado" data-checkout-iniciado="destacado">
+          Destacar mi negocio · $29 USD/mes
+        </a>
+      ) : (
+        <div class="plan-apoyo__pronto">
+          <span class="etiqueta">Muy pronto</span>
+          <span class="campo__ayuda">Estamos terminando de conectar los pagos seguros con Stripe.</span>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="carta" aria-labelledby="t-cuenta">
+    <h2 class="carta__titulo" id="t-cuenta"><Icono nombre="candado" tam={20} /> Tu cuenta</h2>
+    <p class="campo__ayuda">Sesión iniciada como <strong>{correo}</strong>. Entras con códigos de 6 dígitos o enlaces mágicos enviados a este correo; no necesitas contraseña.</p>
+    <form method="post" action="/api/salir" style="margin-top: 12px;">
+      <button class="boton boton--contorno boton--chico" type="submit">Cerrar sesión</button>
+    </form>
+  </section>
+</div>
+
+<script>
+  const botonEstado = document.querySelector<HTMLButtonElement>('[data-cambiar-estado]');
+  const avisoEstado = document.querySelector<HTMLElement>('[data-aviso-estado]');
+
+  botonEstado?.addEventListener('click', async () => {
+    const objetivo = botonEstado.dataset.cambiarEstado || '';
+    const id = botonEstado.dataset.negocioId || '';
+    if (!objetivo || !id) return;
+    botonEstado.disabled = true;
+    const r = await fetch('/api/negocios/estado', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ id, estado: objetivo }),
+    }).catch(() => null);
+    const datos = r ? await r.json().catch(() => ({})) : {};
+    if (r && r.ok && datos.ok) {
+      window.location.reload();
+      return;
+    }
+    botonEstado.disabled = false;
+    if (avisoEstado) {
+      avisoEstado.className = 'aviso aviso--error';
+      avisoEstado.textContent = datos.error || 'No pudimos cambiar el estado. Inténtalo de nuevo.';
+    }
+  });
+</script>

@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import FormularioNegocio from '../../components/FormularioNegocio.astro';
+import { entorno } from '../../lib/entorno';
+import { listarCategorias } from '../../lib/negocios';
+import { usuarioActual } from '../../lib/sesion';
+
+const env = entorno();
+const db = env?.LATINOYP_DB || null;
+if (!db) return Astro.redirect('/entrar', 303);
+
+const usuario = await usuarioActual(db, Astro.cookies).catch(() => null);
+if (!usuario) return Astro.redirect('/entrar', 303);
+
+const categorias = await listarCategorias(db);
+const catParam = (Astro.url.searchParams.get('cat') || '').slice(0, 40);
+const categoriaInicial = categorias.some((c) => c.id === catParam) ? catParam : '';
+---
+
+<Base
+  titulo="Datos de tu negocio · LatinoYP.com"
+  descripcion="Completa los datos de tu negocio para publicar tu ficha gratis en LatinoYP.com."
+  noindex={true}
+>
+  <section class="caja pagina-cabeza">
+    <div class="pasos" aria-label="Pasos del alta">
+      <span class="paso paso--hecho"><span class="paso__num">1</span> Verifica tu correo</span>
+      <span class="paso__sep" aria-hidden="true"></span>
+      <span class="paso paso--actual"><span class="paso__num">2</span> Datos de tu negocio</span>
+      <span class="paso__sep" aria-hidden="true"></span>
+      <span class="paso"><span class="paso__num">3</span> ¡Publicada!</span>
+    </div>
+
+    <h1 class="pagina-titulo">Cuéntanos de tu negocio</h1>
+    <p class="pagina-sub">
+      Con estos datos armamos tu ficha pública. Solo lo básico es obligatorio; lo demás lo puedes completar después.
+      Publicas al instante y sin costo.
+    </p>
+  </section>
+
+  <section class="bloque">
+    <div class="caja" style="max-width: 880px; margin-inline: auto;">
+      <div class="carta">
+        <FormularioNegocio modo="alta" categorias={categorias} categoriaInicial={categoriaInicial} />
+      </div>
+    </div>
+  </section>
+</Base>
