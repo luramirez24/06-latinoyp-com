@@ -24,6 +24,15 @@ const error = Astro.url.searchParams.get('error');
           Sin contraseñas: te enviamos un enlace mágico o un código de 6 dígitos a tu correo.
         </p>
 
+        {import.meta.env.DEV && (
+          <div class="aviso aviso--dev" style="margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+            <span><strong>Modo local:</strong> entra directo como dueño demo (demo@latinoyp.com).</span>
+            <form method="post" action="/api/dev/demo" style="margin: 0;">
+              <button class="boton boton--acento boton--chico" type="submit">Entrar como demo</button>
+            </form>
+          </div>
+        )}
+
         {error === 'enlace' && (
           <div class="aviso aviso--error" role="alert" style="margin-bottom: 12px;">
             El enlace ya se usó o venció. Pide uno nuevo aquí abajo.
