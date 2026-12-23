@@ -383,7 +383,7 @@ console.log('\n5) Enlace mágico y sesión');
   const salir = await pedir('/api/salir', { metodo: 'POST', sesion: sesionMagica });
   revisar('Cerrar sesión → 303 a /', salir.estado === 303 && salir.ubicacion === '/');
   const despues = await pedir('/mi-negocio', { sesion: sesionMagica });
-  revisar('Sin sesión, /mi-negocio redirige a /entrar', despues.estado === 303 && despues.ubicacion === '/entrar');
+  revisar('Sin sesión, /mi-negocio en local entra como dueño demo', despues.estado === 200 && despues.texto.includes('Mis negocios'));
   const anonimo = await pedir('/api/negocios/actualizar', { metodo: 'POST', json: { id: negocioId } });
   revisar('API de edición sin sesión → 401', anonimo.estado === 401);
 }

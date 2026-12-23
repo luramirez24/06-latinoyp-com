@@ -5,13 +5,13 @@ import PanelNegocio from '../../components/PanelNegocio.astro';
 import { entorno } from '../../lib/entorno';
 import { fechaCorta } from '../../lib/formato';
 import { listarCategorias, negociosDePropietario, oportunidadesDeZona, posicionDeNegocio, resumenMetricas } from '../../lib/negocios';
-import { usuarioActual } from '../../lib/sesion';
+import { usuarioDemoLocal } from '../../lib/sesion';
 
 const env = entorno();
 const db = env?.LATINOYP_DB || null;
 if (!db) return Astro.redirect('/entrar', 303);
 
-const usuario = await usuarioActual(db, Astro.cookies).catch(() => null);
+const usuario = await usuarioDemoLocal(db, Astro.cookies);
 if (!usuario) return Astro.redirect('/entrar', 303);
 
 const negocios = await negociosDePropietario(db, usuario.id);

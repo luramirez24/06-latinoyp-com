@@ -56,6 +56,25 @@ export async function usuarioActual(db: D1, cookies: AstroCookies): Promise<Usua
   return fila || null;
 }
 
+/**
+ * Solo desarrollo local: si no hay sesión, entra automáticamente como el dueño demo
+ * (demo@latinoyp.com) para revisar /mi-negocio sin pasar por el código de 6 dígitos.
+ * En producción (import.meta.env.DEV === false) se comporta igual que usuarioActual().
+ */
+export async function usuarioDemoLocal(db: D1, cookies: AstroCookies): Promise<Usuario | null> {
+  const actual = await usuarioActual(db, cookies).catch(() => null);
+  if (actual || !import.meta.env.DEV) return actual;
+
+  const demo = await db
+    .prepare('SELECT id, correo, nombre, telefono, rol, correo_verificado FROM usuarios WHERE correo = ?')
+    .bind('demo@latinoyp.com')
+    .first<Usuario>();
+  if (!demo) return null;
+
+  await crearSesion(db, cookies, demo.id, false).catch(() => {});
+  return demo;
+}
+
 /** ¿El correo está en la lista ADMIN_EMAILS? (bootstrap de administradores) */
 export function esCorreoAdmin(env: Entorno | null, correo: string) {
   const lista = (env?.ADMIN_EMAILS || '')
