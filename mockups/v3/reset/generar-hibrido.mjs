@@ -463,7 +463,10 @@ const altaListo = documento('alta-listo', 'Tu ficha ya está publicada · Latino
   <h1 class="alta-titulo">Tu ficha ya está publicada</h1>
   <p class="alta-sub">Así la verán los clientes en LatinoYP.com.</p>
   <div class="listo-preview">${tarjeta(PUBLICADA)}</div>
-  <p class="listo-nota">Puedes editarla, pausarla o ver tus clics en tu panel.</p>
+  <p class="listo-nota">Ya está en línea. Desde tu panel puedes editarla, pausarla o ver tus clics.</p>
+  <div class="listo-acciones">
+    <a class="btn-pill btn-pill--acento" href="panel.html">Ir a mi panel</a>
+  </div>
   <section class="apoyo-bloque" aria-label="Solidario">
     <p class="apoyo-lema">De latinos para latinos en EE. UU.</p>
     <h2>¿Te gustó cómo quedó? Pronto recibirás nuevos clientes</h2>

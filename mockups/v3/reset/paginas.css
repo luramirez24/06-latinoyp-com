@@ -259,3 +259,5 @@ body.pag-ficha { padding-bottom: 96px; }
 
 
 @media (min-width: 900px) { .f-fotos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.listo-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
