@@ -274,6 +274,7 @@ const ficha = documento('ficha', 'Taquería El Sol de Houston · LatinoYP.com', 
           <div class="foto-ph" role="img" aria-label="Foto pendiente: fachada del negocio"><span>Fachada</span></div>
           <div class="foto-ph" role="img" aria-label="Foto pendiente: platillo de la casa"><span>Platillo</span></div>
           <div class="foto-ph" role="img" aria-label="Foto pendiente: interior del local"><span>Interior</span></div>
+          <div class="foto-ph" role="img" aria-label="Foto pendiente: postre de la casa"><span>Postre</span></div>
         </div>
       </section>
       <p class="f-reporte">¿Datos incorrectos? <a href="mailto:soporte@latinoyp.com">Repórtalos aquí</a>.</p>
@@ -386,8 +387,8 @@ const altaNegocio = documento('alta', 'Datos de tu negocio · LatinoYP.com', 'Fo
       </div>
       <div class="campo">
         <div class="campo-cab"><label for="n-desc">Descripción corta <span class="req">*</span></label><span class="contador" data-contador>0/280</span></div>
-        <textarea id="n-desc" name="descripcion" required minlength="20" maxlength="280">Tacos al pastor, quesabirria y antojitos.</textarea>
-        <p class="ayuda">De 20 a 280 caracteres. Una línea: lo que más vendes o haces.</p>
+        <textarea id="n-desc" name="descripcion" required minlength="40" maxlength="280">Tacos al pastor, quesabirria y antojitos.</textarea>
+        <p class="ayuda">De 40 a 280 caracteres. Una línea: lo que más vendes o haces.</p>
       </div>
       <div class="campo">
         <label for="n-sobre">Cuenta más de tu negocio (opcional)</label>
@@ -413,14 +414,15 @@ const altaNegocio = documento('alta', 'Datos de tu negocio · LatinoYP.com', 'Fo
       </div>
       <div class="campo">
         <p class="campo-titulo">Logo y fotos <span class="opcional">(opcional)</span></p>
-        <p class="ayuda">Toca un espacio para elegir una imagen. Se convierte a WebP en tu dispositivo (logo hasta 512 px, fotos hasta 1600 px) antes de subirla. Puedes cambiarlas después.</p>
+        <p class="ayuda">Toca un espacio para elegir una imagen. Se convierte a WebP en tu dispositivo (logo hasta 320 px, fotos hasta 1200 px) antes de subirla. Puedes cambiarlas después.</p>
         <div class="slots-fotos">
           <label class="slot-foto"><input type="file" accept="image/webp,image/jpeg,image/png" data-slot><span class="slot-mas" aria-hidden="true">+</span><span class="slot-txt">Logo</span></label>
           <label class="slot-foto"><input type="file" accept="image/webp,image/jpeg,image/png" data-slot><span class="slot-mas" aria-hidden="true">+</span><span class="slot-txt">Foto 1</span></label>
           <label class="slot-foto"><input type="file" accept="image/webp,image/jpeg,image/png" data-slot><span class="slot-mas" aria-hidden="true">+</span><span class="slot-txt">Foto 2</span></label>
           <label class="slot-foto"><input type="file" accept="image/webp,image/jpeg,image/png" data-slot><span class="slot-mas" aria-hidden="true">+</span><span class="slot-txt">Foto 3</span></label>
+          <label class="slot-foto"><input type="file" accept="image/webp,image/jpeg,image/png" data-slot><span class="slot-mas" aria-hidden="true">+</span><span class="slot-txt">Foto 4</span></label>
         </div>
-        <p class="ayuda">Hasta 6 fotos en total; las demás se agregan desde tu panel.</p>
+        <p class="ayuda">Hasta 4 fotos en total, además del logo.</p>
       </div>
       <div class="alta-acciones">
         <button class="cta-enviar" type="submit">Publicar mi negocio</button>
@@ -468,7 +470,7 @@ const altaListo = documento('alta-listo', 'Tu ficha ya está publicada · Latino
     <div class="alta-propina">
       <p class="propina-lema">De latinos para latinos en EE. UU.</p>
       <h2>${ico('cafe', 20)}<span>¿Nos invitas un café?</span></h2>
-      <p>Tu ficha ya está activa gratis. LatinoYP no tiene anuncios invasivos y se sostiene gracias a nuestra comunidad: ¿nos invitas un café de $5 USD/mes para mantener tu ficha con la insignia Solidario?</p>
+      <p>Tu ficha ya está activa totalmente gratis. LatinoYP se sostiene gracias a nuestra comunidad: ¿nos invitas un café y apareces con la insignia Solidario?</p>
       <div class="montos"><button type="button">$3 USD</button><button type="button" class="on" aria-pressed="true">$5 USD</button><button type="button">$10 USD</button><button type="button">$25 USD</button></div>
       <button class="btn-propina" type="button">Invitar un café de $5 USD/mes</button>
       <p class="demo-nota" data-demo-stripe hidden>Demostración: aquí se abriría Stripe Checkout; no se hace ningún cobro.</p>
