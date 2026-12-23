@@ -86,7 +86,7 @@ const MEDIR = `(() => {
   return { iw, sw, overflow: sw > iw + 1, malos };
 })()`;
 
-const PAGINAS = ['buscar', 'buscar-vacio', 'ficha'];
+const PAGINAS = ['buscar', 'buscar-vacio', 'ficha', 'alta'];
 const ANCHOS = [320, 360, 390, 430, 768, 1024, 1440];
 
 const { proceso, wsUrl } = await iniciar();

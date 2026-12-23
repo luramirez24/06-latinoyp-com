@@ -85,7 +85,7 @@ const cabecera = () => `<header class="cab">
       </form>
     </div>
     <button class="cab-lupa" type="button" data-abrir-busca aria-label="Abrir búsqueda">${ico('search', 20)}</button>
-    <a class="cta" href="#"><span class="mas" aria-hidden="true">+</span><span>Mi negocio</span></a>
+    <a class="cta" href="alta.html"><span class="mas" aria-hidden="true">+</span><span>Mi negocio</span></a>
   </div>
 </header>`;
 
@@ -294,8 +294,44 @@ const ficha = documento('ficha', 'Taquería El Sol de Houston · LatinoYP.com', 
   <button class="bf" type="button">${ico('compartir', 20)}<span>Compartir</span></button>
 </div>`);
 
+/* ------------------------------ Alta de negocio ------------------------------ */
+const alta = documento('alta', 'Agrega tu negocio gratis · LatinoYP.com', 'Alta de negocio en LatinoYP.com: verifica tu correo y publica tu ficha gratis (mockup noindex).', `<main class="wrap pagina-alta">
+  <div class="pasos" aria-label="Paso 1 de 3">
+    <p class="pasos-txt"><strong>Paso 1 de 3</strong><span>Verifica tu correo</span></p>
+    <div class="pasos-barra" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+  </div>
+  <h1 class="alta-titulo">Agrega tu negocio gratis</h1>
+  <p class="alta-sub">Gratis y sin tarjeta. Publicas en 2 minutos.</p>
+  <div class="alta-grid">
+    <form class="alta-form" action="alta.html" method="get">
+      <h2>Verifica tu correo</h2>
+      <div class="campo">
+        <label for="a-nombre">Tu nombre</label>
+        <input id="a-nombre" name="nombre" type="text" autocomplete="name" placeholder="Ej. María López">
+      </div>
+      <div class="campo">
+        <label for="a-correo">Correo electrónico</label>
+        <input id="a-correo" name="correo" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+        <p class="ayuda">Te enviamos un código de 6 dígitos. Si ya tienes una ficha con este correo, la nueva se suma a tu cuenta.</p>
+      </div>
+      <button class="cta-enviar" type="submit">Enviar código</button>
+      <p class="ayuda">¿Ya tienes cuenta? <a href="#">Entra aquí</a>.</p>
+    </form>
+    <aside class="alta-propina" aria-label="Apoya la comunidad">
+      <p class="propina-lema">De latinos para latinos en EE. UU.</p>
+      <h2>${ico('cafe', 20)}<span>¿Nos invitas un café?</span></h2>
+      <p>Tu ficha ya está activa gratis. LatinoYP no tiene anuncios invasivos y se sostiene gracias a nuestra comunidad: ¿nos invitas un café de $5 USD/mes para mantener tu ficha con insignia de Apoyo Comunitario?</p>
+      <div class="montos"><button type="button">$3 USD</button><button type="button" class="on" aria-pressed="true">$5 USD</button><button type="button">$10 USD</button><button type="button">$25 USD</button></div>
+      <button class="btn-propina" type="button">Invitar un café de $5 USD/mes</button>
+      <p class="ayuda">Tú eliges el monto (mínimo $3 USD). Cancelas cuando quieras.</p>
+    </aside>
+  </div>
+  <p class="fin wrap">Alta · Paso 1 de 3 · mockup noindex · el cobro con Stripe se activa al aprobar la ruta</p>
+</main>`);
+
 writeFileSync(join(RAIZ, 'hibrido.html'), inicio, 'utf8');
 writeFileSync(join(RAIZ, 'buscar.html'), buscar, 'utf8');
 writeFileSync(join(RAIZ, 'buscar-vacio.html'), buscarVacio, 'utf8');
 writeFileSync(join(RAIZ, 'ficha.html'), ficha, 'utf8');
-console.log('Generados: hibrido.html, buscar.html, buscar-vacio.html, ficha.html');
+writeFileSync(join(RAIZ, 'alta.html'), alta, 'utf8');
+console.log('Generados: hibrido.html, buscar.html, buscar-vacio.html, ficha.html, alta.html');

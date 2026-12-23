@@ -106,3 +106,46 @@ body.pag-ficha { padding-bottom: 96px; }
   .barra-fija { display: none !important; }
   body.pag-ficha { padding-bottom: 0; }
 }
+
+/* ---------- Alta de negocio ---------- */
+.pagina-alta { padding-top: 18px; }
+.pasos { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.pasos-txt { display: flex; align-items: baseline; gap: 8px; font-size: 0.85rem; color: var(--suave); }
+.pasos-txt strong { color: var(--acento); font-weight: 700; font-family: var(--mono); font-size: 0.74rem; letter-spacing: -0.01em; }
+.pasos-barra { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 320px; }
+.pasos-barra i { height: 4px; border-radius: 99px; background: var(--linea); }
+.pasos-barra i.on { background: var(--acento); }
+.alta-titulo { font: 700 clamp(1.6rem, 6.4vw, 2.4rem)/1.08 var(--texto); letter-spacing: -0.035em; color: var(--tinta); }
+.alta-sub { margin-top: 6px; font-size: 0.96rem; line-height: 1.45; color: var(--tinta-2); }
+.alta-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 18px; align-items: start; }
+.alta-form { background: var(--card-fondo); border: 1px solid var(--card-borde); border-radius: var(--radio-l); padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; }
+.alta-form h2 { font: 700 1.12rem/1.25 var(--texto); letter-spacing: -0.015em; color: var(--tinta); }
+.campo { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.campo label { font: 600 0.84rem/1.2 var(--texto); color: var(--tinta); }
+.campo input { width: 100%; min-height: 52px; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 14px; background: #fffdf9; font: 400 1rem/1.2 var(--texto); color: var(--tinta); transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.campo input::placeholder { color: var(--suave); opacity: 0.85; }
+.campo input:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 4px var(--foco); }
+.ayuda { font-size: 0.8rem; line-height: 1.45; color: var(--suave); }
+.ayuda a { color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.cta-enviar { width: 100%; min-height: 48px; border: 0; border-radius: 999px; background: var(--acento); color: #fff; font: 700 0.92rem/1 var(--texto); transition: background 0.15s ease; }
+.cta-enviar:hover { background: var(--acento-osc); }
+.alta-propina { background: var(--card-fondo); border: 1px solid var(--card-borde); border-radius: var(--radio-l); padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+.propina-lema { font-family: var(--mono); font-size: 0.72rem; font-weight: 600; letter-spacing: -0.01em; color: var(--acento); }
+.propina h2 { font: 700 1.16rem/1.25 var(--texto); letter-spacing: -0.015em; color: var(--tinta); display: flex; align-items: center; gap: 8px; }
+.propina h2 .ico { color: var(--acento); }
+.propina p { margin: 0; color: var(--tinta-2); font-size: 0.92rem; line-height: 1.55; }
+.montos { display: flex; flex-wrap: wrap; gap: 8px; }
+.montos button { flex: 1 1 70px; min-height: 44px; border-radius: 999px; border: 1px solid var(--linea); background: transparent; color: var(--tinta-2); font: 600 0.84rem/1 var(--texto); transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+.montos button:hover { border-color: var(--tinta); color: var(--tinta); }
+.montos button.on { background: var(--tinta); border-color: var(--tinta); color: #fbf4ea; }
+.montos button.on:hover { color: #fbf4ea; }
+.btn-propina { width: 100%; min-height: 48px; padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--acento); background: transparent; color: var(--acento); font: 700 0.88rem/1.1 var(--texto); transition: background 0.15s ease; }
+.btn-propina:hover { background: #fbe9ef; }
+.alta-propina .ayuda { text-align: center; }
+@media (min-width: 900px) {
+  .pagina-alta { padding-top: 26px; }
+  .alta-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 22px; margin-top: 22px; }
+  .alta-form, .alta-propina { padding: 22px; }
+  .pasos-barra { max-width: 340px; }
+}
+@media (max-width: 899px) { .pag-alta .cta { display: none; } }
