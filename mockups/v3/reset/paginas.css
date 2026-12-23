@@ -172,7 +172,7 @@ body.pag-ficha { padding-bottom: 96px; }
 .listo-preview { margin-top: 16px; }
 .listo-nota { margin-top: 10px; font-size: 0.84rem; line-height: 1.45; color: var(--suave); }
 .apoyo-bloque { margin-top: 26px; }
-.apoyo-kicker { font-family: var(--mono); font-size: 0.72rem; font-weight: 600; letter-spacing: -0.01em; color: var(--acento); margin-bottom: 4px; }
+.apoyo-lema { font-family: var(--mono); font-size: 0.72rem; font-weight: 600; letter-spacing: -0.01em; color: var(--acento); margin-bottom: 6px; }
 .apoyo-bloque > h2 { font: 700 1.24rem/1.22 var(--texto); letter-spacing: -0.02em; color: var(--tinta); margin-bottom: 12px; }
 .btn-ahora { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 12px; border: 0; background: transparent; color: var(--suave); font: 600 0.84rem/1 var(--texto); text-decoration: underline; text-underline-offset: 3px; align-self: center; }
 .btn-ahora:hover { color: var(--tinta); }

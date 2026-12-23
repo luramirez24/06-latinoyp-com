@@ -465,11 +465,10 @@ const altaListo = documento('alta-listo', 'Tu ficha ya está publicada · Latino
   <div class="listo-preview">${tarjeta(PUBLICADA)}</div>
   <p class="listo-nota">Puedes editarla, pausarla o ver tus clics en tu panel.</p>
   <section class="apoyo-bloque" aria-label="Solidario">
-    <p class="apoyo-kicker">Opcional</p>
-    <h2>¿Te gustó? Así funciona LatinoYP.com</h2>
+    <p class="apoyo-lema">De latinos para latinos en EE. UU.</p>
+    <h2>¿Te gustó cómo quedó? Pronto recibirás nuevos clientes</h2>
     <div class="alta-propina">
-      <p class="propina-lema">De latinos para latinos en EE. UU.</p>
-      <h2>${ico('cafe', 20)}<span>¿Nos invitas un café?</span></h2>
+      <h2>${ico('cafe', 20)}<span>Hazte Solidario</span></h2>
       <p>Tu ficha ya está activa totalmente gratis. LatinoYP se sostiene gracias a nuestra comunidad: ¿nos invitas un café y apareces con la insignia Solidario?</p>
       <div class="montos"><button type="button">$3 USD</button><button type="button" class="on" aria-pressed="true">$5 USD</button><button type="button">$10 USD</button><button type="button">$25 USD</button></div>
       <button class="btn-propina" type="button">Invitar un café de $5 USD/mes</button>
