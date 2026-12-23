@@ -4,7 +4,7 @@ import type { Categoria } from '../lib/tipos';
 
 interface Props {
   categorias: Categoria[];
-  activos?: { espanol?: boolean; veinticuatro?: boolean; domicilio?: boolean; categoria?: string | null };
+  activos?: { veinticuatro?: boolean; domicilio?: boolean; cita?: boolean; categoria?: string | null };
   params?: Record<string, string | undefined>;
   /** En la portada los chips de categoría llevan a /categoria/[slug]. */
   modo?: 'home' | 'resultados';
@@ -24,25 +24,15 @@ const con = (cambios: Record<string, string | null>) => {
   return s ? `/buscar?${s}` : '/buscar';
 };
 
-const hrefFiltro = (clave: 'espanol' | 'veinticuatro' | 'domicilio') =>
-  con({ [clave]: activos[clave] ? null : '1' });
+const hrefFiltro = (clave: 'veinticuatro' | 'domicilio' | 'cita') => con({ [clave]: activos[clave] ? null : '1' });
 
 const hrefCategoria = (slug: string) => {
-  if (modo === 'home') return `/categoria/${slug}`;
+  if (modo === 'home') return `/categoria/${slug}/`;
   return con({ cat: activos.categoria === slug ? null : slug });
 };
 ---
 
-<div class="chips" role="group" aria-label="Filtros y categorías">
-  <a class:list={['chip', { 'chip--activo': activos.espanol }]} href={hrefFiltro('espanol')} aria-current={activos.espanol ? 'true' : undefined}>
-    <Icono nombre="idioma" tam={16} /> Se habla español
-  </a>
-  <a class:list={['chip', { 'chip--activo': activos.veinticuatro }]} href={hrefFiltro('veinticuatro')} aria-current={activos.veinticuatro ? 'true' : undefined}>
-    <Icono nombre="reloj" tam={16} /> Abierto 24/7
-  </a>
-  <a class:list={['chip', { 'chip--activo': activos.domicilio }]} href={hrefFiltro('domicilio')} aria-current={activos.domicilio ? 'true' : undefined}>
-    <Icono nombre="camion" tam={16} /> A domicilio
-  </a>
+<div class="chips" role="group" aria-label="Categorías y filtros">
   {categorias.map((c) => (
     <a
       class:list={['chip', 'chip--cat', { 'chip--activo': activos.categoria === c.id }]}
@@ -52,4 +42,13 @@ const hrefCategoria = (slug: string) => {
       <Icono nombre={c.icono || 'servicios'} tam={16} /> {c.nombre}
     </a>
   ))}
+  <a class:list={['chip', { 'chip--activo': activos.domicilio }]} href={hrefFiltro('domicilio')} aria-current={activos.domicilio ? 'true' : undefined}>
+    <Icono nombre="camion" tam={16} /> A domicilio
+  </a>
+  <a class:list={['chip', { 'chip--activo': activos.veinticuatro }]} href={hrefFiltro('veinticuatro')} aria-current={activos.veinticuatro ? 'true' : undefined}>
+    <Icono nombre="reloj" tam={16} /> Abierto 24/7
+  </a>
+  <a class:list={['chip', { 'chip--activo': activos.cita }]} href={hrefFiltro('cita')} aria-current={activos.cita ? 'true' : undefined}>
+    <Icono nombre="cita" tam={16} /> Previa cita
+  </a>
 </div>

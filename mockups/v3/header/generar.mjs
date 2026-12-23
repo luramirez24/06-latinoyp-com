@@ -65,7 +65,7 @@ function tarjeta(n) {
 </article>`;
 }
 
-function documento(prop, nombre, c) {
+function documento(prop, nombre) {
   return `<!doctype html>
 <html lang="es-US">
 <head>

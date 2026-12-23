@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import PanelNegocio from '../../components/PanelNegocio.astro';
 import { entorno } from '../../lib/entorno';
-import { listarCategorias, negocioDePropietario, negociosDePropietario, resumenMetricas } from '../../lib/negocios';
+import { listarCategorias, negocioDePropietario, negociosDePropietario, oportunidadesDeZona, posicionDeNegocio, resumenMetricas } from '../../lib/negocios';
 import { usuarioActual } from '../../lib/sesion';
 
 const env = entorno();
@@ -21,6 +21,10 @@ if (!negocio) {
 const categorias = negocio ? await listarCategorias(db) : [];
 const metricas = negocio ? await resumenMetricas(db, negocio.id, negocio.zona_horaria, 30) : null;
 const total = negocio ? (await negociosDePropietario(db, usuario.id)).length : 0;
+const diasParam = Number(Astro.url.searchParams.get('dias'));
+const dias = [7, 30, 90].includes(diasParam) ? diasParam : 30;
+const oportunidades = negocio ? await oportunidadesDeZona(db, negocio, dias) : [];
+const posicion = negocio ? await posicionDeNegocio(db, negocio) : null;
 ---
 
 <Base
@@ -30,13 +34,10 @@ const total = negocio ? (await negociosDePropietario(db, usuario.id)).length : 0
 >
   {negocio && metricas ? (
     <div class="caja">
-      <PanelNegocio negocio={negocio} categorias={categorias} metricas={metricas} correo={usuario.correo} volver={total > 1} />
+      <PanelNegocio negocio={negocio} categorias={categorias} metricas={metricas} correo={usuario.correo} volver={total > 1} dias={dias} oportunidades={oportunidades} posicion={posicion} />
     </div>
   ) : (
     <section class="caja pagina-cabeza">
-      <nav class="migas" aria-label="Miga de pan">
-        <a href="/">Inicio</a> <span aria-hidden="true">/</span> <a href="/mi-negocio">Mis negocios</a>
-      </nav>
       <h1 class="pagina-titulo">No encontramos esa ficha en tu cuenta</h1>
       <p class="pagina-sub" style="margin-bottom: 16px;">
         Puede que el enlace sea incorrecto o que la ficha pertenezca a otra cuenta.

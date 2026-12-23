@@ -1,8 +1,8 @@
 ---
 /**
- * Tarjeta de la propina comunitaria voluntaria (Fase 2, Stripe).
- * Copy literal aprobado. Monto libre sugerido: $5 USD/mes (mínimo $3); el dueño
- * elige cuánto aportar con customer_chosen_price. Sin presión: «Ahora no, gracias».
+ * Tarjeta Solidario (apoyo Solidario voluntario, Fase 2 con Stripe).
+ * Aparece después de publicar la ficha, en el panel y en el correo mensual.
+ * Sin presión: «Ahora no, gracias».
  */
 import Icono from './Icono.astro';
 import { PLANES } from '../data/siteConfig';
@@ -12,14 +12,16 @@ interface Props {
   activo?: boolean;
   /** Panel: variante más compacta. */
   compacta?: boolean;
+  /** Cuando el padre ya muestra el lema arriba (pantalla de ficha publicada). */
+  sinLema?: boolean;
 }
-const { activo = false, compacta = false } = Astro.props;
+const { activo = false, compacta = false, sinLema = false } = Astro.props;
 const p = PLANES.propina;
 ---
 
 <section class:list={['tarjeta-propina', { 'tarjeta-propina--compacta': compacta }]} aria-labelledby="propina-titulo">
-  <p class="tarjeta-propina__lema">{p.lema}</p>
-  <h2 id="propina-titulo"><span aria-hidden="true">☕</span> ¿Nos invitas un café?</h2>
+  {!sinLema && <p class="tarjeta-propina__lema">{p.lema}</p>}
+  <h2 id="propina-titulo"><Icono nombre="cafe" tam={20} /><span>Hazte Solidario</span></h2>
   <p>{p.texto}</p>
 
   <div class="tarjeta-propina__montos" role="group" aria-label="Monto mensual sugerido">
@@ -31,24 +33,21 @@ const p = PLANES.propina;
         disabled={!activo}
         aria-pressed={monto === 5 ? 'true' : 'false'}
       >
-        ${monto} USD
+        {'$'}{monto} USD
       </button>
     ))}
   </div>
 
   <div class="tarjeta-propina__acciones">
     {activo ? (
-      <>
-        <a class="boton boton--acento" href="/api/stripe/checkout?plan=propina&monto=500" data-propina-cta>
-          <Icono nombre="cafe" tam={18} /> Invitar un café de $5 USD/mes
-        </a>
-        <span class="campo__ayuda">Puedes elegir otro monto (mínimo $3 USD) en la pantalla de pago. Cancelas cuando quieras.</span>
-      </>
+      <a class="boton" href="/api/stripe/checkout?plan=propina&monto=500" data-propina-cta>
+        <Icono nombre="cafe" tam={18} /> Invitar un café de $5 USD/mes
+      </a>
     ) : (
-      <>
-        <span class="etiqueta etiqueta--apoyo">Muy pronto</span>
-        <span class="campo__ayuda">Estamos terminando de conectar los pagos seguros. Tu ficha sigue gratis y activa mientras tanto.</span>
-      </>
+      <span class="etiqueta etiqueta--apoyo">Muy pronto</span>
     )}
+    <p class="campo__ayuda">No es obligatorio. Tú eliges el monto (mínimo $3 USD). Cancelas cuando quieras.</p>
   </div>
+
+  {!compacta && <a class="tarjeta-propina__ahora" href="/mi-negocio">Ahora no, gracias</a>}
 </section>

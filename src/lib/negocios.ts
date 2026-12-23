@@ -37,6 +37,7 @@ export type DatosNegocio = {
   habla_espanol: number;
   abierto_24h: number;
   a_domicilio: number;
+  cita_previa: number;
   horario: string | null;
 };
 
@@ -130,11 +131,13 @@ export type FiltrosBusqueda = {
   espanol?: boolean;
   veinticuatro?: boolean;
   domicilio?: boolean;
+  cita?: boolean;
+  radioMi?: number | null;
   ubi?: Ubicacion | null;
   pagina?: number;
   porPagina?: number;
   /** 'cercania' ordena por distancia (requiere ubi); 'recientes' por fecha; 'relevancia' por reseñas. */
-  orden?: 'cercania' | 'recientes' | 'relevancia';
+  orden?: 'cercania' | 'recientes' | 'relevancia' | 'hibrido';
   maximo?: number;
 };
 
@@ -157,6 +160,10 @@ function ordenar(items: NegocioTarjeta[], orden: FiltrosBusqueda['orden']) {
     );
   } else if (orden === 'recientes') {
     items.sort((a, b) => b.creado.localeCompare(a.creado) || porNombre(a, b));
+  } else if (orden === 'hibrido') {
+    const ahora = new Date().toISOString();
+    const esDest = (n: NegocioTarjeta) => (!!n.destacado_hasta && n.destacado_hasta > ahora ? 1 : 0);
+    items.sort((a, b) => esDest(b) - esDest(a) || b.creado.localeCompare(a.creado) || porNombre(a, b));
   } else {
     items.sort(
       (a, b) =>
@@ -185,6 +192,7 @@ export async function buscarNegocios(db: D1, filtros: FiltrosBusqueda): Promise<
   if (filtros.espanol) where.push('n.habla_espanol = 1');
   if (filtros.veinticuatro) where.push('n.abierto_24h = 1');
   if (filtros.domicilio) where.push('n.a_domicilio = 1');
+  if (filtros.cita) where.push('n.cita_previa = 1');
 
   const q = (filtros.q || '').trim().slice(0, 80);
   if (q) {
@@ -207,12 +215,16 @@ export async function buscarNegocios(db: D1, filtros: FiltrosBusqueda): Promise<
     .bind(...binds, maximo)
     .all<Negocio>();
 
-  const items: NegocioTarjeta[] = res.results.map((n) => ({
+  let items: NegocioTarjeta[] = res.results.map((n) => ({
     ...n,
     distancia_mi: ubi ? distanciaMi(ubi.lat, ubi.lon, n.lat, n.lon) : null,
   }));
 
-  const ordenEfectivo: FiltrosBusqueda['orden'] = filtros.orden || (ubi ? 'cercania' : 'relevancia');
+  if (ubi && filtros.radioMi && filtros.radioMi > 0) {
+    items = items.filter((n) => (n.distancia_mi ?? Infinity) <= filtros.radioMi!);
+  }
+
+  const ordenEfectivo: FiltrosBusqueda['orden'] = filtros.orden || (ubi ? 'hibrido' : 'relevancia');
   ordenar(items, ordenEfectivo);
 
   const total = items.length;
@@ -282,6 +294,89 @@ export async function destacadosDeZona(
     return [...items.slice(k), ...items.slice(0, k)].slice(0, limite);
   }
   return items.slice(0, limite);
+}
+
+export type Oportunidad = { consulta: string; veces: number; ultima: string; tendencia: 'sube' | 'baja' | 'igual' };
+
+/** Búsquedas sin resultados agregadas por día en la zona del negocio (ZIP o ciudad) para el panel. */
+export async function oportunidadesDeZona(
+  db: D1,
+  negocio: Pick<Negocio, 'zip' | 'ciudad' | 'estado_us'>,
+  dias = 30
+): Promise<Oportunidad[]> {
+  const hoy = new Date();
+  const desde = new Date(hoy.getTime() - (dias - 1) * 86400000).toISOString().slice(0, 10);
+  const desdePrev = new Date(hoy.getTime() - (2 * dias - 1) * 86400000).toISOString().slice(0, 10);
+  let filas: Array<{ consulta: string; dia: string; conteo: number }> = [];
+  try {
+    const res = await db
+      .prepare(
+        "SELECT consulta, dia, conteo FROM busquedas_sin_resultado WHERE (zip = ? OR (ciudad = ? AND estado_us = ?)) AND dia >= ? ORDER BY dia DESC"
+      )
+      .bind(negocio.zip, negocio.ciudad, negocio.estado_us, desdePrev)
+      .all<{ consulta: string; dia: string; conteo: number }>();
+    filas = res.results;
+  } catch {
+    return [];
+  }
+  const mapa = new Map<string, { actual: number; previo: number; ultima: string }>();
+  for (const r of filas) {
+    const m = mapa.get(r.consulta) || { actual: 0, previo: 0, ultima: '' };
+    if (r.dia >= desde) {
+      m.actual += r.conteo;
+      if (r.dia > m.ultima) m.ultima = r.dia;
+    } else {
+      m.previo += r.conteo;
+    }
+    mapa.set(r.consulta, m);
+  }
+  return [...mapa.entries()]
+    .filter(([, v]) => v.actual > 0)
+    .map(([consulta, v]) => ({
+      consulta,
+      veces: v.actual,
+      ultima: v.ultima,
+      tendencia: (v.actual > v.previo ? 'sube' : v.actual < v.previo ? 'baja' : 'igual') as Oportunidad['tendencia'],
+    }))
+    .sort((a, b) => b.veces - a.veces || b.ultima.localeCompare(a.ultima))
+    .slice(0, 15);
+}
+
+/** Registra una búsqueda de texto sin resultados (agregado anónimo; nunca rompe la página). */
+export async function registrarBusquedaSinResultado(
+  db: D1,
+  consulta: string,
+  ubi: Pick<Ubicacion, 'zip' | 'ciudad' | 'estado_us'>
+) {
+  const texto = consulta.trim().toLowerCase().slice(0, 80);
+  if (texto.length < 3) return;
+  const dia = new Date().toISOString().slice(0, 10);
+  try {
+    await db
+      .prepare(
+        `INSERT INTO busquedas_sin_resultado (consulta, zip, ciudad, estado_us, dia, conteo) VALUES (?, ?, ?, ?, ?, 1)
+         ON CONFLICT(consulta, zip, dia) DO UPDATE SET conteo = conteo + 1`
+      )
+      .bind(texto, ubi.zip, ubi.ciudad, ubi.estado_us, dia)
+      .run();
+  } catch {
+    /* la tabla puede no existir en una base vieja; nunca bloquea la búsqueda */
+  }
+}
+
+/** Posición del negocio dentro de su zona (ZIP, radio de 10 mi, orden híbrido). */
+export async function posicionDeNegocio(
+  db: D1,
+  negocio: Pick<Negocio, 'id' | 'zip' | 'ciudad' | 'estado_us' | 'lat' | 'lon'>
+): Promise<{ puesto: number; total: number }> {
+  const ubi: Ubicacion = { zip: negocio.zip, ciudad: negocio.ciudad, estado_us: negocio.estado_us, lat: negocio.lat, lon: negocio.lon, origen: 'zip', porDefecto: false };
+  try {
+    const res = await buscarNegocios(db, { ubi, radioMi: 10, orden: 'hibrido', porPagina: 24 });
+    const idx = res.items.findIndex((x) => x.id === negocio.id);
+    return { puesto: idx >= 0 ? idx + 1 : 0, total: res.total };
+  } catch {
+    return { puesto: 0, total: 0 };
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -360,7 +455,7 @@ export function validarNegocio(
   if (!categorias.some((c) => c.id === categoria_id)) errores.categoria_id = 'Elige una categoría.';
 
   const descripcion = colapsar(cuerpo.descripcion, 400);
-  if (descripcion.length < 20) errores.descripcion = 'Describe tu negocio en al menos 20 caracteres.';
+  if (descripcion.length < 40) errores.descripcion = 'Describe tu negocio en al menos 40 caracteres.';
   else if (descripcion.length > 280) errores.descripcion = 'La descripción corta admite hasta 280 caracteres.';
   else if (contarEnlaces(descripcion) > 0) errores.descripcion = 'Quita los enlaces de la descripción; usa el campo de sitio web.';
 
@@ -406,6 +501,7 @@ export function validarNegocio(
 
   const abierto_24h = bandera(cuerpo.abierto_24h) ? 1 : 0;
   const a_domicilio = bandera(cuerpo.a_domicilio) ? 1 : 0;
+  const cita_previa = bandera(cuerpo.cita_previa) ? 1 : 0;
   const habla_espanol = cuerpo.habla_espanol === undefined ? 1 : bandera(cuerpo.habla_espanol) ? 1 : 0;
   const horario = abierto_24h ? null : normalizarHorarioCuerpo(cuerpo.horario);
 
@@ -436,6 +532,7 @@ export function validarNegocio(
       habla_espanol,
       abierto_24h,
       a_domicilio,
+      cita_previa,
       horario,
     },
     errores,
@@ -467,15 +564,15 @@ export async function insertarNegocio(db: D1, propietarioId: string, datos: Dato
         id, slug, propietario_id, categoria_id, nombre, descripcion, sobre,
         telefono, whatsapp, correo_publico, sitio_web, facebook, instagram,
         direccion, ciudad, estado_us, zip, lat, lon, zona_horaria,
-        precio_desde, habla_espanol, abierto_24h, a_domicilio, horario,
+        precio_desde, habla_espanol, abierto_24h, a_domicilio, cita_previa, horario,
         fotos, estado, creado, actualizado
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       id, slug, propietarioId, datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre,
       datos.telefono, datos.whatsapp, datos.correo_publico, datos.sitio_web, datos.facebook, datos.instagram,
       datos.direccion, datos.ciudad, datos.estado_us, datos.zip, datos.lat, datos.lon, datos.zona_horaria,
-      datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio, datos.horario,
+      datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio, datos.cita_previa, datos.horario,
       '[]', 'activo', ahora, ahora
     )
     .run();
@@ -496,7 +593,7 @@ export async function actualizarNegocio(
         categoria_id = ?, nombre = ?, descripcion = ?, sobre = ?,
         telefono = ?, whatsapp = ?, correo_publico = ?, sitio_web = ?, facebook = ?, instagram = ?,
         direccion = ?, ciudad = ?, estado_us = ?, zip = ?, lat = ?, lon = ?, zona_horaria = ?,
-        precio_desde = ?, habla_espanol = ?, abierto_24h = ?, a_domicilio = ?, horario = ?,
+        precio_desde = ?, habla_espanol = ?, abierto_24h = ?, a_domicilio = ?, cita_previa = ?, horario = ?,
         actualizado = ?
       WHERE id = ? AND propietario_id = ?`
     )
@@ -504,7 +601,7 @@ export async function actualizarNegocio(
       datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre,
       datos.telefono, datos.whatsapp, datos.correo_publico, datos.sitio_web, datos.facebook, datos.instagram,
       datos.direccion, datos.ciudad, datos.estado_us, datos.zip, datos.lat, datos.lon, datos.zona_horaria,
-      datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio, datos.horario,
+      datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio, datos.cita_previa, datos.horario,
       ahora, negocioId, propietarioId
     )
     .run();

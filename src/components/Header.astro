@@ -6,41 +6,91 @@ interface Props {
   usuario?: Usuario | null;
   consulta?: string;
 }
-const { usuario = null, consulta = '' } = Astro.props;
+const { consulta = '' } = Astro.props;
 ---
 
-<header class="cabecera">
-  <div class="caja cabecera__fila">
-    <a class="marca" href="/" aria-label="LatinoYP.com, ir al inicio">Latino<span>YP</span><small>.com</small></a>
+<header class="h-cab">
+  <div class="caja h-cab-in">
+    <a class="h-logo" href="/" aria-label="LatinoYP.com, ir al inicio">
+      <span class="h-word">LatinoYP<span class="h-com"><span class="h-dot">.</span>com</span></span>
+    </a>
 
-    <form class="cabecera__buscador" action="/buscar" method="get" role="search">
-      <label class="sr-only" for="q-cabecera">Qué buscas</label>
-      <input
-        id="q-cabecera"
-        name="q"
-        type="search"
-        placeholder="Plomero, tacos, mecánico…"
-        autocomplete="off"
-        maxlength="80"
-        value={consulta}
-      />
-      <button type="submit" aria-label="Buscar"><Icono nombre="buscar" tam={18} /></button>
-    </form>
+    <div class="h-cab-centro">
+      <p class="h-cab-lema">De latinos para latinos en EE. UU.</p>
+      <form class="h-cab-busca" action="/buscar" method="get" role="search">
+        <Icono nombre="buscar" tam={18} />
+        <label class="sr-only" for="q-cabecera">Qué buscas</label>
+        <input
+          id="q-cabecera"
+          name="q"
+          type="search"
+          placeholder="Busca tacos, plomero, taller…"
+          autocomplete="off"
+          maxlength="80"
+          value={consulta}
+        />
+        <button class="h-btn-buscar" type="submit">Buscar</button>
+      </form>
+    </div>
 
-    <nav class="cabecera__nav" aria-label="Cuenta y alta de negocios">
-      {usuario ? (
-        <a class="cabecera__cuenta" href="/mi-negocio" title="Mi negocio">
-          <Icono nombre="usuario" tam={20} /><span>Mi negocio</span>
-        </a>
-      ) : (
-        <a class="cabecera__cuenta" href="/entrar" title="Entrar">
-          <Icono nombre="usuario" tam={20} /><span>Entrar</span>
-        </a>
-      )}
-      <a class="boton boton--acento boton--chico" href="/crear-ficha" aria-label="Agregar mi negocio">
-        <Icono nombre="mas" tam={16} />
-        <span class="solo-angosto">Agregar</span><span class="solo-ancho">Agregar mi negocio</span>
-      </a>
-    </nav>
+    <button class="h-cab-lupa" type="button" data-abrir-busca aria-label="Abrir búsqueda">
+      <Icono nombre="buscar" tam={20} />
+    </button>
+
+    <a class="h-cta" href="/crear-ficha" aria-label="Agregar mi negocio">
+      <span class="h-mas" aria-hidden="true">+</span><span>Mi negocio</span>
+    </a>
   </div>
 </header>
+
+<div class="h-overlay" id="h-overlay" hidden>
+  <div class="h-bo-cab">
+    <form class="h-busca h-bo-busca" action="/buscar" method="get" role="search">
+      <Icono nombre="buscar" tam={20} />
+      <label class="sr-only" for="q-overlay">Qué buscas</label>
+      <input id="q-overlay" name="q" type="search" placeholder="¿Qué necesitas?" autocomplete="off" maxlength="80" />
+      <button class="h-btn-buscar" type="submit">Buscar</button>
+    </form>
+    <button class="h-bo-cerrar" type="button" data-cerrar-busca aria-label="Cerrar búsqueda">
+      <Icono nombre="cerrar" tam={20} />
+    </button>
+  </div>
+  <p class="h-bo-tit">Búsquedas rápidas en tu zona</p>
+  <div class="h-bo-chips">
+    <a href="/buscar?q=tacos">tacos</a>
+    <a href="/buscar?q=plomero">plomero</a>
+    <a href="/buscar?q=taller">taller</a>
+    <a href="/buscar?q=handyman">handyman</a>
+    <a href="/buscar?q=tienda">tienda</a>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const body = document.body;
+    const toggle = () => body.classList.toggle('is-scrolled', window.scrollY > 180);
+    window.addEventListener('scroll', toggle, { passive: true });
+    toggle();
+
+    const overlay = document.getElementById('h-overlay');
+    if (!overlay) return;
+    const abrir = () => {
+      overlay.hidden = false;
+      body.style.overflow = 'hidden';
+      const input = overlay.querySelector<HTMLInputElement>('input');
+      input?.focus();
+    };
+    const cerrar = () => {
+      overlay.hidden = true;
+      body.style.overflow = '';
+    };
+    document.querySelectorAll('[data-abrir-busca]').forEach((b) => b.addEventListener('click', abrir));
+    document.querySelectorAll('[data-cerrar-busca]').forEach((b) => b.addEventListener('click', cerrar));
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) cerrar();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !overlay.hidden) cerrar();
+    });
+  })();
+</script>

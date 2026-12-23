@@ -4,7 +4,7 @@ import Icono from '../../components/Icono.astro';
 import PanelNegocio from '../../components/PanelNegocio.astro';
 import { entorno } from '../../lib/entorno';
 import { fechaCorta } from '../../lib/formato';
-import { listarCategorias, negociosDePropietario, resumenMetricas } from '../../lib/negocios';
+import { listarCategorias, negociosDePropietario, oportunidadesDeZona, posicionDeNegocio, resumenMetricas } from '../../lib/negocios';
 import { usuarioActual } from '../../lib/sesion';
 
 const env = entorno();
@@ -18,19 +18,20 @@ const negocios = await negociosDePropietario(db, usuario.id);
 const categorias = await listarCategorias(db);
 const unico = negocios.length === 1 ? negocios[0] : null;
 const metricas = unico ? await resumenMetricas(db, unico.id, unico.zona_horaria, 30) : null;
+const diasParam = Number(Astro.url.searchParams.get('dias'));
+const dias = [7, 30, 90].includes(diasParam) ? diasParam : 30;
+const oportunidades = unico ? await oportunidadesDeZona(db, unico, dias) : [];
+const posicion = unico ? await posicionDeNegocio(db, unico) : null;
 const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pausada', rechazado: 'Retirada' };
 ---
 
 <Base titulo="Mi negocio · LatinoYP.com" descripcion="Administra tus fichas de negocio en LatinoYP.com." noindex={true} cuerpoClase={unico ? '' : ''}>
   {unico && metricas ? (
     <div class="caja">
-      <PanelNegocio negocio={unico} categorias={categorias} metricas={metricas} correo={usuario.correo} />
+      <PanelNegocio negocio={unico} categorias={categorias} metricas={metricas} correo={usuario.correo} dias={dias} oportunidades={oportunidades} posicion={posicion} />
     </div>
   ) : negocios.length === 0 ? (
     <section class="caja pagina-cabeza">
-      <nav class="migas" aria-label="Miga de pan">
-        <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Mi negocio</span>
-      </nav>
       <h1 class="pagina-titulo">Mi negocio</h1>
       <div class="vacio" style="margin-top: 16px;">
         <h3>Aún no tienes una ficha publicada</h3>
@@ -47,9 +48,6 @@ const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pa
     </section>
   ) : (
     <section class="caja pagina-cabeza">
-      <nav class="migas" aria-label="Miga de pan">
-        <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Mis negocios</span>
-      </nav>
       <div class="panel-cabeza">
         <div>
           <h1 class="pagina-titulo">Mis negocios</h1>

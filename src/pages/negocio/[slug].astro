@@ -3,8 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Icono from '../../components/Icono.astro';
 import { PLANES, SITIO, urlSitio } from '../../data/siteConfig';
 import { entorno } from '../../lib/entorno';
-import { recortar, fechaCorta, formatearUsd, iniciales, precioDesde } from '../../lib/formato';
-import { distanciaMi, formatearMillas, leerUbicacionEfectiva } from '../../lib/geo';
+import { recortar, formatearUsd, precioDesde } from '../../lib/formato';
+import { distanciaMi, leerUbicacionEfectiva } from '../../lib/geo';
 import { estadoHorario, horarioSemanal, indiceDiaHoy, parsearHorario } from '../../lib/horario';
 import { fotosDe, urlMedia } from '../../lib/media';
 import { obtenerNegocioPorSlug, registrarVista } from '../../lib/negocios';
@@ -30,7 +30,6 @@ const ubi = leerUbicacionEfectiva(Astro.cookies);
 
 /* ---- Datos derivados (valores neutros si la ficha no es visible) ---- */
 let publicUrl = '';
-let distanciaTexto = '';
 let estado = { conocido: false, abierto: false, texto: '', detalle: '' };
 let filasHorario: ReturnType<typeof horarioSemanal> = [];
 let hoyIdx = 0;
@@ -44,7 +43,8 @@ let smsUrl = '';
 let mapsUrl = '';
 let direccionCompleta = '';
 let telefonoVisible = '';
-let whatsappVisible = '';
+let distanciaNumero = '';
+let iconoCategoria = 'servicios';
 
 let tituloDoc = 'Negocio no encontrado · LatinoYP.com';
 let descripcionDoc = 'La ficha que buscas no existe, está pausada o fue retirada de LatinoYP.com.';
@@ -55,7 +55,8 @@ if (negocio) {
   const n = negocio;
   publicUrl = `${urlSitio(env)}/negocio/${n.slug}/`;
   const distancia = ubi ? distanciaMi(ubi.lat, ubi.lon, n.lat, n.lon) : null;
-  distanciaTexto = formatearMillas(distancia);
+  distanciaNumero = distancia == null ? '' : distancia < 0.1 ? '0.0' : distancia < 10 ? distancia.toFixed(1) : String(Math.round(distancia));
+  iconoCategoria = ({ 'comida-antojitos': 'comida', 'talleres-mecanica': 'taller', 'construccion-handyman': 'construccion', servicios: 'servicios', tiendas: 'tienda' } as Record<string, string>)[n.categoria_id] || 'servicios';
   const horario = parsearHorario(n.horario);
   estado = estadoHorario(horario, !!n.abierto_24h, n.zona_horaria);
   filasHorario = horarioSemanal(horario, !!n.abierto_24h);
@@ -70,11 +71,10 @@ if (negocio) {
   waUrl = `https://wa.me/1${waDigitos}?text=${encodeURIComponent(mensaje)}`;
   telUrl = `tel:+1${telDigitos}`;
   smsUrl = `sms:+1${telDigitos}?body=${encodeURIComponent(mensaje)}`;
-  const destinoMapa = [n.direccion, n.ciudad, n.estado_us, n.zip].filter(Boolean).join(', ');
-  mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destinoMapa)}`;
+  const destinoMapa = n.direccion ? [n.direccion, n.ciudad, n.estado_us, n.zip].filter(Boolean).join(', ') : '';
+  mapsUrl = destinoMapa ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destinoMapa)}` : '';
   direccionCompleta = [n.direccion, `${n.ciudad}, ${n.estado_us} ${n.zip}`].filter(Boolean).join(', ');
   telefonoVisible = formatearTelefono(n.telefono);
-  whatsappVisible = formatearTelefono(n.whatsapp || n.telefono);
 
   tituloDoc = `${n.nombre} · ${n.categoria_nombre} en ${n.ciudad}, ${n.estado_us} · LatinoYP.com`;
   descripcionDoc = `${recortar(n.descripcion, 110)} · ${n.categoria_nombre} en ${n.ciudad}, ${n.estado_us} ${n.zip}${
@@ -133,21 +133,7 @@ if (negocio) {
       ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: n.resenas_promedio, reviewCount: n.resenas_conteo } }
       : {}),
   };
-  const ldBreadcrumb = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITIO.url}/` },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: n.categoria_nombre || 'Categoría',
-        item: `${SITIO.url}/categoria/${n.categoria_id}/`,
-      },
-      { '@type': 'ListItem', position: 3, name: n.nombre, item: publicUrl },
-    ],
-  };
-  jsonLd = [ldNegocio, ldBreadcrumb];
+  jsonLd = [ldNegocio];
 }
 ---
 
@@ -158,97 +144,102 @@ if (negocio) {
   ogTipo={negocio ? 'business.business' : 'website'}
   ogImagen={ogImagen}
   jsonLd={jsonLd}
-  cuerpoClase={negocio ? 'con-barra-fija' : ''}
+  cuerpoClase={negocio ? 'pag-ficha' : ''}
 >
   {!negocio ? (
     <section class="caja pagina-cabeza">
-      <nav class="migas" aria-label="Miga de pan">
-        <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Negocio</span>
-      </nav>
       <h1 class="pagina-titulo">No encontramos ese negocio</h1>
       <p class="pagina-sub" style="margin-bottom: 18px;">
         La ficha que buscas no existe, está pausada por su dueño o fue retirada. Prueba buscando de nuevo o mira los negocios cercanos.
       </p>
-      <div class="vacio__acciones" style="justify-content: flex-start;">
+      <div class="h-vacio-acciones">
         <a class="boton boton--acento" href="/buscar">Buscar negocios</a>
         <a class="boton boton--contorno" href="/">Ir al inicio</a>
       </div>
     </section>
   ) : (
     <>
-      <div class="caja">
-        <nav class="migas" aria-label="Miga de pan" style="padding-top: 16px;">
-          <a href="/">Inicio</a> <span aria-hidden="true">/</span>
-          <a href={`/categoria/${negocio.categoria_id}/`}>{negocio.categoria_nombre}</a> <span aria-hidden="true">/</span>
-          <span>{negocio.nombre}</span>
-        </nav>
+      <div class="caja h-ficha">
+        <a class="h-volver" href="/buscar"><Icono nombre="flecha-izq" tam={16} /> Volver a resultados</a>
 
-        <div class="layout-ficha">
-          <div>
-            <header class="ficha-cabeza">
-              <div class="ficha-logo">
-                {logo ? (
-                  <img src={logo} alt={`Logo de ${negocio.nombre}`} width="84" height="84" decoding="async" />
-                ) : (
-                  <span aria-hidden="true">{iniciales(negocio.nombre)}</span>
-                )}
-              </div>
+        <header class="h-f-panel">
+          <div class="h-f-panel-txt">
+            <div class="h-f-marca">
+              {logo && <img class="h-f-logo" src={logo} alt={`Logo de ${negocio.nombre}`} width="56" height="56" loading="lazy" decoding="async" />}
+              <h1>{negocio.nombre}</h1>
+            </div>
+            <p class="h-f-cat">
+              <Icono nombre={iconoCategoria} tam={16} />
+              <a href={`/categoria/${negocio.categoria_id}/`}>{negocio.categoria_nombre}</a>
+              {negocio.precio_desde != null && <span class="h-f-precio">{precioDesde(negocio.precio_desde)}</span>}
+            </p>
+            <p class="h-f-dir"><Icono nombre="pin" tam={15} /><span>{direccionCompleta}</span></p>
+            <p class="h-f-estado">
+              {!!negocio.abierto_24h ? (
+                <span class="h-abierto"><i aria-hidden="true"></i>Abierto 24/7</span>
+              ) : estado.conocido ? (
+                <span class:list={[estado.abierto ? 'h-abierto' : 'h-cerrado']}><i aria-hidden="true"></i>{estado.texto}</span>
+              ) : null}
+              {estado.detalle && <span>{estado.detalle}</span>}
+            </p>
+          </div>
+          {distanciaNumero && (
+            <div class="h-f-dist" aria-label={`A ${distanciaNumero} millas${ubi.porDefecto ? ' de Houston, TX' : ''}`}>
+              <strong>{distanciaNumero}</strong><span>mi</span>
+            </div>
+          )}
+        </header>
 
-              <div class="ficha-cabeza__texto">
-                <h1 class="ficha-nombre">{negocio.nombre}</h1>
-                <p class="ficha-meta">
-                  <a href={`/categoria/${negocio.categoria_id}/`}>{negocio.categoria_nombre}</a>
-                  {distanciaTexto && <span>{distanciaTexto} {ubi.porDefecto ? 'de Houston, TX' : 'de ti'}</span>}
-                  <span>{negocio.ciudad}, {negocio.estado_us} {negocio.zip}</span>
-                </p>
-                <p class="ficha-meta" style="margin-top: 6px;">
-                  {estado.conocido && (
-                    <span class:list={['estado', estado.abierto ? 'estado--abierto' : 'estado--cerrado']}>
-                      <i aria-hidden="true"></i>{estado.texto}
-                    </span>
-                  )}
-                  {estado.detalle && <span>{estado.detalle}</span>}
-                  {negocio.precio_desde != null && <span>{precioDesde(negocio.precio_desde)}</span>}
-                </p>
+        <div class="h-f-sellos">
+          {destacadoVigente && <span class="h-f-dest">Destacado · {PLANES.etiquetaDestacados}</span>}
+          {!!negocio.apoya_comunidad && (
+            <span class="h-etq h-etq-apoyo"><Icono nombre="cafe" tam={14} /><span>Solidario</span></span>
+          )}
+          <span class="h-f-atributos h-f-atributos--movil">
+            {!!negocio.a_domicilio && <span class="h-etq">A domicilio</span>}
+            {!!negocio.cita_previa && <span class="h-etq">Previa cita</span>}
+          </span>
+        </div>
 
-                <div class="ficha-sellos">
-                  {destacadoVigente && (
-                    <span class="etiqueta etiqueta--destacado">Destacado · {PLANES.etiquetaDestacados}</span>
-                  )}
-                  {!!negocio.apoya_comunidad && <span class="etiqueta etiqueta--apoyo">☕ Apoya la comunidad</span>}
-                  {!!negocio.habla_espanol && (
-                    <span class="etiqueta"><Icono nombre="idioma" tam={14} /> Se habla español</span>
-                  )}
-                  {!!negocio.abierto_24h && (
-                    <span class="etiqueta etiqueta--24"><Icono nombre="reloj" tam={14} /> Abierto 24/7</span>
-                  )}
-                  {!!negocio.a_domicilio && (
-                    <span class="etiqueta"><Icono nombre="camion" tam={14} /> A domicilio</span>
-                  )}
-                </div>
+        <div class="h-f-grid">
+          <article class="h-f-main">
+            <p class="h-f-desc">{negocio.descripcion}</p>
 
-                <div class="ficha-acciones">
-                  <button type="button" class="boton boton--contorno boton--chico" data-guardar={negocio.slug} aria-pressed="false">
-                    <Icono nombre="estrella" tam={16} clase="ico-estrella" /> <span data-guardar-texto>Guardar</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="boton boton--contorno boton--chico"
-                    data-compartir={publicUrl}
-                    data-compartir-titulo={negocio.nombre}
-                  >
-                    <Icono nombre="compartir" tam={16} /> <span data-compartir-texto>Compartir</span>
-                  </button>
-                </div>
-              </div>
-            </header>
+            {estado.conocido ? (
+              <details class="h-f-horario">
+                <summary>
+                  <span><Icono nombre="reloj" tam={18} /> Hoy: <strong>{filasHorario[hoyIdx]?.horas || estado.detalle || ''}</strong></span>
+                  <span class="h-f-ver">Ver la semana</span>
+                </summary>
+                <table>
+                  <caption class="sr-only">Horario de atención de {negocio.nombre} en su hora local</caption>
+                  <tbody>
+                    {filasHorario.map((filaHorario, i) => (
+                      <tr class:list={{ hoy: i === hoyIdx }}>
+                        <th scope="row">{filaHorario.nombre}</th>
+                        <td>{filaHorario.horas}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
+            ) : (
+              <p class="h-f-desc" style="margin-top: 12px;">
+                Este negocio todavía no publicó su horario. Puedes preguntarle por WhatsApp o llamada.
+              </p>
+            )}
 
-            <p class="ficha-desc">{negocio.descripcion}</p>
+            {negocio.sobre && (
+              <section class="h-f-bloque">
+                <h2>Quiénes somos</h2>
+                <p>{negocio.sobre}</p>
+              </section>
+            )}
 
             {fotos.length > 0 && (
-              <section class="ficha-bloque" aria-labelledby="t-fotos">
-                <h2 class="ficha-bloque__titulo" id="t-fotos">Fotos</h2>
-                <div class:list={['galeria', fotos.length === 1 ? 'galeria--una' : fotos.length === 2 ? 'galeria--dos' : '']}>
+              <section class="h-f-bloque">
+                <h2>Fotos</h2>
+                <div class="h-f-fotos">
                   {fotos.map((src, i) => (
                     <button
                       type="button"
@@ -270,168 +261,124 @@ if (negocio) {
               </section>
             )}
 
-            {negocio.sobre && (
-              <section class="ficha-bloque" aria-labelledby="t-sobre">
-                <h2 class="ficha-bloque__titulo" id="t-sobre">Quiénes somos</h2>
-                <p class="ficha-sobre">{negocio.sobre}</p>
-              </section>
-            )}
-
-            <section class="ficha-bloque" aria-labelledby="t-horario">
-              <h2 class="ficha-bloque__titulo" id="t-horario">Horario</h2>
-              {estado.conocido ? (
-                <div class="carta" style="padding: 6px 18px;">
-                  <table class="horario-tabla">
-                    <caption class="sr-only">Horario de atención de {negocio.nombre} en su hora local</caption>
-                    <tbody>
-                      {filasHorario.map((filaHorario, i) => (
-                        <tr class:list={{ hoy: i === hoyIdx }}>
-                          <th scope="row">{filaHorario.nombre}</th>
-                          <td>{filaHorario.horas}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p class="campo__ayuda">
-                  Este negocio todavía no publicó su horario. Puedes preguntarle por WhatsApp o llamada.
-                </p>
-              )}
-            </section>
-
-            <section class="ficha-bloque" aria-labelledby="t-info">
-              <h2 class="ficha-bloque__titulo" id="t-info">Información del negocio</h2>
-              <div class="carta">
-                <ul class="datos-lista">
-                  <li>
-                    <Icono nombre="pin" tam={18} />
-                    <span>
-                      {direccionCompleta}
-                      <br />
-                      <a
-                        href={mapsUrl}
-                        target="_blank"
-                        rel="noopener"
-                        data-maps
-                        data-origen="ficha"
-                        data-servicio="como_llegar"
-                        data-negocio={negocio.id}
-                        data-metrica="como_llegar"
-                      >Cómo llegar en Google Maps</a>
-                    </span>
-                  </li>
-                  <li><Icono nombre="telefono" tam={18} /><span>Teléfono: {telefonoVisible}</span></li>
-                  <li><Icono nombre="whatsapp" tam={18} /><span>WhatsApp: {whatsappVisible}</span></li>
-                  {negocio.precio_desde != null && (
-                    <li><Icono nombre="servicios" tam={18} /><span>Precio: {precioDesde(negocio.precio_desde)}</span></li>
-                  )}
-                  <li><Icono nombre="reloj" tam={18} /><span>Zona horaria: {negocio.zona_horaria.replace(/_/g, ' ')}</span></li>
-                </ul>
-              </div>
-            </section>
-
-            <p class="campo__ayuda" style="margin-top: 18px;">
-              Última actualización: {fechaCorta(negocio.actualizado)}. ¿Datos incorrectos o el negocio cerró?
+            <p class="h-f-reporte">
+              ¿Datos incorrectos o el negocio cerró?{' '}
               <a
-                class="enlace"
                 href={`mailto:${SITIO.correo}?subject=${encodeURIComponent(`Reportar ficha: ${negocio.nombre}`)}&body=${encodeURIComponent(publicUrl)}`}
                 data-email
                 data-origen="ficha"
                 data-negocio={negocio.id}
-              >Repórtala aquí</a>.
+              >Repórtalos aquí</a>.
             </p>
-          </div>
+          </article>
 
-          <aside class="layout-ficha__lado" id="contacto" aria-label="Formas de contacto">
-            <div class="carta">
-              <h2 class="carta__titulo"><Icono nombre="sms" tam={20} /> Contacta a {negocio.nombre}</h2>
-              <div class="contacto">
-                <a
-                  class="boton boton--wa boton--ancho"
-                  href={waUrl}
-                  target="_blank"
-                  rel="noopener"
-                  data-wa
-                  data-origen="ficha"
-                  data-servicio="whatsapp"
-                  data-negocio={negocio.id}
-                  data-metrica="whatsapp"
-                ><Icono nombre="whatsapp" tam={20} /> WhatsApp</a>
-                <a
-                  class="boton boton--primario boton--ancho"
-                  href={telUrl}
-                  data-tel
-                  data-origen="ficha"
-                  data-servicio="telefono"
-                  data-negocio={negocio.id}
-                  data-metrica="telefono"
-                ><Icono nombre="telefono" tam={18} /> Llamar {telefonoVisible}</a>
-                <a
-                  class="boton boton--contorno boton--ancho"
-                  href={smsUrl}
-                  data-sms
-                  data-origen="ficha"
-                  data-servicio="sms"
-                  data-negocio={negocio.id}
-                  data-metrica="sms"
-                ><Icono nombre="sms" tam={18} /> Enviar SMS</a>
-                <a
-                  class="boton boton--contorno boton--ancho"
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noopener"
-                  data-maps
-                  data-origen="ficha"
-                  data-servicio="como_llegar"
-                  data-negocio={negocio.id}
-                  data-metrica="como_llegar"
-                ><Icono nombre="ruta" tam={18} /> Cómo llegar</a>
-                <p class="contacto__nota">Contacto directo, sin registro ni intermediarios.</p>
+          <aside class="h-f-contacto" id="contacto" aria-label="Formas de contacto">
+            <div class="h-f-atributos">
+              {!!negocio.a_domicilio && <span class="h-etq">A domicilio</span>}
+              {!!negocio.cita_previa && <span class="h-etq">Previa cita</span>}
+            </div>
+            <h2>Contacto</h2>
+            <a
+              class="h-btn-contacto h-btn-contacto--wa"
+              href={waUrl}
+              target="_blank"
+              rel="noopener"
+              data-wa
+              data-origen="ficha"
+              data-servicio="whatsapp"
+              data-negocio={negocio.id}
+              data-metrica="whatsapp"
+            ><Icono nombre="whatsapp" tam={20} /> WhatsApp</a>
+            <a
+              class="h-btn-contacto h-btn-contacto--tel"
+              href={telUrl}
+              data-tel
+              data-origen="ficha"
+              data-servicio="telefono"
+              data-negocio={negocio.id}
+              data-metrica="telefono"
+            ><Icono nombre="telefono" tam={18} /> Llamar {telefonoVisible}</a>
+            <a
+              class="h-btn-contacto h-btn-contacto--linea"
+              href={smsUrl}
+              data-sms
+              data-origen="ficha"
+              data-servicio="sms"
+              data-negocio={negocio.id}
+              data-metrica="sms"
+            ><Icono nombre="sms" tam={18} /> Enviar SMS</a>
+            {mapsUrl && (
+              <a
+                class="h-btn-contacto h-btn-contacto--linea"
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener"
+                data-maps
+                data-origen="ficha"
+                data-servicio="como_llegar"
+                data-negocio={negocio.id}
+                data-metrica="como_llegar"
+              ><Icono nombre="ruta" tam={18} /> Cómo llegar</a>
+            )}
+            <p class="h-f-nota">Contacto directo, sin registro.</p>
 
-                {(negocio.sitio_web || negocio.facebook || negocio.instagram || negocio.correo_publico) && (
-                  <div class="contacto__redes">
-                    {negocio.sitio_web && (
-                      <a class="chip" href={negocio.sitio_web} target="_blank" rel="noopener nofollow">
-                        <Icono nombre="web" tam={16} /> Sitio web
-                      </a>
-                    )}
-                    {negocio.facebook && (
-                      <a class="chip" href={negocio.facebook} target="_blank" rel="noopener nofollow">
-                        <Icono nombre="facebook" tam={16} /> Facebook
-                      </a>
-                    )}
-                    {negocio.instagram && (
-                      <a class="chip" href={negocio.instagram} target="_blank" rel="noopener nofollow">
-                        <Icono nombre="instagram" tam={16} /> Instagram
-                      </a>
-                    )}
-                    {negocio.correo_publico && (
-                      <a
-                        class="chip"
-                        href={`mailto:${negocio.correo_publico}`}
-                        data-email
-                        data-origen="ficha"
-                        data-servicio="correo"
-                        data-negocio={negocio.id}
-                      ><Icono nombre="sobre" tam={16} /> Correo</a>
-                    )}
-                  </div>
-                )}
-              </div>
+            <div class="h-f-acciones">
+              <button type="button" class="boton boton--contorno boton--chico" data-guardar={negocio.slug} aria-pressed="false">
+                <Icono nombre="estrella" tam={16} clase="ico-estrella" /> <span data-guardar-texto>Guardar</span>
+              </button>
+              <button
+                type="button"
+                class="boton boton--contorno boton--chico"
+                data-compartir={publicUrl}
+                data-compartir-titulo={negocio.nombre}
+              >
+                <Icono nombre="compartir" tam={16} /> <span data-compartir-texto>Compartir</span>
+              </button>
             </div>
 
-            <p class="campo__ayuda" style="margin-top: 10px; text-align: center;">
-              ¿Es tu negocio? <a class="enlace" href="/entrar">Entra a tu panel</a> o
-              <a class="enlace" href="/crear-ficha">reclámalo aquí</a>.
-            </p>
+            {(negocio.sitio_web || negocio.facebook || negocio.instagram || negocio.correo_publico) && (
+              <div class="h-f-redes">
+                {negocio.sitio_web && (
+                  <a class="chip" href={negocio.sitio_web} target="_blank" rel="noopener nofollow">
+                    <Icono nombre="web" tam={16} /> Sitio web
+                  </a>
+                )}
+                {negocio.facebook && (
+                  <a class="chip" href={negocio.facebook} target="_blank" rel="noopener nofollow">
+                    <Icono nombre="facebook" tam={16} /> Facebook
+                  </a>
+                )}
+                {negocio.instagram && (
+                  <a class="chip" href={negocio.instagram} target="_blank" rel="noopener nofollow">
+                    <Icono nombre="instagram" tam={16} /> Instagram
+                  </a>
+                )}
+                {negocio.correo_publico && (
+                  <a
+                    class="chip"
+                    href={`mailto:${negocio.correo_publico}`}
+                    data-email
+                    data-origen="ficha"
+                    data-servicio="correo"
+                    data-negocio={negocio.id}
+                  ><Icono nombre="sobre" tam={16} /> Correo</a>
+                )}
+              </div>
+            )}
           </aside>
         </div>
+
+        <p class="h-f-dueno">
+          ¿Es tu negocio? <a href="/entrar">Entra a tu panel</a> o <a href="/crear-ficha">reclámalo aquí</a>.
+        </p>
       </div>
 
-      <div class="barra-fija" role="group" aria-label="Contacto rápido">
+      <div class="h-barra" role="group" aria-label="Contacto rápido">
+        <button class="h-bf" type="button" data-guardar={negocio.slug} aria-pressed="false">
+          <Icono nombre="estrella" tam={20} clase="ico-estrella" /><span data-guardar-texto>Guardar</span>
+        </button>
         <a
-          class="boton boton--wa"
+          class="h-bf h-bf--wa"
           href={waUrl}
           target="_blank"
           rel="noopener"
@@ -440,36 +387,32 @@ if (negocio) {
           data-servicio="whatsapp"
           data-negocio={negocio.id}
           data-metrica="whatsapp"
-        ><Icono nombre="whatsapp" tam={20} /> WhatsApp</a>
+        ><Icono nombre="whatsapp" tam={20} /><span>WhatsApp</span></a>
         <a
-          class="boton boton--primario"
+          class="h-bf"
           href={telUrl}
           data-tel
           data-origen="flotante"
           data-servicio="telefono"
           data-negocio={negocio.id}
           data-metrica="telefono"
-        ><Icono nombre="telefono" tam={20} /> Llamar</a>
-        <a
-          class="boton boton--contorno"
-          href={smsUrl}
-          data-sms
-          data-origen="flotante"
-          data-servicio="sms"
-          data-negocio={negocio.id}
-          data-metrica="sms"
-        ><Icono nombre="sms" tam={20} /> SMS</a>
-        <a
-          class="boton boton--contorno"
-          href={mapsUrl}
-          target="_blank"
-          rel="noopener"
-          data-maps
-          data-origen="flotante"
-          data-servicio="como_llegar"
-          data-negocio={negocio.id}
-          data-metrica="como_llegar"
-        ><Icono nombre="ruta" tam={20} /> Cómo llegar</a>
+        ><Icono nombre="telefono" tam={20} /><span>Llamar</span></a>
+        {mapsUrl && (
+          <a
+            class="h-bf"
+            href={mapsUrl}
+            target="_blank"
+            rel="noopener"
+            data-maps
+            data-origen="flotante"
+            data-servicio="como_llegar"
+            data-negocio={negocio.id}
+            data-metrica="como_llegar"
+          ><Icono nombre="ruta" tam={20} /><span>Cómo llegar</span></a>
+        )}
+        <button class="h-bf" type="button" data-compartir={publicUrl} data-compartir-titulo={negocio.nombre}>
+          <Icono nombre="compartir" tam={20} /><span data-compartir-texto>Compartir</span>
+        </button>
       </div>
 
       <dialog class="lightbox" id="lightbox" aria-label="Vista ampliada de la foto">
@@ -525,9 +468,7 @@ if (negocio) {
 
         // Favoritos en el dispositivo (localStorage).
         const CLAVE_FAV = 'lyp_favoritos';
-        const botonGuardar = document.querySelector<HTMLButtonElement>('[data-guardar]');
-        const textoGuardar = botonGuardar?.querySelector<HTMLElement>('[data-guardar-texto]');
-        const estrella = botonGuardar?.querySelector<SVGElement>('.ico-estrella');
+        const botonesGuardar = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-guardar]'));
 
         function leerFavoritos(): string[] {
           try {
@@ -539,58 +480,66 @@ if (negocio) {
         }
 
         function pintarGuardar() {
-          if (!botonGuardar) return;
-          const activo = leerFavoritos().includes(botonGuardar.dataset.guardar || '');
-          botonGuardar.setAttribute('aria-pressed', activo ? 'true' : 'false');
-          if (textoGuardar) textoGuardar.textContent = activo ? 'Guardada' : 'Guardar';
-          estrella?.classList.toggle('ico-estrella--llena', activo);
+          const lista = leerFavoritos();
+          botonesGuardar.forEach((boton) => {
+            const activo = lista.includes(boton.dataset.guardar || '');
+            boton.setAttribute('aria-pressed', activo ? 'true' : 'false');
+            const texto = boton.querySelector<HTMLElement>('[data-guardar-texto]');
+            if (texto) texto.textContent = activo ? 'Guardada' : 'Guardar';
+            boton.querySelector<SVGElement>('.ico-estrella')?.classList.toggle('ico-estrella--llena', activo);
+          });
         }
 
-        botonGuardar?.addEventListener('click', () => {
-          const slugFav = botonGuardar.dataset.guardar || '';
-          if (!slugFav) return;
-          const lista = leerFavoritos();
-          const nuevas = lista.includes(slugFav) ? lista.filter((s) => s !== slugFav) : [...lista, slugFav];
-          try {
-            localStorage.setItem(CLAVE_FAV, JSON.stringify(nuevas));
-          } catch {
-            /* modo privado sin almacenamiento */
-          }
-          pintarGuardar();
-          if (typeof window.lypEvento === 'function') {
-            window.lypEvento('favorito_guardado', {
-              negocio: slugFav,
-              accion: nuevas.includes(slugFav) ? 'guardar' : 'quitar',
-            });
-          }
+        botonesGuardar.forEach((boton) => {
+          boton.addEventListener('click', () => {
+            const slugFav = boton.dataset.guardar || '';
+            if (!slugFav) return;
+            const lista = leerFavoritos();
+            const nuevas = lista.includes(slugFav) ? lista.filter((s) => s !== slugFav) : [...lista, slugFav];
+            try {
+              localStorage.setItem(CLAVE_FAV, JSON.stringify(nuevas));
+            } catch {
+              /* modo privado sin almacenamiento */
+            }
+            pintarGuardar();
+            if (typeof window.lypEvento === 'function') {
+              window.lypEvento('favorito_guardado', {
+                negocio: slugFav,
+                accion: nuevas.includes(slugFav) ? 'guardar' : 'quitar',
+              });
+            }
+          });
         });
         pintarGuardar();
 
         // Compartir.
-        const botonCompartir = document.querySelector<HTMLButtonElement>('[data-compartir]');
-        botonCompartir?.addEventListener('click', async () => {
-          const url = botonCompartir.dataset.compartir || location.href;
-          const title = botonCompartir.dataset.compartirTitulo || document.title;
-          const texto = botonCompartir.querySelector<HTMLElement>('[data-compartir-texto]');
-          try {
-            if (navigator.share) {
-              await navigator.share({ title, url });
+        const botonesCompartir = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-compartir]'));
+        botonesCompartir.forEach((botonCompartir) => {
+          botonCompartir.addEventListener('click', async () => {
+            const url = botonCompartir.dataset.compartir || location.href;
+            const title = botonCompartir.dataset.compartirTitulo || document.title;
+            const texto = botonCompartir.querySelector<HTMLElement>('[data-compartir-texto]');
+            try {
+              if (navigator.share) {
+                await navigator.share({ title, url });
+                return;
+              }
+            } catch {
               return;
             }
-          } catch {
-            return; // el usuario canceló el diálogo nativo
-          }
-          try {
-            await navigator.clipboard.writeText(url);
-            if (texto) {
-              texto.textContent = '¡Enlace copiado!';
-              setTimeout(() => (texto.textContent = 'Compartir'), 2200);
+            try {
+              await navigator.clipboard.writeText(url);
+              if (texto) {
+                texto.textContent = '¡Enlace copiado!';
+                setTimeout(() => (texto.textContent = 'Compartir'), 2200);
+              }
+            } catch {
+              window.prompt('Copia este enlace:', url);
             }
-          } catch {
-            window.prompt('Copia este enlace:', url);
-          }
+          });
         });
       </script>
     </>
   )}
 </Base>
+

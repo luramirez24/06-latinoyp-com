@@ -15,7 +15,7 @@ export const SITIO = {
   titulo: 'LatinoYP.com · Negocios latinos cerca de ti en EE. UU.',
   descripcion:
     'Encuentra negocios latinos cerca de ti en Estados Unidos: restaurantes, talleres, handyman, servicios y tiendas. Busca por ZIP Code, llama o escribe por WhatsApp sin registrarte.',
-  tema: '#0e4a42',
+  tema: '#1d1720',
   /** Entidad operadora y contacto oficial (términos, privacidad, correos y reportes). */
   entidad: 'LatinoYP.com',
   correo: 'soporte@latinoyp.com',
@@ -31,8 +31,11 @@ export const NAV = [
   { href: '/buscar', texto: 'Buscar' },
   { href: '/categorias', texto: 'Categorías' },
   { href: '/para-negocios', texto: 'Para negocios' },
-  { href: '/apoya', texto: 'Apoya LatinoYP' },
+  { href: '/apoya', texto: 'Hazte Solidario' },
 ] as const;
+
+export const TEXTO_INVITACION =
+  'Estoy usando LatinoYP.com para encontrar negocios de latinos para latinos en EE. UU. Si tienes un negocio, publícalo gratis aquí: https://latinoyp.com/crear-ficha/';
 
 export const PLANES = {
   ficha: {
@@ -41,15 +44,15 @@ export const PLANES = {
     detalle: 'Publica tu negocio en 2 minutos, sin tarjeta de crédito.',
   },
   propina: {
-    nombre: 'Apoya la comunidad',
-    etiqueta: '☕ Apoya la comunidad',
+    nombre: 'Solidario',
+    etiqueta: 'Solidario',
     lema: 'De latinos para latinos en EE. UU.',
     moneda: 'USD',
     minimoCentavos: 300,
     sugeridoCentavos: 500,
     sugerencias: [3, 5, 10, 25],
     texto:
-      'Tu ficha ya está activa gratis. LatinoYP no tiene anuncios invasivos y se sostiene gracias a nuestra comunidad: ¿nos invitas un café de $5 USD/mes para mantener tu ficha con insignia de Apoyo Comunitario?',
+      'Tu ficha ya está activa totalmente gratis. LatinoYP se sostiene gracias a nuestra comunidad: ¿nos invitas un café y apareces con la insignia Solidario?',
     detalle: 'Aporte mensual voluntario desde $3 USD. Tú eliges el monto; puedes cancelar cuando quieras.',
   },
   destacado: {

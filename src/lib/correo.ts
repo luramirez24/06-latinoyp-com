@@ -106,7 +106,7 @@ export function mensajeBienvenida(datos: { negocio: string; fichaUrl: string; pa
       titulo: 'Para que tu ficha rinda más',
       html: `<ul style="margin:0;padding:0 0 0 18px;font:400 15px/1.7 -apple-system,Segoe UI,Roboto,sans-serif;color:#16211d;">
         <li>Entra a tu panel con el botón de arriba (el enlace vence en 30 minutos; si caduca, pide otro en LatinoYP.com/entrar).</li>
-        <li>Agrega tu logo y hasta 6 fotos de tu negocio.</li>
+        <li>Agrega tu logo y hasta 4 fotos de tu negocio.</li>
         <li>Completa tu horario para que aparezca «Abierto ahora» cuando te toca.</li>
         <li>Comparte tu ficha con tus clientes por WhatsApp.</li>
       </ul>`,
@@ -114,7 +114,7 @@ export function mensajeBienvenida(datos: { negocio: string; fichaUrl: string; pa
     {
       titulo: 'Una comunidad que se sostiene junta',
       html: parrafo(
-        'LatinoYP no tiene anuncios invasivos: se sostiene con el apoyo voluntario de los negocios. Muy pronto vas a poder invitarnos un café desde tu panel (tú eliges el monto, desde $3 USD al mes) y llevar la insignia ☕ Apoya la comunidad. Es totalmente opcional: tu ficha sigue gratis.'
+        'LatinoYP no tiene anuncios invasivos: se sostiene con el apoyo voluntario de los negocios. Muy pronto vas a poder invitarnos un café desde tu panel (tú eliges el monto, desde $3 USD al mes) y llevar la insignia Solidario. Es totalmente opcional: tu ficha sigue gratis.'
       ),
     },
   ]);
@@ -150,7 +150,7 @@ export function mensajeRecordatorio(datos: {
             titulo: '¿Nos invitas un café?',
             html:
               parrafo(
-                'LatinoYP no tiene anuncios invasivos y se sostiene gracias a nuestra comunidad: ¿nos invitas un café desde $3 USD/mes (sugerido $5 USD) para mantener tu ficha con la insignia ☕ Apoya la comunidad? Tú eliges el monto y puedes cancelar cuando quieras.'
+                'LatinoYP no tiene anuncios invasivos y se sostiene gracias a nuestra comunidad: ¿nos invitas un café desde $3 USD/mes (sugerido $5 USD) para mantener tu ficha con la insignia Solidario? Tú eliges el monto y puedes cancelar cuando quieras.'
               ) + `<div style="margin:14px 0 6px;">${boton(datos.apoyoUrl, 'Apoyar a la comunidad')}</div>`,
           },
         ]),

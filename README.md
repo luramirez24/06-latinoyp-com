@@ -28,7 +28,7 @@ por **WhatsApp, llamada o SMS** sin registro. El molde visual y funcional es la 
 | Correo inmediato | **Resend** · `LatinoYP <notificaciones@tuwebeconomica.com>` · código de 6 dígitos, enlace mágico y bienvenida |
 | Recordatorio mensual | **Amazon SES v2** (`us-east-2`) · `LatinoYP <hola@latinoyp.com>` · solo el Cron del día 1 (Fase 2) |
 | Cobros | **Stripe** (Fase 2): propina mensual de monto libre (`customer_chosen_price`, mín. $3 USD, sugerido $5) y Destacados $29 USD/mes |
-| Tipografía | `Fraunces Variable` (subset latin, 36 KB en `public/fuentes/`, OFL) + `system-ui` |
+| Tipografía | `Figtree` (texto y titulares) + `Bricolage Grotesque` (solo la marca LatinoYP.com), autoalojadas en `public/fuentes/` (OFL) |
 | ZIPs | GeoNames (CC BY 4.0) + `tz-lookup` en script de importación; sin APIs de pago |
 
 ## Estado

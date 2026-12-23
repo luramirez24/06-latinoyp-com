@@ -89,6 +89,16 @@ Documento de arranque para la siguiente sesión. Qué está hecho, qué se prob�
   y `npm run seed:local`.
 - Al primer deploy con rutas, `www` tardó unos segundos en resolver DNS; ya responde 301 al apex.
 
+## Port al sitio real · dirección híbrida «Vibrante × Índice» (23 dic 2026)
+
+- **Producción rediseñada:** se implementó en el sitio real la dirección aprobada (crema/espresso/magenta, Figtree + monoespaciada + Bricolage solo en la marca): cabecera con lema en mayúsculas que al scroll se vuelve buscador (móvil: lupa → pantalla completa), ubicación «77023, Houston, TX ✎» solo en portada, portada/buscar/categoría con tarjetas híbridas, ficha con panel espresso, barra fija móvil de 5 acciones y «← Volver a resultados», alta en 3 pasos y «Hazte Solidario» al final.
+- **Reglas de producto aplicadas:** radio de 10 mi (ampliable a 25/50) y orden destacados → más recientes; sin fallback nacional; pastillas Restaurante / comida, Taller / Autos, Construcción / Handyman, Servicios, Tiendas, A domicilio, Abierto 24/7 y **Previa cita** (campo nuevo); sin «Se habla español»; «Solidario» en todo el copy; migas de pan y JSON-LD BreadcrumbList eliminados; descripción 40–280; logo 320 px y hasta 4 fotos de 1200 px convertidas a WebP en el navegador; «Cómo llegar» solo con calle.
+- **Panel del dueño:** nuevas tarjetas «Tu posición hoy» (ranking en el ZIP a 10 mi) y «Lo que buscan en tu zona y no encuentran» (tabla con periodo 7/30/90 días) alimentada por `busquedas_sin_resultado` (migración 0004) + bloque de Impulsos y Destacados en estado «Muy pronto». Se conservan estadísticas, edición, fotos y estado.
+- **Migraciones:** `0003_hibrido.sql` (etiquetas de categorías + columna `cita_previa`) y `0004_oportunidades.sql`; aplicadas en local y en remoto antes del deploy.
+- **Verificación:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run qa` **106 pruebas aprobadas, 0 fallas**; `node scripts/qa-visual.mjs --capturas` 7 páginas × 7 anchos sin desbordes; `npm run qa:marca` 2/2.
+- **Documentación:** `docs/DESIGN.md` con tokens, componentes y reglas; README actualizado a Figtree + Bricolage.
+- **Pendiente Fase 2 (Stripe):** activar compra/uso de impulsos (5 por $5, 10 por $10), Destacado $29/mes y Solidario; hoy el panel y la tarjeta honestamente muestran «Muy pronto».
+
 ## Diseño v3 (cierre 23 dic): dirección 2 · Ruta elegida, pendiente de portar
 
 - El cliente eligió **2 · Ruta** entre las tres rutas de `mockups/v3/` (1 Mercado, 2 Ruta ★, 3 Edición): paleta **verde caseta `#0B5E49` + asfalto `#101820` + rojo de placa `#C9243F`** (sin amarillo), Bricolage Grotesque + Figtree.

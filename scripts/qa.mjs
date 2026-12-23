@@ -110,18 +110,18 @@ console.log('\n1) Portada y páginas públicas');
   revisar('GET / responde 200', home.estado === 200, String(home.estado));
   revisar('Portada con H1 y lema', home.texto.includes('¿Qué necesitas') && home.texto.includes('De latinos para latinos en EE. UU.'));
   revisar('html lang="es-US"', home.texto.includes('<html lang="es-US">'));
-  revisar('Portada muestra Destacados con aviso de pago', home.texto.includes('Pagan por aparecer aquí'));
-  revisar('Sin cookie, la ubicación por defecto es Houston, TX (77023) con «En Houston, TX · Cambiar»', home.texto.includes('En Houston, TX') && home.texto.includes('Cambiar') && home.texto.includes('value="77023"'));
-  revisar('Buscador de portada con ejemplo enfocado en Houston', home.texto.includes('Ej. Plomero, tacos, mecánico en Houston'));
-  revisar('Portada ordena por cercanía a Houston (aparece negocio de Houston)', home.texto.includes('Llantas y Frenos Rápido'));
-  revisar('Destacados de la zona de Houston (prefijo 770)', home.texto.includes('Carrocería y Pintura El Rayo'));
+  revisar('Portada sin negocios en 10 mi muestra estado vacío con ampliar radio e invitar', home.texto.includes('No encontramos negocios en') && home.texto.includes('Ampliar a 25 mi') && home.texto.includes('Invitar a un negocio amigo'));
+  revisar('Sin cookie, la ubicación por defecto es Houston, TX (77023) con icono de editar', home.texto.includes('77023') && home.texto.includes('Houston, TX') && home.texto.includes('data-abrir-ubicacion') && home.texto.includes('value="77023"'));
+  revisar('Buscador de portada con ejemplo puntual', home.texto.includes('Ej. tacos, plomero'));
+  revisar('Portada con pastillas nuevas y sin «Se habla español»', home.texto.includes('Restaurante / comida') && home.texto.includes('Taller / Autos') && home.texto.includes('Previa cita') && !home.texto.includes('Se habla español'));
+  revisar('Portada con lista dentro de 10 mi (sin negocios de otros estados)', !home.texto.includes('Llantas y Frenos Rápido'));
   revisar('Footer con lema y copyright oficiales', home.texto.includes('© 2026 LatinoYP.com · De latinos para latinos en Estados Unidos'));
   revisar('Contacto oficial soporte@latinoyp.com en el pie', home.texto.includes('soporte@latinoyp.com'));
   higiene(home.texto, 'portada');
 
   const sDefault = new Sesion();
   const buscarDefault = await pedir('/buscar', { sesion: sDefault });
-  revisar('/buscar sin cookie usa Houston, TX 77023 por defecto y lo avisa', buscarDefault.estado === 200 && buscarDefault.texto.includes('Houston, TX 77023') && buscarDefault.texto.includes('Estás viendo Houston, TX por defecto'));
+  revisar('/buscar sin cookie usa Houston, TX 77023 por defecto y oculta pastillas sin resultados', buscarDefault.estado === 200 && buscarDefault.texto.includes('77023') && buscarDefault.texto.includes('a 10 mi') && buscarDefault.texto.includes('No encontramos negocios en 77023 ni a 10 mi') && !buscarDefault.texto.includes('Categorías y filtros'));
   higiene(buscarDefault.texto, 'búsqueda por defecto');
 
   const s = new Sesion();
@@ -138,17 +138,19 @@ console.log('\n1) Portada y páginas públicas');
   const plomero = await pedir('/buscar?q=plomero&zip=78207', { sesion: s });
   revisar('Búsqueda «plomero» encuentra Plomería El Buen Servicio', plomero.texto.includes('Plomería El Buen Servicio'));
 
-  const filtros = await pedir('/buscar?zip=90011&espanol=1&domicilio=1&veinticuatro=1', { sesion: s });
-  revisar('Chips combinados responden 200', filtros.estado === 200);
-  revisar(
-    'Si no hay resultados a <100 mi, avisa y muestra los más cercanos del país',
-    filtros.texto.includes('Te mostramos los más cercanos en todo el país') && filtros.texto.includes('Plomería El Buen Servicio')
-  );
+  const filtros = await pedir('/buscar?zip=90011&domicilio=1&cita=1', { sesion: s });
+  revisar('Filtros sin resultados responden 200 y ofrecen ampliar radio o quitar filtros', filtros.estado === 200 && filtros.texto.includes('Quitar filtros') && filtros.texto.includes('Ampliar a 25 mi'));
+  revisar('Sin resultados no muestra pastillas ni fallback nacional', !filtros.texto.includes('Categorías y filtros') && !filtros.texto.includes('Plomería El Buen Servicio'));
   const sinNada = await pedir('/buscar?q=zzzqzzzq&zip=90011', { sesion: s });
-  revisar('Búsqueda sin coincidencias muestra estado vacío', sinNada.texto.includes('Sin resultados para «zzzqzzzq»'));
+  revisar('Búsqueda sin coincidencias muestra estado vacío con aviso de oportunidades', sinNada.texto.includes('No encontramos «zzzqzzzq» en 90011 ni a 10 mi.') && sinNada.texto.includes('Tu búsqueda nos ayuda a detectar qué servicios faltan en tu zona.'));
+  const ampliado = await pedir('/buscar?zip=90011&radio=25', { sesion: s });
+  revisar('Radio de 25 mi se refleja en el resumen', ampliado.texto.includes('a 25 mi'));
+  await pedir('/buscar?q=zzzqzzzq&zip=77036', { sesion: s });
 
   const cat = await pedir('/categoria/comida-antojitos/');
-  revisar('GET /categoria/comida-antojitos/ 200', cat.estado === 200 && cat.texto.includes('Comida / Antojitos'));
+  revisar('GET /categoria/comida-antojitos/ 200 con etiqueta nueva', cat.estado === 200 && cat.texto.includes('Restaurante / comida'));
+  const catCerca = await pedir('/categoria/comida-antojitos/?zip=90011', { sesion: s });
+  revisar('Categoría con resultados muestra pastillas', catCerca.texto.includes('Categorías y filtros') && catCerca.texto.includes('Restaurante / comida'));
   const cat404 = await pedir('/categoria/no-existe/');
   revisar('Categoría inexistente responde 404', cat404.estado === 404, String(cat404.estado));
 
@@ -161,9 +163,9 @@ console.log('\n1) Portada y páginas públicas');
   higiene((await pedir('/entrar/')).texto, 'entrar');
   revisar('Ficha con JSON-LD LocalBusiness', ficha.texto.includes('"@type":"LocalBusiness"'));
   revisar('Ficha con WhatsApp, teléfono y SMS directos', ficha.texto.includes('wa.me/12135550142') && ficha.texto.includes('tel:+12135550142') && ficha.texto.includes('sms:+12135550142'));
-  revisar('Ficha con insignia ☕ Apoya la comunidad', ficha.texto.includes('☕ Apoya la comunidad'));
+  revisar('Ficha con insignia Solidario', ficha.texto.includes('Solidario'));
   revisar('Ficha con «Cómo llegar» a Google Maps', ficha.texto.includes('google.com/maps/dir/'));
-  revisar('Ficha con barra fija móvil', ficha.texto.includes('barra-fija'));
+  revisar('Ficha con barra fija móvil de 5 acciones y vuelta a resultados', ficha.texto.includes('h-barra') && ficha.texto.includes('Volver a resultados') && ficha.texto.includes('Previa cita') === false);
 
   const ficha404 = await pedir('/negocio/no-existe-xyz/');
   revisar('Ficha inexistente responde 404', ficha404.estado === 404, String(ficha404.estado));
@@ -240,7 +242,7 @@ let negocioId = '';
 let negocioSlug = '';
 {
   const pagina = await pedir('/crear-ficha/negocio', { sesion: sesionDueno });
-  revisar('Formulario de alta accesible con sesión', pagina.estado === 200 && pagina.texto.includes('Cuéntanos de tu negocio'));
+  revisar('Formulario de alta accesible con sesión', pagina.estado === 200 && pagina.texto.includes('Datos de tu negocio') && pagina.texto.includes('Los campos con') && !pagina.texto.includes('Se habla español'));
 
   const base = {
     nombre: `Taquería QA ${sufijo}`,
@@ -256,9 +258,9 @@ let negocioSlug = '';
     zip: '77036',
     direccion: '1234 Kirby Dr',
     precio_desde: '25',
-    habla_espanol: true,
     abierto_24h: false,
     a_domicilio: true,
+    cita_previa: true,
     horario: { lun: ['09:00', '18:00'], mar: ['09:00', '18:00'] },
     empresa: '',
     ts: sello,
@@ -272,6 +274,8 @@ let negocioSlug = '';
     json: { ...base, nombre: 'X', descripcion: 'corta', telefono: '123', zip: '00000' },
   });
   revisar('Alta inválida → 422 con campos', invalido.estado === 422 && Boolean(invalido.datos?.campos?.nombre && invalido.datos?.campos?.descripcion && invalido.datos?.campos?.telefono && invalido.datos?.campos?.zip));
+  const corta = await pedir('/api/negocios', { metodo: 'POST', sesion: sesionDueno, json: { ...base, descripcion: 'Tacos ricos de Houston' } });
+  revisar('Descripción de menos de 40 caracteres → 422', corta.estado === 422 && Boolean(corta.datos?.campos?.descripcion));
 
   const enlaces = await pedir('/api/negocios', {
     metodo: 'POST',
@@ -288,14 +292,16 @@ let negocioSlug = '';
   // El dueño elige su ZIP (Houston 77036) para ver distancias en su ficha.
   await pedir('/api/ubicacion', { metodo: 'POST', sesion: sesionDueno, json: { zip: '77036' } });
   const ficha = await pedir(`/negocio/${negocioSlug}/`, { sesion: sesionDueno });
-  revisar('Ficha nueva visible con precio y servicios', ficha.estado === 200 && ficha.texto.includes(`Taquería QA ${sufijo}`) && ficha.texto.includes('Desde $25') && ficha.texto.includes('A domicilio'));
-  revisar('Ficha nueva muestra distancia en millas (mismo ZIP)', ficha.texto.includes('a menos de 0.1 mi'));
+  revisar('Ficha nueva visible con precio y atributos', ficha.estado === 200 && ficha.texto.includes(`Taquería QA ${sufijo}`) && ficha.texto.includes('Desde $25') && ficha.texto.includes('A domicilio') && ficha.texto.includes('Previa cita'));
+  revisar('Ficha nueva muestra distancia en millas (mismo ZIP)', ficha.texto.includes('A 0.0 millas'));
 
   const busqueda = await pedir(`/buscar?q=${sufijo}&zip=77036`, { sesion: sesionDueno });
   revisar('Ficha nueva aparece en la búsqueda por texto', busqueda.texto.includes(`Taquería QA ${sufijo}`));
+  const busquedaCita = await pedir(`/buscar?q=${sufijo}&zip=77036&cita=1`, { sesion: sesionDueno });
+  revisar('Filtro Previa cita encuentra la ficha nueva', busquedaCita.texto.includes(`Taquería QA ${sufijo}`));
 
   const listo = await pedir(`/crear-ficha/listo?n=${negocioSlug}`, { sesion: sesionDueno });
-  revisar('Confirmación de alta con tarjeta de propina y lema', listo.estado === 200 && listo.texto.includes('Tu ficha ya está activa') && listo.texto.includes('De latinos para latinos en EE. UU.') && listo.texto.includes('¿Nos invitas un café?') && listo.texto.includes('$5 USD/mes'));
+  revisar('Confirmación de alta con vista de ficha, Ir a mi panel y Hazte Solidario', listo.estado === 200 && listo.texto.includes('Tu ficha ya está publicada') && listo.texto.includes('Ir a mi panel') && listo.texto.includes('De latinos para latinos en EE. UU.') && listo.texto.includes('Hazte Solidario') && listo.texto.includes('No es obligatorio'));
   higiene(listo.texto, 'confirmación de alta');
 
   const editar = await pedir('/api/negocios/actualizar', {
@@ -344,6 +350,9 @@ let negocioSlug = '';
 
   const panel = await pedir('/mi-negocio', { sesion: sesionDueno });
   revisar('Panel del dueño carga su ficha', panel.estado === 200 && panel.texto.includes(`Taquería QA ${sufijo} Actualizada`) && panel.texto.includes('Estadísticas de los últimos 30 días'));
+  revisar('Panel con posición y oportunidades de la zona', panel.texto.includes('Tu posición hoy') && panel.texto.includes('Lo que buscan en tu zona y no encuentran') && panel.texto.includes('zzzqzzzq'));
+  const panel7 = await pedir(`/mi-negocio/${negocioId}?dias=7`, { sesion: sesionDueno });
+  revisar('Panel cambia el periodo de oportunidades con ?dias=', panel7.texto.includes('últimos 7 días'));
   higiene(panel.texto, 'panel del dueño');
   const panelId = await pedir(`/mi-negocio/${negocioId}`, { sesion: sesionDueno });
   revisar('Panel por id carga la ficha correcta', panelId.estado === 200 && panelId.texto.includes('Apoyos y Destacados'));

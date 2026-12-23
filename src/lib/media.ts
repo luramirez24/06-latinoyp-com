@@ -1,7 +1,7 @@
 import { aleatorio, sha256 } from './seguridad';
 import type { D1, Entorno, Negocio } from './tipos';
 
-export const MAX_FOTOS = 6;
+export const MAX_FOTOS = 4;
 const MAX_LOGO_BYTES = 1.5 * 1024 * 1024;
 const MAX_FOTO_BYTES = 3.5 * 1024 * 1024;
 

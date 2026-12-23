@@ -110,6 +110,7 @@ export type Negocio = {
   habla_espanol: number;
   abierto_24h: number;
   a_domicilio: number;
+  cita_previa: number;
   horario: string | null;
   logo_clave: string | null;
   fotos: string | null;

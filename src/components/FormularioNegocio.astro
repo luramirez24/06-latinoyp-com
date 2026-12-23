@@ -32,6 +32,7 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
   <input type="hidden" name="ts" value="" />
 
   <div class="aviso" data-aviso role="status" aria-live="polite"></div>
+  <p class="alta-nota-obligatorios">Los campos con <span class="req">*</span> son obligatorios.</p>
 
   <noscript>
     <div class="aviso aviso--info">Activa JavaScript en tu navegador para enviar el formulario.</div>
@@ -41,13 +42,13 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
     <h3 class="form-grupo__titulo">Lo básico</h3>
 
     <div class="campo">
-      <label class="campo__etiqueta" for="f-nombre">Nombre del negocio</label>
+      <label class="campo__etiqueta" for="f-nombre">Nombre del negocio <span class="req">*</span></label>
       <input class="entrada" id="f-nombre" name="nombre" type="text" required minlength="2" maxlength="90" autocomplete="organization" placeholder="Ej. Taquería El Buen Sabor" value={n?.nombre || ''} />
       <p class="campo__error" data-error="nombre"></p>
     </div>
 
     <div class="campo">
-      <label class="campo__etiqueta" for="f-categoria">Categoría</label>
+      <label class="campo__etiqueta" for="f-categoria">Categoría <span class="req">*</span></label>
       <select class="select" id="f-categoria" name="categoria_id" required>
         <option value="">Elige una categoría</option>
         {categorias.map((c) => (
@@ -58,10 +59,10 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
     </div>
 
     <div class="campo">
-      <label class="campo__etiqueta" for="f-descripcion">Descripción corta</label>
-      <textarea class="area" id="f-descripcion" name="descripcion" required minlength="20" maxlength="280" rows="3" placeholder="Ej. Tacos al pastor, quesadillas y antojitos hechos al momento. Servimos desayunos y comidas.">{n?.descripcion || ''}</textarea>
+      <label class="campo__etiqueta" for="f-descripcion">Descripción corta <span class="req">*</span></label>
+      <textarea class="area" id="f-descripcion" name="descripcion" required minlength="40" maxlength="280" rows="3" placeholder="Ej. Tacos al pastor, quesadillas y antojitos hechos al momento. Servimos desayunos y comidas.">{n?.descripcion || ''}</textarea>
       <p class="contador" id="f-desc-contador" aria-live="polite">0/280</p>
-      <p class="campo__ayuda">Es lo que la gente lee en los resultados. Sin enlaces ni datos de contacto.</p>
+      <p class="campo__ayuda">De 40 a 280 caracteres. Una línea: lo que más vendes o haces. Sin enlaces ni datos de contacto.</p>
       <p class="campo__error" data-error="descripcion"></p>
     </div>
 
@@ -81,7 +82,7 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
     <h3 class="form-grupo__titulo">Contacto</h3>
 
     <div class="campo">
-      <label class="campo__etiqueta" for="f-telefono">Teléfono</label>
+      <label class="campo__etiqueta" for="f-telefono">Teléfono <span class="req">*</span></label>
       <input class="entrada" id="f-telefono" name="telefono" type="tel" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(213) 555-0123" value={telVisible} />
       <p class="campo__ayuda">Número de EE. UU. de 10 dígitos. Se muestra como botón para llamar.</p>
       <p class="campo__error" data-error="telefono"></p>
@@ -131,7 +132,7 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
     <h3 class="form-grupo__titulo">Ubicación</h3>
     <div class="fila-campos fila-campos--2">
       <div class="campo">
-        <label class="campo__etiqueta" for="f-zip">ZIP Code</label>
+        <label class="campo__etiqueta" for="f-zip">Código postal (ZIP) <span class="req">*</span></label>
         <input class="entrada" id="f-zip" name="zip" type="text" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="90011" value={n?.zip || ''} />
         <p class="campo__ayuda" id="f-zip-info" aria-live="polite">{infoZip}</p>
         <p class="campo__error" data-error="zip"></p>
@@ -149,10 +150,6 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
     <h3 class="form-grupo__titulo">Horario y características</h3>
 
     <div class="casillas">
-      <label class="casilla" for="f-espanol">
-        <input id="f-espanol" type="checkbox" checked={n ? !!n.habla_espanol : true} />
-        <span><strong>Se habla español</strong><span>Tu equipo atiende en español</span></span>
-      </label>
       <label class="casilla" for="f-24h">
         <input id="f-24h" type="checkbox" checked={!!n?.abierto_24h} />
         <span><strong>Abierto 24/7</strong><span>Todos los días, a toda hora</span></span>
@@ -160,6 +157,10 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
       <label class="casilla" for="f-domicilio">
         <input id="f-domicilio" type="checkbox" checked={!!n?.a_domicilio} />
         <span><strong>A domicilio</strong><span>Llegas a casa del cliente</span></span>
+      </label>
+      <label class="casilla" for="f-cita">
+        <input id="f-cita" type="checkbox" checked={!!n?.cita_previa} />
+        <span><strong>Previa cita</strong><span>Atiendes con cita previa</span></span>
       </label>
     </div>
 
@@ -205,20 +206,14 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
     <div class="form-grupo">
       <h3 class="form-grupo__titulo">Logo y fotos <span class="campo__opcional">(opcional)</span></h3>
       <p class="campo__ayuda">
-        Puedes agregarlas ahora o después desde tu panel. Las imágenes se convierten a WebP en tu dispositivo
-        para que tu ficha cargue rápido. Logo: 1 imagen. Fotos: hasta 6.
+        Toca un espacio para elegir una imagen. Se convierte a WebP en tu dispositivo (logo hasta 320 px, fotos hasta 1200 px) antes de subirla. Hasta 4 fotos; puedes cambiarlas después.
       </p>
-
-      <div class="subida">
-        <input id="f-logo" name="logo" type="file" accept="image/webp,image/jpeg,image/png" />
-        <label class="boton boton--contorno" for="f-logo"><Icono nombre="camara" tam={18} /> Elegir logo</label>
-        <span class="campo__ayuda" id="f-logo-nombre">Sin archivo</span>
-      </div>
-
-      <div class="subida">
-        <input id="f-fotos" name="fotos" type="file" accept="image/webp,image/jpeg,image/png" multiple />
-        <label class="boton boton--contorno" for="f-fotos"><Icono nombre="camara" tam={18} /> Elegir fotos</label>
-        <span class="campo__ayuda" id="f-fotos-nombre">Sin archivos</span>
+      <div class="h-slots">
+        <label class="h-slot"><input id="f-logo" name="logo" type="file" accept="image/webp,image/jpeg,image/png" data-slot /><span class="h-slot-mas" aria-hidden="true">+</span><span class="h-slot-txt">Logo</span></label>
+        <label class="h-slot"><input id="f-foto-1" name="foto-1" type="file" accept="image/webp,image/jpeg,image/png" data-slot /><span class="h-slot-mas" aria-hidden="true">+</span><span class="h-slot-txt">Foto 1</span></label>
+        <label class="h-slot"><input id="f-foto-2" name="foto-2" type="file" accept="image/webp,image/jpeg,image/png" data-slot /><span class="h-slot-mas" aria-hidden="true">+</span><span class="h-slot-txt">Foto 2</span></label>
+        <label class="h-slot"><input id="f-foto-3" name="foto-3" type="file" accept="image/webp,image/jpeg,image/png" data-slot /><span class="h-slot-mas" aria-hidden="true">+</span><span class="h-slot-txt">Foto 3</span></label>
+        <label class="h-slot"><input id="f-foto-4" name="foto-4" type="file" accept="image/webp,image/jpeg,image/png" data-slot /><span class="h-slot-mas" aria-hidden="true">+</span><span class="h-slot-txt">Foto 4</span></label>
       </div>
       <p class="campo__error" data-error="archivos"></p>
     </div>
@@ -251,9 +246,9 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
 
     marcarCarga(form);
 
-    const chkEspanol = form.querySelector<HTMLInputElement>('#f-espanol');
     const chk24 = form.querySelector<HTMLInputElement>('#f-24h');
     const chkDom = form.querySelector<HTMLInputElement>('#f-domicilio');
+    const chkCita = form.querySelector<HTMLInputElement>('#f-cita');
     const chkWaMismo = form.querySelector<HTMLInputElement>('#f-wa-mismo');
     const waCampo = form.querySelector<HTMLElement>('#f-wa-campo');
     const waInput = form.querySelector<HTMLInputElement>('#f-whatsapp');
@@ -332,25 +327,26 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
     });
     zipInput?.addEventListener('blur', revisarZip);
 
-    // Archivos opcionales (solo alta).
-    const logoInput = form.querySelector<HTMLInputElement>('#f-logo');
-    const fotosInput = form.querySelector<HTMLInputElement>('#f-fotos');
-    const logoNombre = document.querySelector<HTMLElement>('#f-logo-nombre');
-    const fotosNombre = document.querySelector<HTMLElement>('#f-fotos-nombre');
-
-    logoInput?.addEventListener('change', () => {
-      const f = logoInput.files?.[0];
-      if (logoNombre) logoNombre.textContent = f ? f.name : 'Sin archivo';
-      if (f && f.size > 12 * 1024 * 1024) {
-        ponerError('archivos', 'El logo es demasiado pesado (máximo 12 MB antes de convertir).');
-      }
-    });
-    fotosInput?.addEventListener('change', () => {
-      const files = Array.from(fotosInput.files || []);
-      if (fotosNombre) fotosNombre.textContent = files.length ? `${files.length} foto${files.length === 1 ? '' : 's'}` : 'Sin archivos';
-      if (files.length > 6) {
-        ponerError('archivos', 'Puedes subir hasta 6 fotos. Elige las más importantes.');
-      }
+    // Logo y fotos (solo alta): 5 espacios clicables con vista previa local.
+    const slotInputs = Array.from(form.querySelectorAll<HTMLInputElement>('[data-slot]'));
+    slotInputs.forEach((input) => {
+      input.addEventListener('change', () => {
+        const archivo = input.files?.[0];
+        if (!archivo) return;
+        if (archivo.size > 12 * 1024 * 1024) {
+          ponerError('archivos', 'La imagen es demasiado pesada (máximo 12 MB antes de convertir).');
+          input.value = '';
+          return;
+        }
+        ponerError('archivos', '');
+        const slot = input.closest<HTMLElement>('.h-slot');
+        if (slot) {
+          slot.style.backgroundImage = `url("${URL.createObjectURL(archivo)}")`;
+          slot.classList.add('con-foto');
+          const txt = slot.querySelector('.h-slot-txt');
+          if (txt) txt.textContent = 'Listo';
+        }
+      });
     });
 
     // Errores por campo.
@@ -391,10 +387,11 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
 
     async function subirArchivos(id: string) {
       const archivos: Array<{ file: File; tipo: 'logo' | 'foto'; max: number; calidad: number }> = [];
-      const logo = logoInput?.files?.[0];
-      if (logo) archivos.push({ file: logo, tipo: 'logo', max: 512, calidad: 0.85 });
-      for (const foto of Array.from(fotosInput?.files || []).slice(0, 6)) {
-        archivos.push({ file: foto, tipo: 'foto', max: 1600, calidad: 0.82 });
+      for (const input of slotInputs) {
+        const archivo = input.files?.[0];
+        if (!archivo) continue;
+        const esLogo = input.id === 'f-logo';
+        archivos.push({ file: archivo, tipo: esLogo ? 'logo' : 'foto', max: esLogo ? 320 : 1200, calidad: esLogo ? 0.85 : 0.8 });
       }
       for (const item of archivos) {
         try {
@@ -440,9 +437,10 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
         zip: String(fd.get('zip') || ''),
         direccion: String(fd.get('direccion') || ''),
         precio_desde: String(fd.get('precio_desde') || ''),
-        habla_espanol: !!chkEspanol?.checked,
+        habla_espanol: true,
         abierto_24h: !!chk24?.checked,
         a_domicilio: !!chkDom?.checked,
+        cita_previa: !!chkCita?.checked,
         horario,
         empresa: String(fd.get('empresa') || ''),
         ts: Number(fd.get('ts') || 0),

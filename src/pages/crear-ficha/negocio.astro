@@ -21,8 +21,9 @@ const categoriaInicial = categorias.some((c) => c.id === catParam) ? catParam : 
   titulo="Datos de tu negocio · LatinoYP.com"
   descripcion="Completa los datos de tu negocio para publicar tu ficha gratis en LatinoYP.com."
   noindex={true}
+  cuerpoClase="pag-alta"
 >
-  <section class="caja pagina-cabeza">
+  <section class="caja pagina-cabeza" style="max-width:720px;margin-inline:auto;">
     <div class="pasos" aria-label="Pasos del alta">
       <span class="paso paso--hecho"><span class="paso__num">1</span> Verifica tu correo</span>
       <span class="paso__sep" aria-hidden="true"></span>
@@ -31,11 +32,8 @@ const categoriaInicial = categorias.some((c) => c.id === catParam) ? catParam : 
       <span class="paso"><span class="paso__num">3</span> ¡Publicada!</span>
     </div>
 
-    <h1 class="pagina-titulo">Cuéntanos de tu negocio</h1>
-    <p class="pagina-sub">
-      Con estos datos armamos tu ficha pública. Solo lo básico es obligatorio; lo demás lo puedes completar después.
-      Publicas al instante y sin costo.
-    </p>
+    <h1 class="pagina-titulo">Datos de tu negocio</h1>
+    <p class="pagina-sub">Así se verá tu ficha. Puedes editar todo después.</p>
   </section>
 
   <section class="bloque">

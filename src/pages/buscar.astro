@@ -3,10 +3,11 @@ import Base from '../layouts/Base.astro';
 import Chips from '../components/Chips.astro';
 import Icono from '../components/Icono.astro';
 import TarjetaNegocio from '../components/TarjetaNegocio.astro';
+import { TEXTO_INVITACION } from '../data/siteConfig';
 import { leerFiltros, resolverUbicacion, urlConFiltros } from '../lib/consulta';
 import { entorno } from '../lib/entorno';
-import { UBICACION_POR_DEFECTO, textoPildora, textoUbicacion } from '../lib/geo';
-import { buscarNegocios, destacadosDeZona, listarCategorias } from '../lib/negocios';
+import { UBICACION_POR_DEFECTO, textoUbicacion } from '../lib/geo';
+import { buscarNegocios, listarCategorias, registrarBusquedaSinResultado } from '../lib/negocios';
 
 const env = entorno();
 const db = env?.LATINOYP_DB || null;
@@ -18,196 +19,168 @@ const categorias = db ? await listarCategorias(db) : [];
 const categoriaActiva = categorias.find((c) => c.id === f.cat) || null;
 const catFiltro = categoriaActiva ? categoriaActiva.id : null;
 
-const hayFiltros = Boolean(f.q || catFiltro || f.espanol || f.veinticuatro || f.domicilio);
+const hayFiltros = Boolean(f.q || catFiltro || f.veinticuatro || f.domicilio || f.cita);
 const resultado = db
   ? await buscarNegocios(db, {
       q: f.q,
       categoria: catFiltro,
-      espanol: f.espanol,
       veinticuatro: f.veinticuatro,
       domicilio: f.domicilio,
+      cita: f.cita,
       ubi,
+      radioMi: f.radio,
+      orden: 'hibrido',
       pagina: f.pagina,
       porPagina: 12,
     })
   : { items: [], total: 0, pagina: 1, paginas: 1, porPagina: 12 };
 
-const mostrarDestacados = Boolean(db) && !hayFiltros && f.pagina === 1;
-const destacados = mostrarDestacados && db ? await destacadosDeZona(db, ubi, 4) : [];
-const idsDestacados = new Set(destacados.map((d) => d.id));
-const items = resultado.items.filter((n) => !idsDestacados.has(n.id));
+if (db && f.q && resultado.total === 0) {
+  await registrarBusquedaSinResultado(db, f.q, ubi).catch(() => undefined);
+}
 
 const tituloH1 = f.q
   ? `Resultados para «${f.q}»`
   : categoriaActiva
     ? categoriaActiva.nombre
-    : f.espanol || f.veinticuatro || f.domicilio
+    : hayFiltros
       ? 'Negocios que cumplen tus filtros'
-      : ubi
-        ? 'Negocios cerca de ti'
-        : 'Negocios latinos en Estados Unidos';
+      : 'Negocios cerca de ti';
 
-const zonaTexto = ubi ? `en ${textoUbicacion(ubi)}` : 'en todo Estados Unidos';
 const tituloDoc = `${tituloH1} · LatinoYP.com`;
 const descripcion = f.q
-  ? `Negocios latinos para «${f.q}» ${zonaTexto}. Mira la distancia en millas y contacta por WhatsApp, llamada o SMS sin registrarte.`
-  : `Encuentra negocios latinos ${zonaTexto}: comida y antojitos, talleres, construcción, servicios y tiendas.`;
+  ? `Negocios latinos para «${f.q}» en ${ubi.ciudad}, ${ubi.estado_us}. Distancia en millas y contacto directo por WhatsApp, llamada o SMS.`
+  : `Encuentra negocios latinos cerca de ${ubi.zip}, ${ubi.ciudad}, ${ubi.estado_us}: restaurantes, talleres, construcción, servicios y tiendas.`;
 
 const busqueda = {
   q: f.q || undefined,
-  espanol: f.espanol || undefined,
   veinticuatro: f.veinticuatro || undefined,
   domicilio: f.domicilio || undefined,
+  cita: f.cita || undefined,
   cat: catFiltro || undefined,
+  radio: f.radio !== 10 ? f.radio : undefined,
 };
 const paramsChips = {
   q: f.q || undefined,
-  espanol: f.espanol ? '1' : undefined,
   veinticuatro: f.veinticuatro ? '1' : undefined,
   domicilio: f.domicilio ? '1' : undefined,
+  cita: f.cita ? '1' : undefined,
+  radio: f.radio !== 10 ? String(f.radio) : undefined,
 };
 const paginaHref = (p: number) => urlConFiltros('/buscar', { ...busqueda, pagina: p });
-const hayAlgunFiltro = hayFiltros;
-// Si nada de lo que coincide está a menos de 100 millas, lo decimos con claridad.
-const resultadosLejos =
-  Boolean(ubi) && resultado.items.length > 0 && resultado.items.every((n) => (n.distancia_mi ?? 0) > 100);
+const ampliarHref = (radio: number) => urlConFiltros('/buscar', { q: f.q || undefined, veinticuatro: f.veinticuatro || undefined, domicilio: f.domicilio || undefined, cita: f.cita || undefined, cat: catFiltro || undefined, radio: radio !== 10 ? radio : undefined });
+const limpiarHref = urlConFiltros('/buscar', { q: f.q || undefined, radio: f.radio !== 10 ? f.radio : undefined });
+const invitarUrl = `https://wa.me/?text=${encodeURIComponent(TEXTO_INVITACION)}`;
 ---
 
 <Base titulo={tituloDoc} descripcion={descripcion} noindex={Boolean(f.q)} consulta={f.q}>
-  <section class="caja pagina-cabeza">
-    <nav class="migas" aria-label="Miga de pan">
-      <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Buscar</span>
-    </nav>
-
-    <h1 class="pagina-titulo">{tituloH1}</h1>
-    <p class="pagina-sub">
-      {resultado.total} {resultado.total === 1 ? 'negocio encontrado' : 'negocios encontrados'} {zonaTexto}.
-      {ubi.porDefecto ? ' Estás viendo Houston, TX por defecto: cambia tu ubicación para ordenar por tu zona.' : ''}
+  <section class="caja h-pag-cab">
+    <h1 class="h-pag-titulo">{tituloH1}</h1>
+    <p class="h-pag-resumen">
+      <strong>{resultado.total}</strong>
+      {resultado.total === 1 ? 'negocio' : 'negocios'} en <strong>{ubi.zip}</strong>, a {f.radio} mi · más recientes
+      <button
+        type="button"
+        class="h-ubi-edit"
+        data-abrir-ubicacion
+        aria-label={`Cambiar ubicación: ${textoUbicacion(ubi)}${ubi.porDefecto ? ' (ubicación por defecto)' : ''}`}
+      >
+        <Icono nombre="editar" tam={14} />
+      </button>
     </p>
 
-    <div class="resultados-barra">
-      <form class="buscador" action="/buscar" method="get" role="search">
-        {busqueda.espanol && <input type="hidden" name="espanol" value="1" />}
-        {busqueda.veinticuatro && <input type="hidden" name="veinticuatro" value="1" />}
-        {busqueda.domicilio && <input type="hidden" name="domicilio" value="1" />}
-        {busqueda.cat && <input type="hidden" name="cat" value={busqueda.cat} />}
-        {ubi && <input type="hidden" name="zip" value={ubi.zip} />}
-        <div class="buscador__caja">
-          <Icono nombre="buscar" tam={20} clase="buscador__lupa" />
-          <label class="sr-only" for="q-buscar">Qué buscas</label>
-          <input
-            id="q-buscar"
-            name="q"
-            type="search"
-            placeholder="Plomero, tacos, mecánico…"
-            autocomplete="off"
-            maxlength="80"
-            value={f.q}
-          />
-          <button class="boton boton--acento buscador__btn" type="submit">
-            <Icono nombre="buscar" tam={18} /><span>Buscar</span>
-          </button>
-        </div>
-        <button
-          type="button"
-          class="ubicacion-pill"
-          data-abrir-ubicacion
-          aria-label={`Cambiar ubicación: ${textoUbicacion(ubi)}${ubi.porDefecto ? ' (ubicación por defecto)' : ''}`}
-        >
-          <Icono nombre="pin" tam={20} />
-          <span class="ubicacion-pill__texto">{textoPildora(ubi)}</span>
-          <span class="ubicacion-pill__accion">Cambiar</span>
-        </button>
+    <div class="h-resultados-barra">
+      <form class="h-busca" action="/buscar" method="get" role="search">
+        {f.veinticuatro && <input type="hidden" name="veinticuatro" value="1" />}
+        {f.domicilio && <input type="hidden" name="domicilio" value="1" />}
+        {f.cita && <input type="hidden" name="cita" value="1" />}
+        {f.radio !== 10 && <input type="hidden" name="radio" value={String(f.radio)} />}
+        {catFiltro && <input type="hidden" name="cat" value={catFiltro} />}
+        <input type="hidden" name="zip" value={ubi.zip} />
+        <Icono nombre="buscar" tam={20} />
+        <label class="sr-only" for="q-buscar">Qué buscas</label>
+        <input
+          id="q-buscar"
+          name="q"
+          type="search"
+          placeholder="Ej. tacos, plomero…"
+          autocomplete="off"
+          maxlength="80"
+          value={f.q}
+        />
+        <button class="h-btn-buscar" type="submit">Buscar</button>
       </form>
     </div>
 
-    <Chips
-      categorias={categorias}
-      activos={{ espanol: f.espanol, veinticuatro: f.veinticuatro, domicilio: f.domicilio, categoria: catFiltro }}
-      params={paramsChips}
-    />
+    {resultado.total > 0 && (
+      <Chips
+        categorias={categorias}
+        activos={{ veinticuatro: f.veinticuatro, domicilio: f.domicilio, cita: f.cita, categoria: catFiltro }}
+        params={paramsChips}
+      />
+    )}
   </section>
 
-  {destacados.length > 0 && (
-    <section class="bloque" aria-labelledby="t-destacados-b">
-      <div class="caja">
-        <div class="bloque__cabeza">
-          <h2 class="bloque__titulo" id="t-destacados-b">Destacados en tu zona</h2>
-          <span class="nota"><Icono nombre="bombilla" tam={16} /> Pagan por aparecer aquí</span>
+  <section class="caja h-lista" aria-label="Resultados">
+    {resultado.items.length > 0 ? (
+      <>
+        <div class="h-filas">
+          {resultado.items.map((n) => <TarjetaNegocio negocio={n} />)}
         </div>
-        <div class="rejilla">
-          {destacados.map((n) => <TarjetaNegocio negocio={n} enDestacados={true} />)}
+
+        {resultado.paginas > 1 && (
+          <nav class="paginacion" aria-label="Paginación de resultados">
+            {resultado.pagina > 1 ? (
+              <a class="boton boton--contorno boton--chico" href={paginaHref(resultado.pagina - 1)} rel="prev">
+                <Icono nombre="flecha-izq" tam={16} /> Anterior
+              </a>
+            ) : null}
+            <span class="paginacion__estado">Página {resultado.pagina} de {resultado.paginas}</span>
+            {resultado.pagina < resultado.paginas ? (
+              <a class="boton boton--contorno boton--chico" href={paginaHref(resultado.pagina + 1)} rel="next">
+                Siguiente <Icono nombre="flecha-der" tam={16} />
+              </a>
+            ) : null}
+          </nav>
+        )}
+      </>
+    ) : (
+      <div class="h-vacio">
+        <div>
+          <p class="h-vacio-kicker">Sin resultados en tu zona</p>
+          <h2>
+            {f.q
+              ? `No encontramos «${f.q}» en ${ubi.zip} ni a ${f.radio} mi.`
+              : hayFiltros
+                ? `No hay negocios con esos filtros en ${ubi.zip} ni a ${f.radio} mi.`
+                : `No encontramos negocios en ${ubi.zip} ni a ${f.radio} mi.`}
+          </h2>
+          {f.q && <p class="h-vacio-txt">Tu búsqueda nos ayuda a detectar qué servicios faltan en tu zona.</p>}
+          <div class="h-vacio-acciones">
+            {f.radio < 25 && (
+              <a class="h-btn-pill h-btn-pill--acento" href={ampliarHref(25)}>Ampliar a 25 mi</a>
+            )}
+            {f.radio < 50 && (
+              <a class:list={['h-btn-pill', { 'h-btn-pill--acento': f.radio >= 25 }]} href={ampliarHref(50)}>Ampliar a 50 mi</a>
+            )}
+            {hayFiltros && <a class="h-btn-pill" href={limpiarHref}>Quitar filtros</a>}
+          </div>
+        </div>
+        <div class="h-vacio-comparte">
+          <h3 class="h-vacio-sub">¿Conoces un negocio que sí lo haga?</h3>
+          <p class="h-vacio-txt">Compártele a un amigo o publica tu negocio en 2 minutos.</p>
+          <div class="h-vacio-acciones">
+            <a class="h-btn-pill" href={invitarUrl} target="_blank" rel="noopener">
+              <Icono nombre="whatsapp" tam={16} /> Invitar a un negocio amigo
+            </a>
+            <a class="h-btn-pill" href="/crear-ficha">+ Agregar mi negocio</a>
+          </div>
         </div>
       </div>
-    </section>
-  )}
+    )}
 
-  <section class="bloque" aria-label="Resultados">
-    <div class="caja">
-      {items.length > 0 ? (
-        <>
-          {destacados.length > 0 && (
-            <h2 class="bloque__titulo" style="margin-bottom: 12px; font-size: 1.45rem;">
-              {ubi ? `Cerca de ${ubi.ciudad}, ${ubi.estado_us}` : 'Más negocios'}
-            </h2>
-          )}
-          {resultadosLejos && ubi && (
-            <div class="aviso aviso--info" style="margin-bottom: 12px;">
-              No hay negocios que cumplan tus filtros a menos de 100 millas de {ubi.ciudad}, {ubi.estado_us}.
-              Te mostramos los más cercanos en todo el país.
-            </div>
-          )}
-          <p class="resultados-cuenta">
-            {hayAlgunFiltro
-              ? `Mostrando ${items.length} de ${resultado.total} ${resultado.total === 1 ? 'resultado' : 'resultados'}`
-              : `${resultado.total} ${resultado.total === 1 ? 'negocio activo' : 'negocios activos'} · ordenados ${ubi ? 'por cercanía' : 'por relevancia'}`}
-          </p>
-          <div class="rejilla">
-            {items.map((n) => <TarjetaNegocio negocio={n} />)}
-          </div>
-
-          {resultado.paginas > 1 && (
-            <nav class="paginacion" aria-label="Paginación de resultados">
-              {resultado.pagina > 1 ? (
-                <a class="boton boton--contorno boton--chico" href={paginaHref(resultado.pagina - 1)} rel="prev">
-                  <Icono nombre="flecha-izq" tam={16} /> Anterior
-                </a>
-              ) : null}
-              <span class="paginacion__estado">Página {resultado.pagina} de {resultado.paginas}</span>
-              {resultado.pagina < resultado.paginas ? (
-                <a class="boton boton--contorno boton--chico" href={paginaHref(resultado.pagina + 1)} rel="next">
-                  Siguiente <Icono nombre="flecha-der" tam={16} />
-                </a>
-              ) : null}
-            </nav>
-          )}
-        </>
-      ) : (
-        <div class="vacio">
-          <h3>
-            {f.q
-              ? `Sin resultados para «${f.q}»`
-              : hayAlgunFiltro
-                ? 'No encontramos negocios con esos filtros'
-                : 'El directorio está arrancando'}
-          </h3>
-          <p>
-            {f.q
-              ? 'Prueba con otra palabra (por ejemplo «tacos», «plomero» o «taller»), quita algún filtro o revisa tu ubicación.'
-              : hayAlgunFiltro
-                ? 'Prueba quitando un filtro o cambiando tu ZIP Code.'
-                : 'Todavía no hay fichas publicadas aquí. Si tienes un negocio, esta es tu oportunidad de aparecer primero.'}
-          </p>
-          <div class="vacio__acciones">
-            {hayAlgunFiltro && <a class="boton boton--primario" href="/buscar">Ver todos los negocios</a>}
-            <a class="boton boton--acento" href="/crear-ficha">Agregar mi negocio</a>
-          </div>
-        </div>
-      )}
-
-      <p class="campo__ayuda" style="margin-top: 22px; text-align: center;">
-        ¿Tienes un negocio y no apareces? <a class="enlace" href="/crear-ficha">Agrégalo gratis en 2 minutos</a>.
-      </p>
-    </div>
+    <p class="h-pag-ayuda">
+      ¿Tienes un negocio y no apareces? <a href="/crear-ficha">Agrégalo gratis en 2 minutos</a>.
+    </p>
   </section>
 </Base>

@@ -1,57 +1,55 @@
 ---
 import Icono from './Icono.astro';
-import { entorno } from '../lib/entorno';
 import { formatearMillas } from '../lib/geo';
-import { iniciales, precioDesde } from '../lib/formato';
+import { precioDesde } from '../lib/formato';
 import { estadoHorario, parsearHorario } from '../lib/horario';
-import { urlMedia } from '../lib/media';
 import type { Negocio } from '../lib/tipos';
 
 interface Props {
   negocio: Negocio & { distancia_mi?: number | null };
-  /** Fuerza la etiqueta «Destacado» (bloque de Destacados). */
+  /** Fuerza la etiqueta «Destacado». */
   enDestacados?: boolean;
 }
 const { negocio: n, enDestacados = false } = Astro.props;
 
-const env = entorno();
 const estado = estadoHorario(parsearHorario(n.horario), !!n.abierto_24h, n.zona_horaria);
-const meta = [n.categoria_nombre, formatearMillas(n.distancia_mi), precioDesde(n.precio_desde)].filter(Boolean);
-const logo = n.logo_clave ? urlMedia(env, n.logo_clave) : '';
+const precio = precioDesde(n.precio_desde);
 const href = `/negocio/${n.slug}/`;
 const vigente = !!n.destacado_hasta && new Date(n.destacado_hasta).getTime() > Date.now();
 const esDestacado = enDestacados || vigente;
+const numMillas = n.distancia_mi != null && Number.isFinite(n.distancia_mi)
+  ? (n.distancia_mi < 0.1 ? '0.0' : n.distancia_mi < 10 ? n.distancia_mi.toFixed(1) : String(Math.round(n.distancia_mi)))
+  : '';
+const millasAria = n.distancia_mi != null ? `A ${formatearMillas(n.distancia_mi).replace(/^a\s+/, '')} millas` : '';
 ---
 
-<article class="tarjeta">
-  <a class="tarjeta__media" href={href} tabindex="-1" aria-hidden="true">
-    {logo ? (
-      <img src={logo} alt="" width="60" height="60" loading="lazy" decoding="async" />
-    ) : (
-      <span>{iniciales(n.nombre)}</span>
+<article class="h-t">
+  <div class="h-t-cab">
+    <h3><a href={href}>{n.nombre}</a></h3>
+    {numMillas && (
+      <div class="h-t-dist" aria-label={millasAria}><strong>{numMillas}</strong><span>mi</span></div>
     )}
-  </a>
-
-  <div class="tarjeta__cuerpo">
-    <div class="tarjeta__top">
-      <h3 class="tarjeta__nombre"><a href={href}>{n.nombre}</a></h3>
-      {esDestacado && <span class="etiqueta etiqueta--destacado">Destacado</span>}
-    </div>
-
-    <p class="tarjeta__meta">{meta.join(' · ')}</p>
-    <p class="tarjeta__desc">{n.descripcion}</p>
-
-    <p class="tarjeta__pie">
-      {estado.conocido && (
-        <span class:list={['estado', estado.abierto ? 'estado--abierto' : 'estado--cerrado']}>
-          <i aria-hidden="true"></i>{estado.texto}
-        </span>
-      )}
-      {!!n.abierto_24h && estado.conocido && (
-        <span class="etiqueta etiqueta--24"><Icono nombre="reloj" tam={13} /> 24 h</span>
-      )}
-      {!!n.a_domicilio && <span class="etiqueta">A domicilio</span>}
-      {!!n.apoya_comunidad && <span class="etiqueta etiqueta--apoyo">☕ Apoya la comunidad</span>}
-    </p>
   </div>
+
+  <p class="h-t-meta">
+    {esDestacado && <span class="h-t-dest">Destacado · pagan por aparecer aquí</span>}
+    {n.categoria_nombre && <span>{n.categoria_nombre}</span>}
+    {precio && <span class="h-t-precio">{precio}</span>}
+  </p>
+
+  <p class="h-t-desc">{n.descripcion}</p>
+
+  <p class="h-t-pie">
+    {!!n.abierto_24h ? (
+      <span class="h-abierto"><i aria-hidden="true"></i>Abierto 24/7</span>
+    ) : estado.conocido ? (
+      <span class:list={[estado.abierto ? 'h-abierto' : 'h-cerrado']}>
+        <i aria-hidden="true"></i>{estado.texto}
+      </span>
+    ) : null}
+    {!!n.a_domicilio && <span class="h-etq">A domicilio</span>}
+    {!!n.cita_previa && <span class="h-etq">Previa cita</span>}
+    {!!n.apoya_comunidad && <span class="h-etq h-etq-apoyo"><Icono nombre="cafe" tam={14} /><span>Solidario</span></span>}
+    <span class="h-t-ver">Ver ficha <Icono nombre="flecha-der" tam={15} /></span>
+  </p>
 </article>

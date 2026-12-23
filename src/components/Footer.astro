@@ -1,25 +1,18 @@
 ---
 import { SITIO } from '../data/siteConfig';
-
-interface Props {
-  ubicacion?: string;
-}
-const { ubicacion = '' } = Astro.props;
 ---
 
-<footer class="pie">
+<footer class="h-pie">
   <div class="caja">
-    <div class="pie__rejilla">
-      <div>
-        <a class="pie__marca" href="/">Latino<span>YP</span>.com</a>
-        <p class="pie__lema">{SITIO.lema}</p>
-        <p class="pie__texto">
-          Directorio de negocios latinos en Estados Unidos. Busca por ZIP Code, encuentra cerca de ti
-          y contacta por WhatsApp, llamada o SMS sin registrarte.
-        </p>
+    <div class="h-pie-grid">
+      <div class="h-pie-marca">
+        <a class="h-logo h-logo--pie" href="/" aria-label="LatinoYP.com, ir al inicio">
+          <span class="h-word">LatinoYP<span class="h-com"><span class="h-dot">.</span>com</span></span>
+        </a>
+        <p class="h-pie-lema">{SITIO.lema}</p>
       </div>
 
-      <div class="pie__col">
+      <div>
         <h2>Directorio</h2>
         <ul>
           <li><a href="/buscar">Buscar negocios</a></li>
@@ -28,39 +21,32 @@ const { ubicacion = '' } = Astro.props;
         </ul>
       </div>
 
-      <div class="pie__col">
+      <div>
         <h2>Para dueños</h2>
         <ul>
           <li><a href="/crear-ficha">Agregar mi negocio</a></li>
           <li><a href="/mi-negocio">Mi panel</a></li>
-          <li><a href="/para-negocios">Planes y apoyos</a></li>
-          <li><a href="/apoya">Apoya LatinoYP</a></li>
+          <li><a href="/para-negocios">Planes</a></li>
+          <li><a href="/apoya">Hazte Solidario</a></li>
         </ul>
       </div>
 
-      <div class="pie__col">
+      <div>
         <h2>Legal y ayuda</h2>
         <ul>
           <li><a href="/terminos">Términos de uso</a></li>
           <li><a href="/aviso-de-privacidad">Aviso de privacidad</a></li>
           <li><a href="/politica-de-reembolsos">Cancelaciones y reembolsos</a></li>
           <li>
-            <a href={`mailto:${SITIO.correo}`} data-email data-origen="footer" data-servicio="soporte">Contáctanos</a>
+            <a href={`mailto:${SITIO.correo}`} data-email data-origen="footer" data-servicio="soporte">{SITIO.correo}</a>
           </li>
         </ul>
       </div>
     </div>
 
-    <div class="pie__legal">
+    <div class="h-pie-legal">
       <span>{SITIO.copyright}</span>
-      <span>
-        {ubicacion ? (
-          <>Tu ubicación: <strong>{ubicacion}</strong> · </>
-        ) : null}
-        <button type="button" class="pie__ubi" data-abrir-ubicacion>
-          {ubicacion ? 'Cambiar ubicación' : 'Elegir ubicación'}
-        </button>
-      </span>
+      <a href="/entrar">Entrar</a>
     </div>
   </div>
 </footer>

@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Icono from '../../components/Icono.astro';
 import { entorno } from '../../lib/entorno';
 import { usuarioActual } from '../../lib/sesion';
 
@@ -13,11 +12,7 @@ if (usuario) return Astro.redirect('/crear-ficha/negocio', 303);
   titulo="Agrega tu negocio gratis · LatinoYP.com"
   descripcion="Publica tu negocio latino en LatinoYP.com en 2 minutos y sin tarjeta de crédito. Aparece en las búsquedas por ZIP Code y recibe llamadas, WhatsApp y SMS."
 >
-  <section class="caja pagina-cabeza">
-    <nav class="migas" aria-label="Miga de pan">
-      <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Agregar mi negocio</span>
-    </nav>
-
+  <section class="caja pagina-cabeza" style="max-width:720px;margin-inline:auto;">
     <div class="pasos" aria-label="Pasos del alta">
       <span class="paso paso--actual" data-paso-ind="1"><span class="paso__num">1</span> Verifica tu correo</span>
       <span class="paso__sep" aria-hidden="true"></span>
@@ -27,112 +22,95 @@ if (usuario) return Astro.redirect('/crear-ficha/negocio', 303);
     </div>
 
     <h1 class="pagina-titulo">Agrega tu negocio gratis</h1>
-    <p class="pagina-sub">
-      En 2 minutos y sin tarjeta de crédito. Primero confirma que el correo es tuyo: te enviamos un código de 6 dígitos.
-    </p>
+    <p class="pagina-sub">Gratis y sin tarjeta. Publicas en 2 minutos.</p>
   </section>
 
   <section class="bloque">
-    <div class="caja">
-      <div class="layout-ficha">
-        <div class="carta">
-          <div class="aviso" data-aviso role="status" aria-live="polite"></div>
+    <div class="caja" style="max-width:720px;margin-inline:auto;">
+      <div class="carta">
+        <div class="aviso" data-aviso role="status" aria-live="polite"></div>
 
-          <form class="formulario" id="form-codigo" data-paso="1" method="post" action="/api/codigo">
-            <div class="campo-oculto" aria-hidden="true">
-              <label for="c-empresa">Empresa (no llenar)</label>
-              <input id="c-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
-            </div>
-            <input type="hidden" name="ts" value="" />
-
-            <div class="campo">
-              <label class="campo__etiqueta" for="c-nombre">Tu nombre</label>
-              <input
-                class="entrada"
-                id="c-nombre"
-                name="nombre"
-                type="text"
-                autocomplete="name"
-                required
-                minlength="2"
-                maxlength="80"
-                placeholder="Ej. María López"
-              />
-            </div>
-
-            <div class="campo">
-              <label class="campo__etiqueta" for="c-correo">Correo electrónico</label>
-              <input
-                class="entrada"
-                id="c-correo"
-                name="correo"
-                type="email"
-                autocomplete="email"
-                required
-                maxlength="120"
-                placeholder="tucorreo@ejemplo.com"
-              />
-              <p class="campo__ayuda">Ahí te llega el código. Si no lo ves, revisa spam o promociones.</p>
-            </div>
-
-            <div class="formulario__acciones">
-              <button class="boton boton--acento" type="submit">Enviar código</button>
-            </div>
-          </form>
-
-          <form class="formulario" id="form-verificar" data-paso="2" method="post" action="/api/verificar" hidden>
-            <p>
-              Escribe el código de 6 dígitos que enviamos a <strong data-correo-destino></strong>.
-              Vence en 10 minutos.
-            </p>
-
-            <div class="campo-oculto" aria-hidden="true">
-              <label for="v-empresa">Empresa (no llenar)</label>
-              <input id="v-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
-            </div>
-            <input type="hidden" name="ts" value="" />
-
-            <div class="campo">
-              <label class="campo__etiqueta" for="c-codigo">Código de 6 dígitos</label>
-              <input
-                class="entrada codigo-caja"
-                id="c-codigo"
-                name="codigo"
-                type="text"
-                inputmode="numeric"
-                pattern="[0-9]{6}"
-                maxlength="6"
-                autocomplete="one-time-code"
-                required
-                placeholder="······"
-              />
-            </div>
-
-            <div class="formulario__acciones">
-              <button class="boton boton--acento" type="submit">Verificar y continuar</button>
-              <button class="boton boton--fantasma" type="button" id="c-reenviar">Enviar código de nuevo</button>
-              <button class="boton boton--fantasma" type="button" id="c-cambiar-correo">Usar otro correo</button>
-            </div>
-          </form>
-
-          <div class="aviso aviso--dev" id="c-dev" hidden style="margin-top: 12px;"></div>
-        </div>
-
-        <aside class="layout-ficha__lado">
-          <div class="carta">
-            <h2 class="carta__titulo"><Icono nombre="check-circulo" tam={20} /> Tu ficha gratis incluye</h2>
-            <ul class="plan__lista">
-              <li><Icono nombre="check" tam={16} /> Búsqueda por ZIP Code y distancia en millas</li>
-              <li><Icono nombre="check" tam={16} /> Botones de WhatsApp, llamada y SMS directos</li>
-              <li><Icono nombre="check" tam={16} /> Logo, hasta 6 fotos y horario de atención</li>
-              <li><Icono nombre="check" tam={16} /> Estadísticas de visitas y clics en tu ficha</li>
-              <li><Icono nombre="check" tam={16} /> Sin anuncios invasivos ni tarjeta de crédito</li>
-            </ul>
-            <p class="campo__ayuda" style="margin-top: 12px;">
-              ¿Ya tienes cuenta? <a class="enlace" href="/entrar">Entra aquí</a>.
-            </p>
+        <form class="formulario" id="form-codigo" data-paso="1" method="post" action="/api/codigo">
+          <div class="campo-oculto" aria-hidden="true">
+            <label for="c-empresa">Empresa (no llenar)</label>
+            <input id="c-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
           </div>
-        </aside>
+          <input type="hidden" name="ts" value="" />
+          <p class="alta-nota-obligatorios">Los campos con <span class="req">*</span> son obligatorios.</p>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="c-nombre">Tu nombre <span class="req">*</span></label>
+            <input
+              class="entrada"
+              id="c-nombre"
+              name="nombre"
+              type="text"
+              autocomplete="name"
+              required
+              minlength="2"
+              maxlength="80"
+              placeholder="Ej. María López"
+            />
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="c-correo">Correo electrónico <span class="req">*</span></label>
+            <input
+              class="entrada"
+              id="c-correo"
+              name="correo"
+              type="email"
+              autocomplete="email"
+              required
+              maxlength="120"
+              placeholder="tucorreo@ejemplo.com"
+            />
+            <p class="campo__ayuda">Te enviamos un código de 6 dígitos; si no lo ves, revisa spam o promociones. Si ya tienes una ficha con este correo, la nueva se suma a tu cuenta.</p>
+          </div>
+
+          <div class="formulario__acciones" style="flex-direction:column;align-items:stretch;">
+            <button class="boton boton--acento boton--ancho" type="submit">Enviar código</button>
+            <p class="campo__ayuda" style="text-align:center;">¿Ya tienes cuenta? <a class="enlace" href="/entrar">Entra aquí</a>.</p>
+          </div>
+        </form>
+
+        <form class="formulario" id="form-verificar" data-paso="2" method="post" action="/api/verificar" hidden>
+          <p>
+            Escribe el código de 6 dígitos que enviamos a <strong data-correo-destino></strong>.
+            Vence en 10 minutos.
+          </p>
+
+          <div class="campo-oculto" aria-hidden="true">
+            <label for="v-empresa">Empresa (no llenar)</label>
+            <input id="v-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <input type="hidden" name="ts" value="" />
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="c-codigo">Código de 6 dígitos</label>
+            <input
+              class="entrada codigo-caja"
+              id="c-codigo"
+              name="codigo"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              autocomplete="one-time-code"
+              required
+              placeholder="······"
+            />
+            <p class="campo__ayuda">¿No lo ves? Revisa tu carpeta de spam o promociones.</p>
+          </div>
+
+          <div class="formulario__acciones" style="flex-direction:column;align-items:stretch;">
+            <button class="boton boton--acento boton--ancho" type="submit">Verificar y continuar</button>
+            <button class="boton boton--fantasma" type="button" id="c-reenviar">Enviar código de nuevo</button>
+            <button class="boton boton--fantasma" type="button" id="c-cambiar-correo">Usar otro correo</button>
+          </div>
+        </form>
+
+        <div class="aviso aviso--dev" id="c-dev" hidden style="margin-top: 12px;"></div>
       </div>
     </div>
   </section>

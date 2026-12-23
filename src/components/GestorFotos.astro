@@ -27,13 +27,13 @@ const logoUrl = n.logo_clave ? urlMedia(env, n.logo_clave) : '';
       </div>
     </div>
   ) : (
-    <p class="campo__ayuda">Aún no tienes logo. Sin logo mostramos las iniciales de tu negocio.</p>
+    <p class="campo__ayuda">Aún no tienes logo. Aún no tienes logo.</p>
   )}
 
   <div class="subida">
     <input id="g-logo" type="file" accept="image/webp,image/jpeg,image/png" data-subir-logo />
     <label class="boton boton--contorno boton--chico" for="g-logo"><Icono nombre="camara" tam={16} /> {logoUrl ? 'Cambiar logo' : 'Subir logo'}</label>
-    <span class="campo__ayuda">WebP, JPG o PNG · se optimiza a 512 px</span>
+    <span class="campo__ayuda">WebP, JPG o PNG · se optimiza a 320 px</span>
   </div>
 
   <h3 class="gestor-fotos__subtitulo">Fotos <span class="campo__opcional">({fotos.length} de {MAX_FOTOS})</span></h3>
@@ -56,7 +56,7 @@ const logoUrl = n.logo_clave ? urlMedia(env, n.logo_clave) : '';
     <div class="subida">
       <input id="g-fotos" type="file" accept="image/webp,image/jpeg,image/png" multiple data-subir-fotos />
       <label class="boton boton--contorno boton--chico" for="g-fotos"><Icono nombre="camara" tam={16} /> Subir fotos</label>
-      <span class="campo__ayuda">Hasta {MAX_FOTOS - fotos.length} más · se optimizan a 1600 px</span>
+      <span class="campo__ayuda">Hasta {MAX_FOTOS - fotos.length} más · se optimizan a 1200 px</span>
     </div>
   )}
 </div>
@@ -78,7 +78,7 @@ const logoUrl = n.logo_clave ? urlMedia(env, n.logo_clave) : '';
     }
 
     async function subir(archivo: File, tipo: 'logo' | 'foto') {
-      const convertida = await convertirAWebp(archivo, tipo === 'logo' ? 512 : 1600, tipo === 'logo' ? 0.85 : 0.82);
+      const convertida = await convertirAWebp(archivo, tipo === 'logo' ? 320 : 1200, tipo === 'logo' ? 0.85 : 0.8);
       const fd = new FormData();
       fd.append('id', negocioId);
       fd.append('tipo', tipo);
@@ -113,7 +113,7 @@ const logoUrl = n.logo_clave ? urlMedia(env, n.logo_clave) : '';
           subidas += 1;
         } catch (error) {
           ultimoError = error instanceof Error ? error.message : 'No pudimos subir una foto.';
-          if (ultimoError.includes('6 fotos')) break;
+          if (ultimoError.includes('4 fotos')) break;
         }
       }
       if (subidas > 0) {

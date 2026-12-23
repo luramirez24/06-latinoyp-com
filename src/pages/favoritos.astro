@@ -8,9 +8,6 @@ import Base from '../layouts/Base.astro';
   noindex={true}
 >
   <section class="caja pagina-cabeza">
-    <nav class="migas" aria-label="Miga de pan">
-      <a href="/">Inicio</a> <span aria-hidden="true">/</span> <span>Favoritos</span>
-    </nav>
     <h1 class="pagina-titulo">Mis favoritos</h1>
     <p class="pagina-sub">
       Los negocios que guardaste quedan en este dispositivo, sin necesidad de crear una cuenta.
@@ -122,7 +119,7 @@ import Base from '../layouts/Base.astro';
         pie.appendChild(crear('span', 'etiqueta', `Desde ${formatearUsd(Number(item.precio_desde))}`));
       }
       if (item.apoya_comunidad) {
-        pie.appendChild(crear('span', 'etiqueta etiqueta--apoyo', '☕ Apoya la comunidad'));
+        pie.appendChild(crear('span', 'etiqueta etiqueta--apoyo', '☕ Solidario'));
       }
       const quitar = crear('button', 'boton boton--contorno boton--chico', 'Quitar');
       quitar.type = 'button';

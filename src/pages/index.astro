@@ -3,30 +3,24 @@ import Base from '../layouts/Base.astro';
 import Chips from '../components/Chips.astro';
 import Icono from '../components/Icono.astro';
 import TarjetaNegocio from '../components/TarjetaNegocio.astro';
-import { SITIO } from '../data/siteConfig';
+import { SITIO, TEXTO_INVITACION } from '../data/siteConfig';
 import { entorno } from '../lib/entorno';
-import { leerUbicacionEfectiva, textoPildora, textoUbicacion } from '../lib/geo';
-import {
-  buscarNegocios,
-  contarNegociosActivos,
-  destacadosDeZona,
-  listarCategorias,
-} from '../lib/negocios';
+import { leerUbicacionEfectiva } from '../lib/geo';
+import { buscarNegocios, listarCategorias } from '../lib/negocios';
 
 const env = entorno();
 const db = env?.LATINOYP_DB || null;
 // Sin cookie ni GPS: Houston, TX (77023) como ubicación por defecto.
 const ubi = leerUbicacionEfectiva(Astro.cookies);
+const categoriaIcono = new Map<string, string>();
 
 const categorias = db ? await listarCategorias(db) : [];
-const destacados = db ? await destacadosDeZona(db, ubi, 4) : [];
-const resultados = db
-  ? await buscarNegocios(db, { ubi, porPagina: 12, orden: 'cercania' })
-  : { items: [], total: 0 };
-const idsDestacados = new Set(destacados.map((d) => d.id));
-const cercanos = resultados.items.filter((n) => !idsDestacados.has(n.id)).slice(0, 12);
-const totalActivos = db ? await contarNegociosActivos(db) : 0;
-const tituloCercanas = `Negocios cerca de ${ubi.ciudad}, ${ubi.estado_us}`;
+for (const c of categorias) categoriaIcono.set(c.id, c.icono || 'servicios');
+const resultado = db
+  ? await buscarNegocios(db, { ubi, radioMi: 10, orden: 'hibrido', porPagina: 12 })
+  : { items: [], total: 0, pagina: 1, paginas: 1, porPagina: 12 };
+
+const invitarUrl = `https://wa.me/?text=${encodeURIComponent(TEXTO_INVITACION)}`;
 
 const jsonLd = [
   {
@@ -52,110 +46,81 @@ const jsonLd = [
 ---
 
 <Base jsonLd={jsonLd}>
-  <section class="hero">
+  <section class="h-hero">
     <div class="caja">
-      <h1 class="hero__titulo">¿Qué necesitas <em>hoy</em>?</h1>
-      <p class="hero__lead">
-        <strong class="hero__lema">De latinos para latinos en EE. UU.</strong>
-        Encuentra negocios cerca de ti en Houston y en todo Estados Unidos. Busca por ZIP Code y contacta
-        por WhatsApp, llamada o SMS sin registrarte.
-      </p>
-
-      <div class="buscador">
-        <form class="buscador__caja" action="/buscar" method="get" role="search">
-          <input type="hidden" name="zip" value={ubi.zip} />
-          <Icono nombre="buscar" tam={22} clase="buscador__lupa" />
-          <label class="sr-only" for="q-inicio">Qué buscas</label>
-          <input
-            id="q-inicio"
-            name="q"
-            type="search"
-            placeholder="Ej. Plomero, tacos, mecánico en Houston…"
-            autocomplete="off"
-            maxlength="80"
-          />
-          <button class="boton boton--acento buscador__btn" type="submit">
-            <Icono nombre="buscar" tam={18} /><span>Buscar</span>
-          </button>
-        </form>
-
+      <div class="h-hero-ubi">
         <button
           type="button"
-          class="ubicacion-pill"
+          class="h-ubi"
           data-abrir-ubicacion
-          aria-label={`Cambiar ubicación: ${textoUbicacion(ubi)}${ubi.porDefecto ? ' (ubicación por defecto)' : ''}`}
+          aria-label={`Cambiar ubicación: ${ubi.zip}, ${ubi.ciudad}, ${ubi.estado_us}`}
         >
-          <Icono nombre="pin" tam={20} />
-          <span class="ubicacion-pill__texto">{textoPildora(ubi)}</span>
-          <span class="ubicacion-pill__accion">Cambiar</span>
+          <Icono nombre="pin" tam={14} />
+          <span><strong>{ubi.zip}</strong>, {ubi.ciudad}, {ubi.estado_us}</span>
+          <Icono nombre="editar" tam={14} />
         </button>
       </div>
 
-      <Chips categorias={categorias} modo="home" />
+      <h1>¿Qué necesitas hoy<span class="h-q">?</span></h1>
+      <p class="h-lema">{SITIO.lema}</p>
+
+      <form class="h-busca" action="/buscar" method="get" role="search">
+        <input type="hidden" name="zip" value={ubi.zip} />
+        <Icono nombre="buscar" tam={20} />
+        <label class="sr-only" for="q-inicio">Qué buscas</label>
+        <input
+          id="q-inicio"
+          name="q"
+          type="search"
+          placeholder="Ej. tacos, plomero…"
+          autocomplete="off"
+          maxlength="80"
+        />
+        <button class="h-btn-buscar" type="submit">Buscar</button>
+      </form>
     </div>
   </section>
 
-  {destacados.length > 0 && (
-    <section class="bloque" aria-labelledby="t-destacados">
-      <div class="caja">
-        <div class="bloque__cabeza">
-          <h2 class="bloque__titulo" id="t-destacados">Destacados</h2>
-          <span class="nota"><Icono nombre="bombilla" tam={16} /> Pagan por aparecer aquí</span>
-        </div>
-        <div class="rejilla">
-          {destacados.map((n) => <TarjetaNegocio negocio={n} enDestacados={true} />)}
-        </div>
-      </div>
-    </section>
-  )}
+  <div class="caja h-home-pills">
+    <Chips categorias={categorias} modo="home" />
+  </div>
 
-  <section class="bloque" aria-labelledby="t-cerca">
-    <div class="caja">
-      <div class="bloque__cabeza">
-        <h2 class="bloque__titulo" id="t-cerca">{tituloCercanas}</h2>
-        {resultados.total > cercanos.length && (
-          <a class="enlace" href={`/buscar${ubi ? `?zip=${ubi.zip}` : ''}`}>Ver todos</a>
-        )}
-      </div>
+  <section class="caja h-lista" aria-labelledby="t-cerca">
+    <div class="h-lista-cab">
+      <h2 id="t-cerca">Negocios cerca de ti</h2>
+      <span>En {ubi.zip}, a 10 mi · los más recientes</span>
+    </div>
 
-      {cercanos.length > 0 ? (
-        <div class="rejilla">
-          {cercanos.map((n) => <TarjetaNegocio negocio={n} />)}
-        </div>
-      ) : (
-        <div class="vacio">
-          <h3>{totalActivos === 0 ? 'El directorio está arrancando' : 'No hay negocios activos por aquí'}</h3>
-          <p>
-            {totalActivos === 0
-              ? 'Todavía no hay fichas publicadas. Si tienes un negocio, esta es tu oportunidad de aparecer primero.'
-              : 'Prueba con otra categoría, quita filtros o cambia tu ZIP Code.'}
-          </p>
-          <div class="vacio__acciones">
-            <a class="boton boton--acento" href="/crear-ficha">Agregar mi negocio</a>
-            {ubi && (
-              <button type="button" class="boton boton--contorno" data-abrir-ubicacion>Cambiar ubicación</button>
-            )}
+    {resultado.items.length > 0 ? (
+      <div class="h-filas">
+        {resultado.items.map((n) => <TarjetaNegocio negocio={n} />)}
+      </div>
+    ) : (
+      <div class="h-vacio">
+        <div>
+          <p class="h-vacio-kicker">Sin resultados en tu zona</p>
+          <h2>No encontramos negocios en {ubi.zip} ni a 10 mi.</h2>
+          <div class="h-vacio-acciones">
+            <a class="h-btn-pill h-btn-pill--acento" href="/buscar?radio=25">Ampliar a 25 mi</a>
+            <a class="h-btn-pill" href="/buscar?radio=50">Ampliar a 50 mi</a>
           </div>
         </div>
-      )}
-    </div>
-  </section>
-
-  <section class="bloque">
-    <div class="caja">
-      <div class="banda-cta">
-        <div>
-          <h2>¿Tienes un negocio? Tu ficha es gratis.</h2>
-          <p>
-            Publícala en 2 minutos, sin tarjeta de crédito. Aparece cuando alguien busque lo que vendes
-            en tu ZIP Code y recibe llamadas, WhatsApp y mensajes directos.
-          </p>
-        </div>
-        <div class="banda-cta__acciones">
-          <a class="boton boton--maiz" href="/crear-ficha"><Icono nombre="mas" tam={18} /> Agregar mi negocio</a>
-          <a class="boton banda-cta__secundario" href="/para-negocios">Ver planes</a>
+        <div class="h-vacio-comparte">
+          <h3 class="h-vacio-sub">¿Conoces un negocio que sí lo haga?</h3>
+          <p class="h-vacio-txt">Compártele a un amigo o publica tu negocio en 2 minutos.</p>
+          <div class="h-vacio-acciones">
+            <a class="h-btn-pill" href={invitarUrl} target="_blank" rel="noopener">
+              <Icono nombre="whatsapp" tam={16} /> Invitar a un negocio amigo
+            </a>
+            <a class="h-btn-pill" href="/crear-ficha">+ Agregar mi negocio</a>
+          </div>
         </div>
       </div>
-    </div>
+    )}
+
+    <section class="h-banda" aria-label="Para dueños de negocios">
+      <h2>¿Tienes un negocio? Tu ficha es gratis.</h2>
+      <a class="h-btn-pill h-btn-pill--acento" href="/crear-ficha">Agregar mi negocio</a>
+    </section>
   </section>
 </Base>
