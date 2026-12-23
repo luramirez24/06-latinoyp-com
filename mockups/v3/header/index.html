@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Propuestas de header y marca para LatinoYP.com (mockup noindex).">
+<title>LatinoYP · Propuestas de header y marca</title>
+<style>
+  @font-face { font-family: 'Bricolage Grotesque'; src: url('../fuentes/bricolage.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+  @font-face { font-family: 'Figtree'; src: url('../fuentes/figtree.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+  :root { --tinta: #101820; --slate: #3c4a46; --suave: #56655f; --linea: #dcdcd4; --fondo: #f2f2ec; --papel: #fffefa; --verde: #0b5e49; --rojo: #c9243f; --menta: #e3f0ea; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 400 16px/1.6 'Figtree', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 28px); }
+  .top { background: #0f141c; color: #f5f6f2; padding: 14px 0; }
+  .top-in { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; justify-content: space-between; }
+  .top strong { font: 800 15px/1.2 'Bricolage Grotesque', sans-serif; letter-spacing: .01em; }
+  .top span { font-size: 12.5px; color: #a8b4bf; }
+  .hero { padding-top: 40px; padding-bottom: 6px; }
+  h1 { font: 800 clamp(1.8rem, 4.4vw, 3.05rem)/1.06 'Bricolage Grotesque', sans-serif; letter-spacing: -.03em; margin: 0 0 14px; max-width: 24ch; text-wrap: balance; overflow-wrap: break-word; }
+  h1 em { font-style: normal; color: var(--rojo); }
+  .lead { font-size: 1.06rem; color: var(--slate); max-width: 76ch; margin: 0 0 10px; }
+  .note { font-size: .92rem; color: var(--suave); max-width: 82ch; }
+  .note a, .lead a { color: var(--verde); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  h2 { font: 800 clamp(1.4rem, 2.6vw, 1.95rem)/1.1 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; margin: 0 0 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 24px 0 8px; }
+  .card { background: var(--papel); border: 1px solid var(--linea); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .card__shot { position: relative; display: block; border-bottom: 1px solid var(--linea); background: #dfe6df; }
+  .card__shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; }
+  .reco { position: absolute; top: 12px; left: 12px; background: #ffd166; color: #101820; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; }
+  .card__body { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .kicker { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--rojo); }
+  .card h3 { font: 800 1.5rem/1.08 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; margin: 0; }
+  .card p { margin: 0; font-size: .93rem; color: var(--slate); }
+  .card ul { margin: 0; padding-left: 18px; font-size: .88rem; color: var(--slate); display: grid; gap: 4px; }
+  .galeria { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 2px; }
+  .galeria a { display: block; border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; background: #e9ede8; position: relative; }
+  .galeria img { width: 100%; height: auto; aspect-ratio: 390 / 420; object-fit: cover; object-position: top center; transition: transform .2s ease; }
+  .galeria a:hover img { transform: scale(1.03); }
+  .galeria span { display: block; padding: 6px 8px; font-size: 11.5px; font-weight: 700; color: var(--slate); background: var(--papel); border-top: 1px solid var(--linea); }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 8px; background: var(--tinta); color: #f5f6f2; font-size: .82rem; font-weight: 800; text-decoration: none; }
+  .links a.ghost { background: transparent; color: var(--tinta); border: 1px solid var(--linea); }
+  .links a:hover { opacity: .88; }
+  .section { padding-top: 28px; padding-bottom: 26px; }
+  .cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .box { background: var(--papel); border: 1px solid var(--linea); border-radius: 14px; padding: 18px 20px; }
+  .box h3 { margin: 0 0 8px; font: 800 1.08rem/1.25 'Bricolage Grotesque', sans-serif; }
+  .box ul { margin: 0; padding-left: 18px; color: var(--slate); font-size: .92rem; display: grid; gap: 5px; }
+  .box p { margin: 0 0 8px; color: var(--slate); font-size: .93rem; }
+  .box--reco { border-color: #b9d3c8; background: #f2f8f5; }
+  .box--reco h3 { color: var(--verde); }
+  .tabla-scroll { overflow-x: auto; border: 1px solid var(--linea); border-radius: 14px; background: var(--papel); margin-top: 6px; }
+  .tabla-env { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .tabla-env th, .tabla-env td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  .tabla-env th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); background: #f7f7f1; }
+  .tabla-env td:first-child { font-weight: 700; width: 160px; }
+  .pie { padding: 22px 0 48px; color: var(--suave); font-size: .84rem; border-top: 1px solid var(--linea); margin-top: 20px; }
+  @media (max-width: 980px) { .grid3, .cols2 { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in"><strong>LatinoYP · Propuestas de header y marca</strong><span>Ruta v3.1 · logo + buscador + «+ Mi negocio» · mockups noindex</span></div></header>
+
+<main>
+  <section class="hero wrap">
+    <h1>Tres formas de que la marca <em>pese</em> en la cabecera.</h1>
+    <p class="lead">Misma estructura en las tres: <strong>logo · buscador · «+ Mi negocio»</strong>. Fuera «Buscar», «Secciones» y «Para negocios» de la cabecera. La ubicación «77023, Houston, TX ✎» queda sutil arriba a la derecha, solo en la portada. En móvil el buscador es el protagonista del hero y, al bajar, aparece la lupa en la barra fija para abrir la búsqueda a pantalla completa.</p>
+    <p class="note">Abre cada propuesta para probar el <strong>hover</strong> del logo y del CTA, bajar en la página y tocar la lupa. Capturas de cada estado abajo. Las etiquetas de categorías y filtros ya son las acordadas: Restaurante / comida, Taller / Autos, Construcción / Handyman, Servicios, Tiendas, Abierto 24/7 y A domicilio.</p>
+  </section>
+
+  <section class="wrap">
+    <div class="grid3">
+      <article class="card">
+        <a class="card__shot" href="a.html"><img src="capturas/a-1440.jpg" alt="Propuesta A, Placa de ruta: header asfalto con logo Latino, escudo rojo YP y .com, buscador al centro y botón + Mi negocio" width="1440" height="900" loading="lazy"><span class="reco">Mi recomendación</span></a>
+        <div class="card__body">
+          <span class="kicker">Propuesta A</span>
+          <h3>Placa de ruta</h3>
+          <p>El escudo deja de ser un adorno y entra dentro del nombre: <strong>Latino [YP] .com</strong> se lee como una sola marca. Header en asfalto con el filete rojo; el buscador blanco manda al centro y «+ Mi negocio» cierra a la derecha como botón de verdad.</p>
+          <ul>
+            <li><strong>Logo:</strong> escudo rojo con YP integrado al wordmark; .com en menta.</li>
+            <li><strong>Hover:</strong> el escudo se eleva y gira 4°, el .com se enciende; el CTA sube con sombra.</li>
+            <li><strong>Por qué la recomiendo:</strong> es la más coherente con Ruta, la que más peso gana y la que mejor se lee en móvil sin añadir piezas.</li>
+          </ul>
+          <div class="galeria" aria-label="Capturas móviles de la propuesta A">
+            <a href="capturas/a-390.jpg"><img src="capturas/a-390.jpg" alt="A en móvil: logo, botón + Mi negocio, ubicación y buscador en el hero" loading="lazy"><span>Móvil</span></a>
+            <a href="capturas/a-390-scroll.jpg"><img src="capturas/a-390-scroll.jpg" alt="A con scroll: logo, lupa y + Mi negocio en la barra fija" loading="lazy"><span>Scroll: lupa</span></a>
+            <a href="capturas/a-390-busca.jpg"><img src="capturas/a-390-busca.jpg" alt="A con la búsqueda a pantalla completa" loading="lazy"><span>Buscar</span></a>
+          </div>
+          <div class="links"><a href="a.html">Abrir propuesta A</a><a class="ghost" href="capturas/a-1440.jpg">Ver escritorio</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="card__shot" href="b.html"><img src="capturas/b-1440.jpg" alt="Propuesta B, Letra con carácter: header claro con wordmark LatinoYP.com, YP en rojo con línea de ruta y .com en verde" width="1440" height="900" loading="lazy"></a>
+        <div class="card__body">
+          <span class="kicker">Propuesta B</span>
+          <h3>Letra con carácter</h3>
+          <p>Sin escudo ni contenedor: la marca es la palabra. <strong>Latino</strong> en asfalto, <strong>YP</strong> en rojo con una línea de ruta discontinua debajo y <strong>.com</strong> en verde. El header claro aligera la parte superior y hace que el verde del hero pese más.</p>
+          <ul>
+            <li><strong>Logo:</strong> wordmark puro, con la letra como protagonista.</li>
+            <li><strong>Hover:</strong> la línea de ruta se completa de izquierda a derecha; el CTA sube con sombra.</li>
+            <li><strong>Para quién:</strong> si prefieres una marca más editorial y ligera, sin perder contundencia. Pide un punto más de tamaño en móvil para no verse tímida.</li>
+          </ul>
+          <div class="galeria" aria-label="Capturas móviles de la propuesta B">
+            <a href="capturas/b-390.jpg"><img src="capturas/b-390.jpg" alt="B en móvil: header claro con wordmark y botón + Mi negocio" loading="lazy"><span>Móvil</span></a>
+            <a href="capturas/b-390-scroll.jpg"><img src="capturas/b-390-scroll.jpg" alt="B con scroll: wordmark, lupa y + Mi negocio" loading="lazy"><span>Scroll: lupa</span></a>
+            <a href="capturas/b-390-busca.jpg"><img src="capturas/b-390-busca.jpg" alt="B con la búsqueda a pantalla completa" loading="lazy"><span>Buscar</span></a>
+          </div>
+          <div class="links"><a href="b.html">Abrir propuesta B</a><a class="ghost" href="capturas/b-1440.jpg">Ver escritorio</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="card__shot" href="c.html"><img src="capturas/c-1440.jpg" alt="Propuesta C, Isotipo YP: header verde profundo con placa redonda YP y wordmark LatinoYP.com" width="1440" height="900" loading="lazy"></a>
+        <div class="card__body">
+          <span class="kicker">Propuesta C</span>
+          <h3>Isotipo YP</h3>
+          <p>Un monograma <strong>YP</strong> en placa roja tipo app, seguido de <strong>LatinoYP.com</strong> con contraste de pesos: «Latino» en Figtree y «YP» en Bricolage menta. El header verde profundo se separa del hero con el filete rojo.</p>
+          <ul>
+            <li><strong>Logo:</strong> dos piezas, isotipo + wordmark; el isotipo queda listo para favicon, redes y una futura app.</li>
+            <li><strong>Hover:</strong> el isotipo rota 6° y crece; «YP» pasa a blanco.</li>
+            <li><strong>Para quién:</strong> si quieres una marca con monograma fuerte. Pesa más que B y compite un poco con el nombre.</li>
+          </ul>
+          <div class="galeria" aria-label="Capturas móviles de la propuesta C">
+            <a href="capturas/c-390.jpg"><img src="capturas/c-390.jpg" alt="C en móvil: isotipo YP, wordmark y botón + Mi negocio" loading="lazy"><span>Móvil</span></a>
+            <a href="capturas/c-390-scroll.jpg"><img src="capturas/c-390-scroll.jpg" alt="C con scroll: isotipo, lupa y + Mi negocio" loading="lazy"><span>Scroll: lupa</span></a>
+            <a href="capturas/c-390-busca.jpg"><img src="capturas/c-390-busca.jpg" alt="C con la búsqueda a pantalla completa" loading="lazy"><span>Buscar</span></a>
+          </div>
+          <div class="links"><a href="c.html">Abrir propuesta C</a><a class="ghost" href="capturas/c-1440.jpg">Ver escritorio</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2>Qué es igual en las tres (lo que ya decidiste)</h2>
+    <div class="tabla-scroll">
+      <table class="tabla-env">
+        <thead><tr><th>Pieza</th><th>Cómo queda</th></tr></thead>
+        <tbody>
+          <tr><td>Cabecera</td><td>Logo a la izquierda · buscador al centro en escritorio · <strong>«+ Mi negocio»</strong> a la derecha con formato de botón (icono en círculo, hover y sombra). Sin «Buscar», «Secciones» ni «Para negocios».</td></tr>
+          <tr><td>Móvil</td><td>Arriba: logo + «+ Mi negocio». El buscador vive en el hero. Al hacer scroll aparece la <strong>lupa</strong> en la barra fija; al tocarla abre la búsqueda a pantalla completa con búsquedas rápidas y botón cerrar.</td></tr>
+          <tr><td>Ubicación</td><td><strong>«77023, Houston, TX ✎»</strong> muy sutil, arriba a la derecha del hero, solo en la portada. Todo el bloque es clicable y abre el modal de ZIP/GPS.</td></tr>
+          <tr><td>Pastillas</td><td>Restaurante / comida · Taller / Autos · Construcción / Handyman · Servicios · Tiendas · Abierto 24/7 · A domicilio. Envuelven en renglones, nunca scroll horizontal. Sin «Se habla español» ni «Certificado».</td></tr>
+          <tr><td>Listado</td><td>En 77023 y a 10 mi; destacados primero y luego los más recientes. Placa roja de milla y «Ver ficha ›»; la tarjeta decide, la ficha contacta.</td></tr>
+          <tr><td>Migas de pan</td><td>Fuera en todo el sitio; solo un «← Volver a resultados» en la ficha cuando hay contexto.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="cols2">
+      <div class="box box--reco">
+        <h3>Mi orden: A › B › C</h3>
+        <p><strong>A · Placa de ruta</strong> es la que más gana: el nombre se lee completo «LatinoYP.com» con el escudo integrado, pesa en la cabecera y en el móvil, y no añade piezas nuevas. <strong>B</strong> es una gran alternativa si quieres una marca más editorial; <strong>C</strong> deja el isotipo listo para app, pero compite con el nombre.</p>
+        <p>Las tres comparten estructura, comportamiento móvil y CTA: si eliges una, el cambio es el logo y el color de la cabecera, no la navegación.</p>
+      </div>
+      <div class="box">
+        <h3>Qué falta por confirmar después de elegir</h3>
+        <ul>
+          <li>Propuesta de header y marca: A, B, C o mezcla (por ejemplo, header A con logo B).</li>
+          <li>Si «+ Mi negocio» va a la página de alta o primero a planes; y si «Para negocios» queda solo en el pie y en la página de alta.</li>
+          <li>Texto del mensaje prediseñado para «Invitar a un negocio amigo» en el estado sin resultados.</li>
+          <li>Confirmar que «← Volver a resultados» en la ficha se queda como único reemplazo de las migas.</li>
+          <li>Orden de implementación: mockups completos con estas decisiones (portada, buscar, ficha, alta, panel con oportunidades e impulsos) antes de tocar el sitio real.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie"><div class="wrap">Propuestas de header y marca · mockups noindex · no forman parte del build de producción · revisión automática: <code>node mockups/v3/header/capturar.mjs</code> · capturas en <code>mockups/v3/header/capturas/</code>.</div></footer>
+</body>
+</html>
