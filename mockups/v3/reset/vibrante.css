@@ -1,0 +1,43 @@
+/* Vibrante · calor latino contemporáneo · crema + espresso + magenta */
+:root {
+  --fondo: #fbf4ea; --tinta: #1d1720; --tinta-2: #473a44; --suave: #74626c; --linea: #eadccf;
+  --acento: #e22e6d; --acento-osc: #b51f55;
+  --apoyo: #fbe7c6; --apoyo-tinta: #6e4a00; --ok: #0e7a5f; --mal: #9a4b2b;
+  --logo-size: 1.24rem; --logo-size-d: 1.55rem; --logo-com: #e22e6d; --logo-dot: #e22e6d; --logo-acento: #e22e6d;
+  --cab-fondo: rgb(251 244 234 / .95); --cab-borde: 1px solid rgb(29 23 32 / .1); --cab-alto: 60px; --cab-alto-d: 74px;
+  --cab-sombra: 0 14px 30px -22px rgb(29 23 32 / .4);
+  --lema-size: .9rem; --cab-lema-color: #473a44; --busca-alto: 52px;
+  --campo-fondo: #fffdf9; --campo-borde: 1px solid #eadccf; --campo-sombra: 0 18px 36px -26px rgb(29 23 32 / .45);
+  --foco: rgb(226 46 109 / .16);
+  --pastilla-fondo: #fffdf9; --pastilla-borde: #eadccf; --pastilla-tinta: #473a44; --pastilla-ico: #1d1720;
+  --pastilla-hover: #e22e6d; --hover-suave: rgb(29 23 32 / .05);
+  --card-fondo: #fffdf9; --card-borde: 1px solid #eadccf; --card-hover-borde: #e22e6d;
+  --card-sombra: 0 22px 44px -30px rgb(29 23 32 / .45);
+  --card-pad: 16px; --card-pad-d: 18px 20px; --card-titulo: 1.16rem; --card-titulo-d: 1.24rem;
+  --filas-gap: 12px; --filas-gap-d: 16px;
+  --radio-boton: 999px; --radio-m: 999px; --radio-l: 20px; --radio-pill: 999px;
+}
+body { background: var(--fondo); }
+main { background: radial-gradient(46rem 26rem at 88% -12%, rgb(226 46 109 / .1), transparent 62%); }
+.cab { backdrop-filter: blur(10px); }
+.cab-lupa { border-color: var(--linea); border-radius: 999px; }
+.cab-busca { padding: 4px 4px 4px 18px; box-shadow: var(--campo-sombra); }
+.cab-busca .btn-buscar { border-radius: 999px; padding: 0 20px; }
+.cta { padding: 0 16px; }
+.hero { padding-bottom: 26px; }
+.hero h1 { letter-spacing: -0.05em; line-height: .98; max-width: 16ch; }
+.hero-busca { padding: 5px 5px 5px 20px; }
+.hero-busca .btn-buscar { padding: 0 22px; }
+.pastillas { padding-top: 18px; gap: 6px; }
+.pastilla { padding: 8px 11px; font-size: .8rem; }
+.t:hover { transform: translateY(-2px); }
+.t-dist strong { color: var(--acento); font-size: 1.62rem; letter-spacing: -0.05em; }
+.t-dist span { font-weight: 600; }
+.t-dest { font-size: .82rem; }
+.t-ver { color: var(--acento); }
+.etq { background: #f4e8dc; }
+.etq-apoyo { background: var(--apoyo); }
+@media (min-width: 900px) {
+  .dir-vibrante .hero h1 { font-size: clamp(3rem, 4.8vw, 4.2rem); }
+  .cab-in { gap: 24px; }
+}

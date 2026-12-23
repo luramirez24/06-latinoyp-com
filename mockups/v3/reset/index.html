@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Reinicio visual de LatinoYP.com: tres direcciones de diseño desde cero sobre la estructura ya acordada (mockups noindex).">
+<title>LatinoYP · Reinicio visual · 3 direcciones</title>
+<style>
+  @font-face { font-family: 'Bricolage Grotesque'; src: url('../fuentes/bricolage.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+  @font-face { font-family: 'Figtree'; src: url('../fuentes/figtree.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+  @font-face { font-family: 'Mono'; src: local('Consolas'); }
+  :root { --tinta: #15171a; --slate: #3c444a; --suave: #5f686f; --linea: #dbdbd4; --fondo: #f1f1eb; --papel: #fffefa; --acento: #d9431d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 400 16px/1.6 'Figtree', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  .wrap { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 28px); }
+  .top { background: #131619; color: #f4f5f4; padding: 14px 0; }
+  .top-in { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; justify-content: space-between; }
+  .top strong { font: 800 15px/1.2 'Bricolage Grotesque', sans-serif; letter-spacing: .01em; }
+  .top span { font-size: 12.5px; color: #a8b4bf; }
+  .hero { padding-top: 42px; padding-bottom: 6px; }
+  h1 { font: 800 clamp(1.85rem, 4.4vw, 3.1rem)/1.05 'Bricolage Grotesque', sans-serif; letter-spacing: -.035em; margin: 0 0 14px; max-width: 24ch; text-wrap: balance; overflow-wrap: break-word; }
+  h1 em { font-style: normal; color: var(--acento); }
+  .lead { font-size: 1.06rem; color: var(--slate); max-width: 82ch; margin: 0 0 10px; }
+  .note { font-size: .92rem; color: var(--suave); max-width: 86ch; }
+  .note a, .lead a { color: #1c39c8; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  h2 { font: 800 clamp(1.4rem, 2.6vw, 1.95rem)/1.1 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; margin: 0 0 14px; }
+  .reglas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+  .regla { background: var(--papel); border: 1px solid var(--linea); border-radius: 14px; padding: 14px 16px; }
+  .regla strong { display: block; font: 800 .95rem/1.25 'Bricolage Grotesque', sans-serif; margin-bottom: 4px; }
+  .regla p { margin: 0; font-size: .88rem; color: var(--slate); line-height: 1.5; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 26px 0 8px; }
+  .card { background: var(--papel); border: 1px solid var(--linea); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .card__shot { position: relative; display: block; border-bottom: 1px solid var(--linea); background: #e3e5e0; }
+  .card__shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; }
+  .card__body { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .kicker { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--acento); }
+  .card h3 { font: 800 1.55rem/1.05 'Bricolage Grotesque', sans-serif; letter-spacing: -.025em; margin: 0; }
+  .card p { margin: 0; font-size: .93rem; color: var(--slate); }
+  .card ul { margin: 0; padding-left: 18px; font-size: .88rem; color: var(--slate); display: grid; gap: 5px; }
+  .swatches { display: flex; gap: 6px; align-items: center; }
+  .swatches i { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgb(0 0 0 / .14); display: inline-block; }
+  .voz { font-size: .8rem; color: var(--suave); }
+  .estados { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 2px; }
+  .estados a { display: block; border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; background: #e9ebe6; }
+  .estados a:first-child { grid-column: 1 / -1; }
+  .estados img { width: 100%; height: auto; aspect-ratio: 390 / 430; object-fit: cover; object-position: top center; transition: transform .2s ease; }
+  .estados a:first-child img { aspect-ratio: 16 / 9; }
+  .estados a:hover img { transform: scale(1.02); }
+  .estados span { display: block; padding: 6px 8px; font-size: 11.5px; font-weight: 700; color: var(--slate); background: var(--papel); border-top: 1px solid var(--linea); }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 8px; background: var(--tinta); color: #f5f6f4; font-size: .82rem; font-weight: 800; text-decoration: none; }
+  .links a.ghost { background: transparent; color: var(--tinta); border: 1px solid var(--linea); }
+  .links a:hover { opacity: .88; }
+  .section { padding-top: 30px; padding-bottom: 26px; }
+  .tabla-scroll { overflow-x: auto; border: 1px solid var(--linea); border-radius: 14px; background: var(--papel); margin-top: 6px; }
+  .tabla-env { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .tabla-env th, .tabla-env td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  .tabla-env th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); background: #f7f7f1; }
+  .tabla-env td:first-child { font-weight: 700; width: 150px; }
+  .box { background: var(--papel); border: 1px solid var(--linea); border-radius: 14px; padding: 18px 20px; }
+  .box h3 { margin: 0 0 8px; font: 800 1.08rem/1.25 'Bricolage Grotesque', sans-serif; }
+  .box ul { margin: 0; padding-left: 18px; color: var(--slate); font-size: .92rem; display: grid; gap: 5px; }
+  .cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .pie { padding: 22px 0 48px; color: var(--suave); font-size: .84rem; border-top: 1px solid var(--linea); margin-top: 20px; }
+  @media (max-width: 1000px) { .grid3, .reglas, .cols2 { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in"><strong>LatinoYP · Reinicio visual</strong><span>Ronda 3 · 3 direcciones desde cero sobre la estructura ya acordada · mockups noindex</span></div></header>
+
+<main>
+  <section class="hero wrap">
+    <h1>La estructura ya está. Ahora el diseño empieza <em>de cero.</em></h1>
+    <p class="lead">El problema no era el color: era que el diseño hablaba en convenciones de directorio (tarjetas enmarcadas, platos de milla, chips con borde negro, verde y rojo juntos) y en motivos de carretera. La estructura se queda —logo · lema · «+ Mi negocio», buscador al hacer scroll, «¿Qué necesitas hoy?», ubicación, pastillas, listado a 10 mi— y aquí hay tres mundos visuales pensados cada uno desde su propia idea, sin relleno.</p>
+    <div class="reglas">
+      <div class="regla"><strong>Un acento, no una fiesta</strong><p>Un solo color de acción por dirección; el 90&nbsp;% es papel, tinta y un neutro. Fuera el verde+rojo navideño y fuera el amarillo de directorio.</p></div>
+      <div class="regla"><strong>La jerarquía es tamaño y peso</strong><p>400–500 para cuerpo y meta, 600 para énfasis, 700 para títulos y 800 solo para el H1, el logo y la distancia. Si todo es negrita, nada destaca.</p></div>
+      <div class="regla"><strong>Sin disfraz ni cliché</strong><p>Nada de escudos, placas de milla, caminitos, papel picado, sombreros ni sepia. La marca es la palabra LatinoYP.com; el carácter sale de la tipografía.</p></div>
+      <div class="regla"><strong>Móvil primero de verdad</strong><p>Una columna, toques de 44 px, pastillas que se envuelven, búsqueda a pantalla completa al bajar y una lista que se recorre con el pulgar sin ruido.</p></div>
+      <div class="regla"><strong>Cada elemento trabaja</strong><p>Si una línea, un color o un adorno no ayudan a decidir o a tocar, se va. Sin sombras decorativas ni marcos gruesos.</p></div>
+      <div class="regla"><strong>Rápido y barato</strong><p>Dos fuentes, sin imágenes decorativas, CSS y SVG ligeros. El diseño se sostiene en tipografía y espacio, no en efectos.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="grid3">
+      <article class="card">
+        <a class="card__shot" href="faro.html"><img src="capturas/faro-1440.jpg" alt="Dirección Faro: papel frío, azul tinta y naranja teja; buscador con botón naranja y tarjetas blancas con distancia en azul" width="1440" height="900" loading="lazy"></a>
+        <div class="card__body">
+          <span class="kicker">Dirección 1</span>
+          <h3>Faro</h3>
+          <p><strong>Claridad cálida.</strong> Papel frío, azul tinta para todo lo estructural y un naranja teja que solo aparece cuando hay que actuar. Es la más luminosa y confiable; el aire hace el trabajo y la distancia es un número grande en azul, sin placa ni escudo.</p>
+          <div class="swatches" aria-label="Paleta Faro"><i style="background:#f5f4ef"></i><i style="background:#0e2238"></i><i style="background:#f2542d"></i><i style="background:#dce2e7"></i></div>
+          <div class="voz"><strong>Bricolage Grotesque</strong> + <strong>Figtree</strong> · tarjetas de 1 px, radio 16 · botones 10</div>
+          <ul>
+            <li><strong>Por qué no cae en lo que rechazas:</strong> sin verde+rojo, sin amarillo, sin placas; un solo acento y el resto papel y tinta.</li>
+            <li><strong>Elige esta si:</strong> quieres la opción más luminosa y de confianza, fácil de extender a Buscar, Ficha y Panel sin riesgo.</li>
+          </ul>
+          <div class="estados" aria-label="Estados de Faro">
+            <a href="capturas/faro-1440-scroll.jpg"><img src="capturas/faro-1440-scroll.jpg" alt="Faro con scroll: el lema se vuelve buscador" loading="lazy"><span>Escritorio con scroll: lema → buscador</span></a>
+            <a href="capturas/faro-390.jpg"><img src="capturas/faro-390.jpg" alt="Faro en móvil" loading="lazy"><span>Móvil arriba</span></a>
+            <a href="capturas/faro-390-scroll.jpg"><img src="capturas/faro-390-scroll.jpg" alt="Faro en móvil con scroll: lupa" loading="lazy"><span>Scroll: lupa</span></a>
+            <a href="capturas/faro-390-busca.jpg"><img src="capturas/faro-390-busca.jpg" alt="Faro con búsqueda a pantalla completa" loading="lazy"><span>Búsqueda</span></a>
+          </div>
+          <div class="links"><a href="faro.html">Abrir Faro</a><a class="ghost" href="capturas/faro-1440.jpg">Ver escritorio</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="card__shot" href="indice.html"><img src="capturas/indice-1440.jpg" alt="Dirección Índice: tinta y papel con acento cobalto, listado en filas con reglas finas y datos en monoespaciada" width="1440" height="900" loading="lazy"></a>
+        <div class="card__body">
+          <span class="kicker">Dirección 2</span>
+          <h3>Índice</h3>
+          <p><strong>Herramienta rápida.</strong> Tinta y papel; el cobalto marca solo lo accionable y los datos (millas, precio, meta) van en monoespaciada. El listado es una tabla de filas con reglas finas, no tarjetas: se lee como un índice bien hecho y se siente inmediato.</p>
+          <div class="swatches" aria-label="Paleta Índice"><i style="background:#f7f6f2"></i><i style="background:#111315"></i><i style="background:#2747f5"></i><i style="background:#d9d7cf"></i></div>
+          <div class="voz"><strong>Figtree</strong> 400–700 + <strong>monoespaciada</strong> para datos · Bricolage solo en el logo · radios 4–6</div>
+          <ul>
+            <li><strong>Por qué no cae en lo que rechazas:</strong> sin tarjetas, sin sombras ni colores festivos; el azul no es amarillo ni navideño; parece herramienta, no directorio de los 90.</li>
+            <li><strong>Elige esta si:</strong> quieres la sensación más ágil y funcional, y la más barata de mantener, cargar y extender.</li>
+          </ul>
+          <div class="estados" aria-label="Estados de Índice">
+            <a href="capturas/indice-1440-scroll.jpg"><img src="capturas/indice-1440-scroll.jpg" alt="Índice con scroll: el lema se vuelve buscador" loading="lazy"><span>Escritorio con scroll: lema → buscador</span></a>
+            <a href="capturas/indice-390.jpg"><img src="capturas/indice-390.jpg" alt="Índice en móvil" loading="lazy"><span>Móvil arriba</span></a>
+            <a href="capturas/indice-390-scroll.jpg"><img src="capturas/indice-390-scroll.jpg" alt="Índice en móvil con scroll: lupa" loading="lazy"><span>Scroll: lupa</span></a>
+            <a href="capturas/indice-390-busca.jpg"><img src="capturas/indice-390-busca.jpg" alt="Índice con búsqueda a pantalla completa" loading="lazy"><span>Búsqueda</span></a>
+          </div>
+          <div class="links"><a href="indice.html">Abrir Índice</a><a class="ghost" href="capturas/indice-1440.jpg">Ver escritorio</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="card__shot" href="vibrante.html"><img src="capturas/vibrante-1440.jpg" alt="Dirección Vibrante: crema, espresso y magenta; buscador tipo píldora y tarjetas cálidas con distancia en magenta" width="1440" height="900" loading="lazy"></a>
+        <div class="card__body">
+          <span class="kicker">Dirección 3</span>
+          <h3>Vibrante</h3>
+          <p><strong>Calor latino contemporáneo.</strong> Crema, espresso y un magenta que se usa con intención; radios redondos, tipografía expresiva y un buscador en forma de píldora que invita a tocar. La distancia vuelve a ser protagonista, pero como dato en color, no como placa.</p>
+          <div class="swatches" aria-label="Paleta Vibrante"><i style="background:#fbf4ea"></i><i style="background:#1d1720"></i><i style="background:#e22e6d"></i><i style="background:#eadccf"></i></div>
+          <div class="voz"><strong>Bricolage Grotesque</strong> + <strong>Figtree</strong> · tarjetas de radio 20 · botones y buscador en píldora</div>
+          <ul>
+            <li><strong>Por qué no cae en lo que rechazas:</strong> sin verde+rojo, sin papel picado, sin sombreros ni sepia; el calor viene del color y la tipografía, no del cliché.</li>
+            <li><strong>Elige esta si:</strong> quieres una marca con más personalidad y calidez humana sin sacrificar utilidad ni velocidad.</li>
+          </ul>
+          <div class="estados" aria-label="Estados de Vibrante">
+            <a href="capturas/vibrante-1440-scroll.jpg"><img src="capturas/vibrante-1440-scroll.jpg" alt="Vibrante con scroll: el lema se vuelve buscador" loading="lazy"><span>Escritorio con scroll: lema → buscador</span></a>
+            <a href="capturas/vibrante-390.jpg"><img src="capturas/vibrante-390.jpg" alt="Vibrante en móvil" loading="lazy"><span>Móvil arriba</span></a>
+            <a href="capturas/vibrante-390-scroll.jpg"><img src="capturas/vibrante-390-scroll.jpg" alt="Vibrante en móvil con scroll: lupa" loading="lazy"><span>Scroll: lupa</span></a>
+            <a href="capturas/vibrante-390-busca.jpg"><img src="capturas/vibrante-390-busca.jpg" alt="Vibrante con búsqueda a pantalla completa" loading="lazy"><span>Búsqueda</span></a>
+          </div>
+          <div class="links"><a href="vibrante.html">Abrir Vibrante</a><a class="ghost" href="capturas/vibrante-1440.jpg">Ver escritorio</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2>Comparación rápida</h2>
+    <div class="tabla-scroll">
+      <table class="tabla-env">
+        <thead><tr><th>Eje</th><th>Faro</th><th>Índice</th><th>Vibrante</th></tr></thead>
+        <tbody>
+          <tr><td>Acento</td><td>Naranja teja sobre azul tinta</td><td>Cobalto sobre negro y papel</td><td>Magenta sobre espresso y crema</td></tr>
+          <tr><td>Tipografía</td><td>Bricolage en titulares y nombres; Figtree en datos</td><td>Figtree en todo; monoespaciada en datos; Bricolage solo en logo</td><td>Bricolage expresivo; Figtree en cuerpo y meta</td></tr>
+          <tr><td>Listado</td><td>Tarjetas blancas con borde de 1 px y aire</td><td>Tabla de filas con reglas finas; 2 columnas con divisor</td><td>Tarjetas cálidas de radio 20 con sombra suave al hover</td></tr>
+          <tr><td>Sensación</td><td>Luminosa, confiable, limpia</td><td>Rápida, precisa, herramienta</td><td>Cálida, humana, con carácter</td></tr>
+          <tr><td>Riesgo</td><td>Puede sentirse “correcta” si se descuida el detalle</td><td>Más fría; el cobalto pide disciplina en Ficha y Panel</td><td>El magenta pide moderación: acento, no protagonista</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="cols2">
+      <div class="box">
+        <h3>Lo que sí se queda (estructura y reglas)</h3>
+        <ul>
+          <li>Cabecera: logo · «De latinos para latinos en EE. UU.» · «+ Mi negocio»; al scroll, el lema se vuelve buscador y en móvil aparece la lupa → búsqueda a pantalla completa.</li>
+          <li>Hero con «¿Qué necesitas hoy?» y buscador debajo; ubicación «77023, Houston, TX ✎» sutil arriba a la derecha, solo en portada.</li>
+          <li>Pastillas: Restaurante / comida, Taller / Autos, Construcción / Handyman, Servicios, Tiendas, Abierto 24/7, A domicilio. Se envuelven; sin «Se habla español» ni «Certificado».</li>
+          <li>Listado: en 77023 y a 10 mi; destacados primero (con «pagan por aparecer aquí») y luego los más recientes; la tarjeta decide, la ficha contacta.</li>
+          <li>Migas de pan fuera; en la ficha queda «← Volver a resultados». Impulsos 5/$5, 10/$10 y Destacado $29/mes; oportunidades de negocio en el panel.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Qué sigue</h3>
+        <ul>
+          <li>Elegir una dirección (o una mezcla concreta: por ejemplo tipografía de Faro con lista de Índice).</li>
+          <li>Llevar la elegida a las cuatro pantallas —Portada, Buscar, Ficha y Alta— más el Panel del dueño, con las decisiones de hoy ya aplicadas.</li>
+          <li>Revisión de accesibilidad, contraste, foco y táctil (44 px) en 320–1440 px.</li>
+          <li>Con el visto bueno, portar al sitio real y desplegar.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie"><div class="wrap">Reinicio visual · mockups noindex · no forman parte del build de producción · revisión automática: <code>node mockups/v3/reset/capturar.mjs</code> · capturas en <code>mockups/v3/reset/capturas/</code>.</div></footer>
+</body>
+</html>
