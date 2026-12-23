@@ -231,3 +231,29 @@ body.pag-ficha { padding-bottom: 96px; }
   .p-impulsos { border-top: 0; padding-top: 0; border-left: 1px solid #f0e4d8; padding-left: 26px; }
   .panel-cols { grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr); gap: 14px; }
 }
+
+/* ---------- Ajustes de flujo: requeridos, contador, fotos y atributos en ficha ---------- */
+.req { color: var(--acento); }
+.ayuda--req { margin: 0 0 2px; }
+.campo-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.contador { font-family: var(--mono); font-size: 0.68rem; color: var(--suave); }
+.campo-titulo { font: 600 0.84rem/1.2 var(--texto); color: var(--tinta); }
+.opcional { font-weight: 500; color: var(--suave); }
+.slots-fotos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+.slot-foto { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; aspect-ratio: 4 / 3; border-radius: 14px; border: 1.5px dashed #d6c2b1; background: #fbf4ea; color: #7b6656; font: 600 0.8rem/1.2 var(--texto); text-align: center; cursor: pointer; background-size: cover; background-position: center; overflow: hidden; transition: border-color 0.15s ease; }
+.slot-foto:hover { border-color: var(--acento); }
+.slot-foto input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.slot-foto:focus-within { outline: 3px solid var(--acento); outline-offset: 2px; }
+.slot-mas { font: 500 1.3rem/1 var(--texto); color: var(--acento); }
+.slot-foto.con-foto { border-style: solid; border-color: var(--acento); color: #fff; }
+.slot-foto.con-foto .slot-mas { display: none; }
+.slot-foto.con-foto .slot-txt { background: rgb(29 23 32 / 0.72); border-radius: 999px; padding: 3px 9px; font-size: 0.72rem; color: #fff; }
+@media (min-width: 620px) { .slots-fotos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.f-atributos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.f-atributos .etq { background: #fbf4ea; }
+.f-contacto .f-atributos { margin-bottom: 2px; }
+@media (min-width: 960px) { .f-atributos--movil { display: none; } }
+
+.f-sellos .f-atributos--movil { display: contents; }
+@media (min-width: 960px) { .f-sellos .f-atributos--movil { display: none; } }
+

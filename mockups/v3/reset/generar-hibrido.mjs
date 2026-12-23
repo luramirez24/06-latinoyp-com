@@ -17,6 +17,7 @@ const TRAZOS = {
   x: '<path d="m6 6 12 12M18 6 6 18"/>',
   reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
   camion: '<path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/>',
+  cita: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="m9 15 2 2 4-4"/>',
   comida: '<path d="M7 3v7a2 2 0 0 0 4 0V3"/><path d="M9 10v11"/><path d="M17 3c-2 2-2 5 0 7v11"/>',
   taller: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5 2.5-2.5Z"/>',
   construccion: '<path d="M14.5 3.5 20.5 9.5 18 12 12 6z"/><path d="m11 7 6 6-8.5 8.5H5v-3.5L11 7Z"/>',
@@ -43,17 +44,18 @@ const PILLS = [
   ['construccion', 'Construcción / Handyman', true],
   ['servicios', 'Servicios', true],
   ['tienda', 'Tiendas', true],
-  ['reloj', 'Abierto 24/7', false],
   ['camion', 'A domicilio', false],
+  ['reloj', 'Abierto 24/7', false],
+  ['cita', 'Previa cita', false],
 ];
 
 const NEG = [
   { nombre: 'Taquería El Sol de Houston', cat: 'Restaurante / comida', dist: '0.8', precio: 'Desde $12', abierto: true, domicilio: true, apoyo: true, dest: true, desc: 'Tacos al pastor, quesabirria y antojitos.' },
   { nombre: 'Panadería La Espiga de Oro', cat: 'Restaurante / comida', dist: '1.1', precio: 'Desde $8', abierto: true, apoyo: true, desc: 'Pan dulce, pasteles por encargo y bolillos.' },
-  { nombre: 'Taller y Frenos Rápido', cat: 'Taller / Autos', dist: '2.1', precio: 'Desde $45', abierto: true, desc: 'Llantas, alineación, balanceo y frenos.' },
-  { nombre: 'Abarrotes La Mexicana', cat: 'Tiendas', dist: '0.9', precio: 'Desde $5', abierto: true, desc: 'Abarrotes, tortillas a mano y cremería.' },
+  { nombre: 'Taller y Frenos Rápido', cat: 'Taller / Autos', dist: '2.1', precio: 'Desde $45', abierto: true, cita: true, desc: 'Llantas, alineación, balanceo y frenos.' },
+  { nombre: 'Abarrotes La Mexicana', cat: 'Tiendas', dist: '0.9', precio: 'Desde $5', abierto: true, veinticuatro: true, desc: 'Abarrotes, tortillas a mano y cremería.' },
   { nombre: 'Handyman Los Compadres', cat: 'Construcción / Handyman', dist: '3.4', precio: 'Desde $75', abierto: false, domicilio: true, desc: 'Plomería menor, electricidad y reparaciones.' },
-  { nombre: 'Salón de Belleza Flor de Mayo', cat: 'Servicios', dist: '1.8', precio: 'Desde $35', abierto: true, desc: 'Uñas, corte, tinte y peinados.' },
+  { nombre: 'Salón de Belleza Flor de Mayo', cat: 'Servicios', dist: '1.8', precio: 'Desde $35', abierto: true, cita: true, desc: 'Uñas, corte, tinte y peinados.' },
 ];
 
 const RESULTADOS = [
@@ -71,7 +73,7 @@ function tarjeta(n) {
   <div class="t-cab"><h3><a href="ficha.html">${n.nombre}</a></h3><div class="t-dist" aria-label="A ${n.dist} millas"><strong>${n.dist}</strong><span>mi</span></div></div>
   <p class="t-meta">${n.dest ? '<span class="t-dest">Destacado · pagan por aparecer aquí</span>' : ''}<span>${n.cat}</span><span class="t-precio">${n.precio}</span></p>
   <p class="t-desc">${n.desc}</p>
-  <p class="t-pie">${n.abierto ? '<span class="abierto"><i></i>Abierto ahora</span>' : '<span class="cerrado"><i></i>Cerrado</span>'}${n.domicilio ? '<span class="etq">A domicilio</span>' : ''}${n.apoyo ? `<span class="etq etq-apoyo">${copa}<span>Apoya la comunidad</span></span>` : ''}<span class="t-ver">Ver ficha ${ico('flecha', 15)}</span></p>
+  <p class="t-pie">${n.veinticuatro ? '<span class="abierto"><i></i>Abierto 24/7</span>' : n.abierto ? '<span class="abierto"><i></i>Abierto ahora</span>' : '<span class="cerrado"><i></i>Cerrado</span>'}${n.domicilio ? '<span class="etq">A domicilio</span>' : ''}${n.cita ? '<span class="etq">Previa cita</span>' : ''}${n.apoyo ? `<span class="etq etq-apoyo">${copa}<span>Solidario</span></span>` : ''}<span class="t-ver">Ver ficha ${ico('flecha', 15)}</span></p>
 </article>`;
 }
 
@@ -252,8 +254,8 @@ const ficha = documento('ficha', 'Taquería El Sol de Houston · LatinoYP.com', 
   </header>
   <div class="f-sellos">
     <span class="f-dest">Destacado · pagan por aparecer aquí</span>
-    <span class="etq etq-apoyo">${copa}<span>Apoya la comunidad</span></span>
-    <span class="etq">A domicilio</span>
+    <span class="etq etq-apoyo">${copa}<span>Solidario</span></span>
+    <span class="f-atributos f-atributos--movil"><span class="etq">A domicilio</span></span>
   </div>
   <div class="f-grid">
     <article class="f-main">
@@ -277,6 +279,7 @@ const ficha = documento('ficha', 'Taquería El Sol de Houston · LatinoYP.com', 
       <p class="f-reporte">¿Datos incorrectos? <a href="mailto:soporte@latinoyp.com">Repórtalos aquí</a>.</p>
     </article>
     <aside class="f-contacto" aria-label="Contacto">
+      <div class="f-atributos"><span class="etq">A domicilio</span></div>
       <h2>Contacto</h2>
       <a class="btn-contacto btn-wa" href="https://wa.me/17135550101">${ico('whatsapp', 20)} WhatsApp</a>
       <a class="btn-contacto btn-llamar" href="tel:+17135550101">${ico('telefono', 18)} Llamar (713) 555-0101</a>
@@ -312,7 +315,7 @@ const alta = documento('alta', 'Agrega tu negocio gratis · LatinoYP.com', 'Alta
       <div class="campo">
         <label for="a-correo">Correo electrónico</label>
         <input id="a-correo" name="correo" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
-        <p class="ayuda">Te enviamos un código de 6 dígitos. Si ya tienes una ficha con este correo, la nueva se suma a tu cuenta.</p>
+        <p class="ayuda">Te enviamos un código de 6 dígitos; si no lo ves, revisa spam o promociones. Si ya tienes una ficha con este correo, la nueva se suma a tu cuenta.</p>
       </div>
       <button class="cta-enviar" type="submit">Enviar código</button>
       <p class="ayuda">¿Ya tienes cuenta? <a href="#">Entra aquí</a>.</p>
@@ -335,7 +338,7 @@ const altaCodigo = documento('alta', 'Verifica tu correo · LatinoYP.com', 'Veri
       <div class="campo">
         <label for="a-codigo">Código de 6 dígitos</label>
         <input class="codigo" id="a-codigo" name="codigo" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="482913">
-        <p class="ayuda">Código de demostración: 482913. En el sitio real llega a tu correo.</p>
+        <p class="ayuda">Código de demostración: 482913. En el sitio real llega a tu correo; si no lo ves, revisa spam o promociones.</p>
       </div>
       <button class="cta-enviar" type="submit">Verificar código</button>
       <p class="ayuda"><a href="alta.html">Cambiar correo</a> · <a href="#">Reenviar código</a></p>
@@ -354,18 +357,19 @@ const altaNegocio = documento('alta', 'Datos de tu negocio · LatinoYP.com', 'Fo
   <p class="alta-sub">Así se verá tu ficha. Puedes editar todo después.</p>
   <div class="alta-grid">
     <form class="alta-form" action="alta-listo.html" method="get">
+      <p class="ayuda ayuda--req">Los campos con <span class="req">*</span> son obligatorios.</p>
       <div class="campo">
-        <label for="n-nombre">Nombre del negocio</label>
-        <input id="n-nombre" name="nombre" type="text" value="Taquería El Sol de Houston">
+        <label for="n-nombre">Nombre del negocio <span class="req">*</span></label>
+        <input id="n-nombre" name="nombre" type="text" required value="Taquería El Sol de Houston">
       </div>
       <div class="campos-dos">
         <div class="campo">
-          <label for="n-cat">Categoría</label>
-          <select id="n-cat" name="categoria"><option>Restaurante / comida</option><option>Taller / Autos</option><option>Construcción / Handyman</option><option>Servicios</option><option>Tiendas</option></select>
+          <label for="n-cat">Categoría <span class="req">*</span></label>
+          <select id="n-cat" name="categoria" required><option>Restaurante / comida</option><option>Taller / Autos</option><option>Construcción / Handyman</option><option>Servicios</option><option>Tiendas</option></select>
         </div>
         <div class="campo">
-          <label for="n-tel">Teléfono</label>
-          <input id="n-tel" name="telefono" type="tel" value="(713) 555-0101">
+          <label for="n-tel">Teléfono <span class="req">*</span></label>
+          <input id="n-tel" name="telefono" type="tel" required value="(713) 555-0101">
         </div>
       </div>
       <div class="campos-dos">
@@ -381,9 +385,14 @@ const altaNegocio = documento('alta', 'Datos de tu negocio · LatinoYP.com', 'Fo
         </div>
       </div>
       <div class="campo">
-        <label for="n-desc">Descripción corta</label>
-        <textarea id="n-desc" name="descripcion" maxlength="280">Tacos al pastor, quesabirria y antojitos.</textarea>
-        <p class="ayuda">Una línea: lo que más vendes o haces.</p>
+        <div class="campo-cab"><label for="n-desc">Descripción corta <span class="req">*</span></label><span class="contador" data-contador>0/280</span></div>
+        <textarea id="n-desc" name="descripcion" required minlength="20" maxlength="280">Tacos al pastor, quesabirria y antojitos.</textarea>
+        <p class="ayuda">De 20 a 280 caracteres. Una línea: lo que más vendes o haces.</p>
+      </div>
+      <div class="campo">
+        <label for="n-sobre">Cuenta más de tu negocio (opcional)</label>
+        <textarea id="n-sobre" name="sobre" maxlength="1200" rows="3">Taquería familiar del East End. Especialidad: pastor al trompo y quesabirria. Aceptamos efectivo y tarjeta.</textarea>
+        <p class="ayuda">Hasta 1200 caracteres. Se muestra en «Quiénes somos».</p>
       </div>
       <div class="campos-dos">
         <div class="campo">
@@ -392,14 +401,26 @@ const altaNegocio = documento('alta', 'Datos de tu negocio · LatinoYP.com', 'Fo
           <p class="ayuda">Si la pones, tus clientes verán «Cómo llegar».</p>
         </div>
         <div class="campo">
-          <label for="n-zip">Código postal</label>
-          <input id="n-zip" name="zip" type="text" inputmode="numeric" maxlength="5" value="77023">
-          <p class="ayuda">77023 · Houston, TX</p>
+          <label for="n-zip">Código postal (ZIP) <span class="req">*</span></label>
+          <input id="n-zip" name="zip" type="text" inputmode="numeric" maxlength="5" required value="77023">
+          <p class="ayuda">77023 · Houston, TX. Con tu ZIP ordenamos por cercanía (millas).</p>
         </div>
       </div>
       <div class="marcas">
         <label class="marca"><input type="checkbox" name="domicilio" checked> A domicilio</label>
         <label class="marca"><input type="checkbox" name="veinticuatro"> Abierto 24/7</label>
+        <label class="marca"><input type="checkbox" name="cita"> Previa cita</label>
+      </div>
+      <div class="campo">
+        <p class="campo-titulo">Logo y fotos <span class="opcional">(opcional)</span></p>
+        <p class="ayuda">Toca un espacio para elegir una imagen. Se convierte a WebP en tu dispositivo (logo hasta 512 px, fotos hasta 1600 px) antes de subirla. Puedes cambiarlas después.</p>
+        <div class="slots-fotos">
+          <label class="slot-foto"><input type="file" accept="image/webp,image/jpeg,image/png" data-slot><span class="slot-mas" aria-hidden="true">+</span><span class="slot-txt">Logo</span></label>
+          <label class="slot-foto"><input type="file" accept="image/webp,image/jpeg,image/png" data-slot><span class="slot-mas" aria-hidden="true">+</span><span class="slot-txt">Foto 1</span></label>
+          <label class="slot-foto"><input type="file" accept="image/webp,image/jpeg,image/png" data-slot><span class="slot-mas" aria-hidden="true">+</span><span class="slot-txt">Foto 2</span></label>
+          <label class="slot-foto"><input type="file" accept="image/webp,image/jpeg,image/png" data-slot><span class="slot-mas" aria-hidden="true">+</span><span class="slot-txt">Foto 3</span></label>
+        </div>
+        <p class="ayuda">Hasta 6 fotos en total; las demás se agregan desde tu panel.</p>
       </div>
       <div class="alta-acciones">
         <button class="cta-enviar" type="submit">Publicar mi negocio</button>
@@ -408,12 +429,31 @@ const altaNegocio = documento('alta', 'Datos de tu negocio · LatinoYP.com', 'Fo
     </form>
   </div>
   <p class="fin wrap">Alta · Paso 2 de 3 · mockup noindex · datos de ejemplo precargados</p>
-</main>`);
+</main>
+<script>
+(function () {
+  var desc = document.getElementById('n-desc');
+  var cont = document.querySelector('[data-contador]');
+  function pintar() { if (desc && cont) cont.textContent = desc.value.length + '/280'; }
+  if (desc) { desc.addEventListener('input', pintar); pintar(); }
+  document.querySelectorAll('[data-slot]').forEach(function (inp) {
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var slot = inp.closest('.slot-foto');
+      slot.style.backgroundImage = 'url("' + URL.createObjectURL(f) + '")';
+      slot.classList.add('con-foto');
+      var t = slot.querySelector('.slot-txt');
+      if (t) t.textContent = 'Listo';
+    });
+  });
+})();
+</script>`);
 
 /* ------------------------------ Alta · paso 3 (publicada) ------------------------------ */
 const PUBLICADA = { ...NEG[0], dest: false, apoyo: false };
 
-const altaListo = documento('alta-listo', 'Tu ficha ya está publicada · LatinoYP.com', 'Ficha publicada y apoyo comunitario opcional en LatinoYP.com (mockup noindex).', `<main class="wrap pagina-listo">
+const altaListo = documento('alta-listo', 'Tu ficha ya está publicada · LatinoYP.com', 'Ficha publicada y apoyo opcional (Solidario) en LatinoYP.com (mockup noindex).', `<main class="wrap pagina-listo">
   <div class="pasos" aria-label="Paso 3 de 3">
     <p class="pasos-txt"><strong>Paso 3 de 3</strong><span>¡Publicada!</span></p>
     <div class="pasos-barra" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></div>
@@ -422,13 +462,13 @@ const altaListo = documento('alta-listo', 'Tu ficha ya está publicada · Latino
   <p class="alta-sub">Así la verán los clientes en LatinoYP.com.</p>
   <div class="listo-preview">${tarjeta(PUBLICADA)}</div>
   <p class="listo-nota">Puedes editarla, pausarla o ver tus clics en tu panel.</p>
-  <section class="apoyo-bloque" aria-label="Apoya la comunidad">
+  <section class="apoyo-bloque" aria-label="Solidario">
     <p class="apoyo-kicker">Opcional</p>
     <h2>¿Te gustó? Así funciona LatinoYP.com</h2>
     <div class="alta-propina">
       <p class="propina-lema">De latinos para latinos en EE. UU.</p>
       <h2>${ico('cafe', 20)}<span>¿Nos invitas un café?</span></h2>
-      <p>Tu ficha ya está activa gratis. LatinoYP no tiene anuncios invasivos y se sostiene gracias a nuestra comunidad: ¿nos invitas un café de $5 USD/mes para mantener tu ficha con insignia de Apoyo Comunitario?</p>
+      <p>Tu ficha ya está activa gratis. LatinoYP no tiene anuncios invasivos y se sostiene gracias a nuestra comunidad: ¿nos invitas un café de $5 USD/mes para mantener tu ficha con la insignia Solidario?</p>
       <div class="montos"><button type="button">$3 USD</button><button type="button" class="on" aria-pressed="true">$5 USD</button><button type="button">$10 USD</button><button type="button">$25 USD</button></div>
       <button class="btn-propina" type="button">Invitar un café de $5 USD/mes</button>
       <p class="demo-nota" data-demo-stripe hidden>Demostración: aquí se abriría Stripe Checkout; no se hace ningún cobro.</p>
