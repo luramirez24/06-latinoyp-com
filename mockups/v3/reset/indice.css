@@ -20,7 +20,7 @@ body { background: var(--fondo); }
 .dir-indice .hero h1 { font-weight: 700; letter-spacing: -0.04em; line-height: 1.02; max-width: 18ch; }
 .dir-indice .lista-cab h2 { font-weight: 700; letter-spacing: -0.025em; }
 .dir-indice .t-cab h3 { font-weight: 650; letter-spacing: -0.02em; }
-.cab-lema { font-family: var(--texto); font-weight: 500; }
+.cab-lema { font-family: var(--texto); font-weight: 600; letter-spacing: .13em; }
 .cab-lupa { border-color: #cfccc3; border-radius: 6px; }
 .cab-busca { padding-left: 12px; }
 .cab-busca .btn-buscar { border-radius: 5px; padding: 0 16px; }
