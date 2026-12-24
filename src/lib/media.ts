@@ -33,7 +33,7 @@ const ascii = (bytes: Uint8Array, inicio: number, largo: number) =>
   String.fromCharCode(...bytes.slice(inicio, inicio + largo));
 
 /** Verifica la firma real del archivo (no confía en el Content-Type del cliente). */
-export function firmaValida(bytes: Uint8Array, tipo: string) {
+function firmaValida(bytes: Uint8Array, tipo: string) {
   if (tipo === 'image/webp') return bytes.length > 12 && ascii(bytes, 0, 4) === 'RIFF' && ascii(bytes, 8, 4) === 'WEBP';
   if (tipo === 'image/jpeg') return bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   if (tipo === 'image/png') return bytes.length > 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
@@ -49,7 +49,7 @@ function clavePermitida(negocioId: string, clave: string) {
   );
 }
 
-export type SubidaResultado = {
+type SubidaResultado = {
   ok: boolean;
   error?: string;
   clave?: string;

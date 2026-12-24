@@ -29,7 +29,7 @@ export async function limitar(
   return true;
 }
 
-export async function limpiarCaducados(db: D1) {
+async function limpiarCaducados(db: D1) {
   const ahora = Date.now();
   const hace48h = new Date(ahora - 48 * 60 * 60 * 1000).toISOString();
   const hace24h = new Date(ahora - 24 * 60 * 60 * 1000).toISOString();

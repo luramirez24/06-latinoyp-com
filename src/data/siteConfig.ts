@@ -27,13 +27,6 @@ export const SITIO = {
   direccionPostal: '',
 } as const;
 
-export const NAV = [
-  { href: '/buscar', texto: 'Buscar' },
-  { href: '/categorias', texto: 'Categorías' },
-  { href: '/para-negocios', texto: 'Para negocios' },
-  { href: '/apoya', texto: 'Hazte Solidario' },
-] as const;
-
 export const TEXTO_INVITACION =
   'Estoy usando LatinoYP.com para encontrar negocios de latinos para latinos en EE. UU. Si tienes un negocio, publícalo gratis aquí: https://latinoyp.com/crear-ficha/';
 
@@ -66,10 +59,4 @@ export const PLANES = {
 
 export function urlSitio(env: { SITE_URL?: string } | null | undefined) {
   return (env?.SITE_URL || SITIO.url).replace(/\/+$/, '');
-}
-
-/** URL absoluta a partir de una ruta interna. */
-export function urlAbsoluta(env: { SITE_URL?: string } | null | undefined, ruta: string) {
-  if (/^https?:\/\//i.test(ruta)) return ruta;
-  return `${urlSitio(env)}${ruta.startsWith('/') ? ruta : `/${ruta}`}`;
 }

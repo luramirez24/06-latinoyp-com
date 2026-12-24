@@ -60,7 +60,6 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; letter-spacing: 
 ::selection { background: var(--maiz-suave); color: var(--tinta); }
 :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
 .saltar { background: var(--tinta); color: #fbf4ea; border-radius: 999px; padding: 10px 16px; }
-.migas { display: none !important; }
 
 /* --------------------------------------------------------------------------
    Cabecera híbrida
@@ -282,8 +281,8 @@ body.is-scrolled .h-cab { box-shadow: 0 14px 30px -22px rgb(29 23 32 / 0.42); }
   transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 .boton:hover { transform: translateY(-1px); }
-.boton--acento, .boton--primario, .boton--maiz, .boton--wa { background: var(--acento); border-color: var(--acento); color: #fff; }
-.boton--acento:hover, .boton--primario:hover, .boton--maiz:hover, .boton--wa:hover { background: var(--acento-oscuro); border-color: var(--acento-oscuro); box-shadow: 0 10px 20px -14px rgb(29 23 32 / 0.5); }
+.boton--acento, .boton--primario, .boton--maiz { background: var(--acento); border-color: var(--acento); color: #fff; }
+.boton--acento:hover, .boton--primario:hover, .boton--maiz:hover { background: var(--acento-oscuro); border-color: var(--acento-oscuro); box-shadow: 0 10px 20px -14px rgb(29 23 32 / 0.5); }
 .boton--contorno { background: transparent; border-color: var(--linea-fuerte); color: var(--tinta); }
 .boton--contorno:hover { border-color: var(--tinta); background: var(--papel); }
 .boton--fantasma { background: transparent; border-color: transparent; color: var(--acento); padding-inline: 8px; text-decoration: underline; text-underline-offset: 3px; }
@@ -305,8 +304,6 @@ body.is-scrolled .h-cab { box-shadow: 0 14px 30px -22px rgb(29 23 32 / 0.42); }
   white-space: nowrap;
 }
 .etiqueta--apoyo { background: var(--maiz-suave); color: var(--maiz-tinta); }
-.etiqueta--destacado { background: transparent; color: var(--acento); font-weight: 700; padding-inline: 0; }
-.etiqueta--24 { background: var(--fondo); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
@@ -395,7 +392,7 @@ body.is-scrolled .h-cab { box-shadow: 0 14px 30px -22px rgb(29 23 32 / 0.42); }
 .form-grupo__titulo { font: 700 1.04rem/1.25 var(--display); letter-spacing: -0.015em; color: var(--tinta); }
 .formulario__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .fila-campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-@media (min-width: 620px) { .fila-campos--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fila-campos--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 620px) { .fila-campos--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .codigo-caja { font-family: var(--mono); font-size: 1.4rem; font-weight: 600; letter-spacing: 0.35em; text-align: center; min-height: 56px; }
 
 .horario-editor { display: grid; gap: 8px; }
@@ -726,7 +723,6 @@ body.pag-ficha { padding-bottom: 96px; }
    Alta de negocio y panel (base híbrida sobre clases existentes)
    -------------------------------------------------------------------------- */
 .pag-alta .pagina-cabeza, .pag-listo .pagina-cabeza { max-width: 720px; margin-inline: auto; padding-top: 20px; }
-.pag-alta .h-max, .h-angosto { max-width: 720px; margin-inline: auto; }
 .pasos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; font-size: 0.85rem; color: var(--suave); }
 .paso { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; }
 .paso__num { width: 24px; height: 24px; border-radius: 999px; border: 1px solid var(--linea-fuerte); display: grid; place-items: center; font: 600 0.72rem/1 var(--mono); color: var(--suave); }
@@ -741,7 +737,6 @@ body.pag-ficha { padding-bottom: 96px; }
 .alta-nota-obligatorios .req { color: var(--acento); }
 .formulario .req { color: var(--acento); }
 @media (min-width: 900px) { .pag-alta .pagina-cabeza, .pag-listo .pagina-cabeza { padding-top: 26px; } .pag-alta .carta, .pag-listo .carta { padding: 22px; } }
-.h-solo-movil { display: block; }
 
 /* Listo / publicada */
 .h-listo { max-width: 760px; margin-inline: auto; padding-top: 20px; }
@@ -781,11 +776,6 @@ body.pag-ficha { padding-bottom: 96px; }
 .p-meta { margin-top: 4px; font-family: var(--mono); font-size: 0.72rem; letter-spacing: -0.01em; color: var(--suave); }
 .p-ayuda { margin-top: 8px; font-size: 0.82rem; line-height: 1.45; color: var(--suave); max-width: 54ch; }
 .p-card-cab { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 14px; margin-bottom: 12px; }
-.p-pos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.p-pos-num { margin-top: 8px; font-size: 0.96rem; color: var(--tinta-2); }
-.p-pos-num strong { font-family: var(--mono); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.04em; color: var(--acento); vertical-align: -2px; margin-right: 2px; }
-.p-saldo { font-size: 0.9rem; color: var(--tinta-2); }
-.p-impulsos { border-top: 1px solid var(--fondo); padding-top: 14px; }
 .op-tabs { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--linea); border-radius: 999px; background: var(--fondo); }
 .op-tabs a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 12px; border-radius: 999px; color: var(--tinta-2); font: 600 0.76rem/1 var(--texto); }
 .op-tabs a.on { background: var(--tinta); color: #fbf4ea; }
@@ -802,8 +792,6 @@ body.pag-ficha { padding-bottom: 96px; }
 @media (min-width: 900px) {
   #posicion { margin-top: 16px; }
   .p-card { padding: 20px 22px; }
-  .p-pos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; align-items: start; }
-  .p-impulsos { border-top: 0; padding-top: 0; border-left: 1px solid var(--fondo); padding-left: 26px; }
 }
 
 /* ==========================================================================

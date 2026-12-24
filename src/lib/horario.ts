@@ -1,6 +1,6 @@
 export const DIAS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'] as const;
-export type Dia = (typeof DIAS)[number];
-export type Rango = [string, string];
+type Dia = (typeof DIAS)[number];
+type Rango = [string, string];
 export type Horario = Partial<Record<Dia, Rango>>;
 
 export const NOMBRE_DIA: Record<Dia, string> = {
@@ -43,7 +43,7 @@ export function parsearHorario(valor: unknown): Horario | null {
   }
 }
 
-export function formatearHora(hhmm: string) {
+function formatearHora(hhmm: string) {
   const [h, m] = hhmm.split(':').map(Number);
   const sufijo = h >= 12 ? 'PM' : 'AM';
   const h12 = h % 12 === 0 ? 12 : h % 12;
@@ -73,7 +73,7 @@ function ahoraEnZona(zona: string, ahora: Date) {
   }
 }
 
-export type EstadoHorario = {
+type EstadoHorario = {
   conocido: boolean;
   abierto: boolean;
   texto: string;

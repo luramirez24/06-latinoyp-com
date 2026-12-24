@@ -1,7 +1,7 @@
 import { contarEnlaces } from './antispam';
 import { escaparLike, expresionFts, gruposBusqueda, normalizarBusqueda } from './busqueda';
 import { diaEnZona, distanciaMi } from './geo';
-import { DIAS, parsearHorario, type Horario } from './horario';
+import { DIAS, type Horario } from './horario';
 import {
   bandera,
   texto,
@@ -13,9 +13,9 @@ import {
 } from './seguridad';
 import type { Categoria, D1, Negocio, Ubicacion, Zip } from './tipos';
 
-export type NegocioTarjeta = Negocio & { distancia_mi: number | null };
+type NegocioTarjeta = Negocio & { distancia_mi: number | null };
 
-export type DatosNegocio = {
+type DatosNegocio = {
   nombre: string;
   categoria_id: string;
   descripcion: string;
@@ -50,19 +50,6 @@ const RESERVADOS = new Set([
   'para-negocios', 'apoya', 'sitemap.xml', 'robots.txt', '404', 'inicio', 'assets', 'fuentes', 'marca',
 ]);
 
-export const ESTADOS_US: Record<string, string> = {
-  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado',
-  CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia',
-  HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky',
-  LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota',
-  MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire',
-  NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota',
-  OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island',
-  SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont',
-  VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
-  PR: 'Puerto Rico',
-};
-
 /* ------------------------------------------------------------------ */
 /* Catálogo y lectura                                                  */
 /* ------------------------------------------------------------------ */
@@ -72,16 +59,6 @@ const NOMBRES_CATEGORIA: Record<string, string> = {
   'talleres-mecanica': 'Taller / Autos',
 };
 
-/** Compatibilidad temporal: true cuando la migración 0003 (cita_previa) ya está aplicada. */
-async function tieneColumnaCita(db: D1): Promise<boolean> {
-  try {
-    const res = await db.prepare('PRAGMA table_info(negocios)').all<{ name: string }>();
-    return res.results.some((c) => c.name === 'cita_previa');
-  } catch {
-    return false;
-  }
-}
-
 export async function listarCategorias(db: D1) {
   const res = await db
     .prepare('SELECT id, nombre, descripcion, icono, orden, activa FROM categorias WHERE activa = 1 ORDER BY orden, nombre')
@@ -89,20 +66,8 @@ export async function listarCategorias(db: D1) {
   return res.results.map((c) => ({ ...c, nombre: NOMBRES_CATEGORIA[c.id] || c.nombre }));
 }
 
-export async function obtenerCategoria(db: D1, id: string) {
-  const fila = await db
-    .prepare('SELECT id, nombre, descripcion, icono, orden, activa FROM categorias WHERE id = ? AND activa = 1')
-    .bind(id)
-    .first<Categoria>();
-  return fila ? { ...fila, nombre: NOMBRES_CATEGORIA[fila.id] || fila.nombre } : null;
-}
-
 export async function obtenerNegocioPorSlug(db: D1, slug: string) {
   return db.prepare(`SELECT ${CAMPOS} ${JOIN} WHERE n.slug = ?`).bind(slug).first<Negocio>();
-}
-
-export async function obtenerNegocioPorId(db: D1, id: string) {
-  return db.prepare(`SELECT ${CAMPOS} ${JOIN} WHERE n.id = ?`).bind(id).first<Negocio>();
 }
 
 export async function negocioDePropietario(db: D1, id: string, propietarioId: string) {
@@ -120,13 +85,6 @@ export async function negociosDePropietario(db: D1, propietarioId: string) {
   return res.results;
 }
 
-export async function contarNegociosActivos(db: D1) {
-  const fila = await db
-    .prepare("SELECT COUNT(*) AS total FROM negocios WHERE estado = 'activo'")
-    .first<{ total: number }>();
-  return fila?.total || 0;
-}
-
 /** Cuántas fichas activas tiene cada categoría (para /categorias). */
 export async function conteosPorCategoria(db: D1) {
   const res = await db
@@ -141,7 +99,7 @@ export async function conteosPorCategoria(db: D1) {
 /* Búsqueda y listados                                                 */
 /* ------------------------------------------------------------------ */
 
-export type FiltrosBusqueda = {
+type FiltrosBusqueda = {
   q?: string;
   categoria?: string | null;
   espanol?: boolean;
@@ -157,7 +115,7 @@ export type FiltrosBusqueda = {
   maximo?: number;
 };
 
-export type ResultadoBusqueda = {
+type ResultadoBusqueda = {
   items: NegocioTarjeta[];
   total: number;
   pagina: number;
@@ -208,12 +166,7 @@ export async function buscarNegocios(db: D1, filtros: FiltrosBusqueda): Promise<
   if (filtros.espanol) where.push('n.habla_espanol = 1');
   if (filtros.veinticuatro) where.push('n.abierto_24h = 1');
   if (filtros.domicilio) where.push('n.a_domicilio = 1');
-  if (filtros.cita) {
-    if (!(await tieneColumnaCita(db))) {
-      return { items: [], total: 0, pagina: 1, paginas: 1, porPagina };
-    }
-    where.push('n.cita_previa = 1');
-  }
+  if (filtros.cita) where.push('n.cita_previa = 1');
 
   const q = (filtros.q || '').trim().slice(0, 80);
   if (q) {
@@ -260,61 +213,6 @@ export async function buscarNegocios(db: D1, filtros: FiltrosBusqueda): Promise<
     paginas,
     porPagina,
   };
-}
-
-/**
- * Destacados activos para la zona del visitante: su ZIP exacto, su ciudad o su
- * prefijo ZIP de 3 dígitos (área metropolitana). Si hay más que el límite, se
- * rota el bloque una vez al día para repartir impresiones.
- */
-export async function destacadosDeZona(
-  db: D1,
-  ubi: Ubicacion | null,
-  limite = 6
-): Promise<NegocioTarjeta[]> {
-  const ahora = new Date().toISOString();
-
-  if (!ubi) {
-    const res = await db
-      .prepare(
-        `SELECT ${CAMPOS} ${JOIN}
-          WHERE n.estado = 'activo' AND n.destacado_hasta IS NOT NULL AND n.destacado_hasta > ?
-          ORDER BY n.creado DESC LIMIT ?`
-      )
-      .bind(ahora, limite)
-      .all<Negocio>();
-    return res.results.map((n) => ({ ...n, distancia_mi: null }));
-  }
-
-  const prefijo = ubi.zip.slice(0, 3);
-  const res = await db
-    .prepare(
-      `SELECT ${CAMPOS} ${JOIN}
-        WHERE n.estado = 'activo' AND n.destacado_hasta IS NOT NULL AND n.destacado_hasta > ?
-          AND (n.zip = ? OR (n.ciudad = ? AND n.estado_us = ?) OR substr(n.zip, 1, 3) = ?)
-        LIMIT 60`
-    )
-    .bind(ahora, ubi.zip, ubi.ciudad, ubi.estado_us, prefijo)
-    .all<Negocio>();
-
-  const conRank = res.results
-    .map((n) => ({
-      n,
-      rank: n.zip === ubi.zip ? 0 : n.ciudad === ubi.ciudad && n.estado_us === ubi.estado_us ? 1 : 2,
-      d: distanciaMi(ubi.lat, ubi.lon, n.lat, n.lon),
-    }))
-    .sort(
-      (a, b) =>
-        a.rank - b.rank || a.d - b.d || a.n.nombre.localeCompare(b.n.nombre, 'es')
-    );
-
-  const items: NegocioTarjeta[] = conRank.map((x) => ({ ...x.n, distancia_mi: x.d }));
-  if (items.length > limite) {
-    const dia = Math.floor(Date.now() / 86400000);
-    const k = dia % items.length;
-    return [...items.slice(k), ...items.slice(0, k)].slice(0, limite);
-  }
-  return items.slice(0, limite);
 }
 
 export type Oportunidad = { consulta: string; veces: number; ultima: string; tendencia: 'sube' | 'baja' | 'igual' };
@@ -382,21 +280,6 @@ export async function registrarBusquedaSinResultado(
       .run();
   } catch {
     /* la tabla puede no existir en una base vieja; nunca bloquea la búsqueda */
-  }
-}
-
-/** Posición del negocio dentro de su zona (ZIP, radio de 10 mi, orden híbrido). */
-export async function posicionDeNegocio(
-  db: D1,
-  negocio: Pick<Negocio, 'id' | 'zip' | 'ciudad' | 'estado_us' | 'lat' | 'lon'>
-): Promise<{ puesto: number; total: number }> {
-  const ubi: Ubicacion = { zip: negocio.zip, ciudad: negocio.ciudad, estado_us: negocio.estado_us, lat: negocio.lat, lon: negocio.lon, origen: 'zip', porDefecto: false };
-  try {
-    const res = await buscarNegocios(db, { ubi, radioMi: 10, orden: 'hibrido', porPagina: 24 });
-    const idx = res.items.findIndex((x) => x.id === negocio.id);
-    return { puesto: idx >= 0 ? idx + 1 : 0, total: res.total };
-  } catch {
-    return { puesto: 0, total: 0 };
   }
 }
 
@@ -560,7 +443,7 @@ export function validarNegocio(
   };
 }
 
-export async function slugUnico(db: D1, nombre: string) {
+async function slugUnico(db: D1, nombre: string) {
   let base = slugify(nombre) || 'negocio';
   if (base.length < 3) base = `negocio-${base}`.slice(0, 40);
   if (RESERVADOS.has(base)) base = `negocio-${base}`;
@@ -579,39 +462,24 @@ export async function insertarNegocio(db: D1, propietarioId: string, datos: Dato
   const slug = await slugUnico(db, datos.nombre);
   const ahora = new Date().toISOString();
 
-  const bases = [
-    id, slug, propietarioId, datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre,
-    datos.telefono, datos.whatsapp, datos.correo_publico, datos.sitio_web, datos.facebook, datos.instagram,
-    datos.direccion, datos.ciudad, datos.estado_us, datos.zip, datos.lat, datos.lon, datos.zona_horaria,
-    datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio,
-  ];
-  if (await tieneColumnaCita(db)) {
-    await db
-      .prepare(
-        `INSERT INTO negocios (
-          id, slug, propietario_id, categoria_id, nombre, descripcion, sobre,
-          telefono, whatsapp, correo_publico, sitio_web, facebook, instagram,
-          direccion, ciudad, estado_us, zip, lat, lon, zona_horaria,
-          precio_desde, habla_espanol, abierto_24h, a_domicilio, cita_previa, horario,
-          fotos, estado, creado, actualizado
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .bind(...bases, datos.cita_previa, datos.horario, '[]', 'activo', ahora, ahora)
-      .run();
-  } else {
-    await db
-      .prepare(
-        `INSERT INTO negocios (
-          id, slug, propietario_id, categoria_id, nombre, descripcion, sobre,
-          telefono, whatsapp, correo_publico, sitio_web, facebook, instagram,
-          direccion, ciudad, estado_us, zip, lat, lon, zona_horaria,
-          precio_desde, habla_espanol, abierto_24h, a_domicilio, horario,
-          fotos, estado, creado, actualizado
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .bind(...bases, datos.horario, '[]', 'activo', ahora, ahora)
-      .run();
-  }
+  await db
+    .prepare(
+      `INSERT INTO negocios (
+        id, slug, propietario_id, categoria_id, nombre, descripcion, sobre,
+        telefono, whatsapp, correo_publico, sitio_web, facebook, instagram,
+        direccion, ciudad, estado_us, zip, lat, lon, zona_horaria,
+        precio_desde, habla_espanol, abierto_24h, a_domicilio, cita_previa, horario,
+        fotos, estado, creado, actualizado
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(
+      id, slug, propietarioId, datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre,
+      datos.telefono, datos.whatsapp, datos.correo_publico, datos.sitio_web, datos.facebook, datos.instagram,
+      datos.direccion, datos.ciudad, datos.estado_us, datos.zip, datos.lat, datos.lon, datos.zona_horaria,
+      datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio, datos.cita_previa,
+      datos.horario, '[]', 'activo', ahora, ahora
+    )
+    .run();
 
   return { id, slug };
 }
@@ -623,37 +491,23 @@ export async function actualizarNegocio(
   datos: DatosNegocio
 ) {
   const ahora = new Date().toISOString();
-  const bases = [
-    datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre,
-    datos.telefono, datos.whatsapp, datos.correo_publico, datos.sitio_web, datos.facebook, datos.instagram,
-    datos.direccion, datos.ciudad, datos.estado_us, datos.zip, datos.lat, datos.lon, datos.zona_horaria,
-    datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio,
-  ];
-  if (await tieneColumnaCita(db)) {
-    return db
-      .prepare(
-        `UPDATE negocios SET
-          categoria_id = ?, nombre = ?, descripcion = ?, sobre = ?,
-          telefono = ?, whatsapp = ?, correo_publico = ?, sitio_web = ?, facebook = ?, instagram = ?,
-          direccion = ?, ciudad = ?, estado_us = ?, zip = ?, lat = ?, lon = ?, zona_horaria = ?,
-          precio_desde = ?, habla_espanol = ?, abierto_24h = ?, a_domicilio = ?, cita_previa = ?, horario = ?,
-          actualizado = ?
-        WHERE id = ? AND propietario_id = ?`
-      )
-      .bind(...bases, datos.cita_previa, datos.horario, ahora, negocioId, propietarioId)
-      .run();
-  }
   return db
     .prepare(
       `UPDATE negocios SET
         categoria_id = ?, nombre = ?, descripcion = ?, sobre = ?,
         telefono = ?, whatsapp = ?, correo_publico = ?, sitio_web = ?, facebook = ?, instagram = ?,
         direccion = ?, ciudad = ?, estado_us = ?, zip = ?, lat = ?, lon = ?, zona_horaria = ?,
-        precio_desde = ?, habla_espanol = ?, abierto_24h = ?, a_domicilio = ?, horario = ?,
+        precio_desde = ?, habla_espanol = ?, abierto_24h = ?, a_domicilio = ?, cita_previa = ?, horario = ?,
         actualizado = ?
       WHERE id = ? AND propietario_id = ?`
     )
-    .bind(...bases, datos.horario, ahora, negocioId, propietarioId)
+    .bind(
+      datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre,
+      datos.telefono, datos.whatsapp, datos.correo_publico, datos.sitio_web, datos.facebook, datos.instagram,
+      datos.direccion, datos.ciudad, datos.estado_us, datos.zip, datos.lat, datos.lon, datos.zona_horaria,
+      datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio, datos.cita_previa,
+      datos.horario, ahora, negocioId, propietarioId
+    )
     .run();
 }
 
@@ -697,7 +551,7 @@ export async function registrarClic(
   return true;
 }
 
-export type MetricasResumen = {
+type MetricasResumen = {
   vistas: number;
   clics_whatsapp: number;
   clics_telefono: number;
@@ -744,7 +598,3 @@ export async function resumenFavoritos(db: D1, slugs: string[]) {
     .all<Record<string, unknown>>();
   return res.results;
 }
-
-/** Normaliza el horario guardado para el formulario de edición. */
-export const horarioDeNegocio = (negocio: Pick<Negocio, 'horario'> | null) =>
-  parsearHorario(negocio?.horario ?? null);

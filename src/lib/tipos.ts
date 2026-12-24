@@ -1,4 +1,4 @@
-export type Consulta = {
+type Consulta = {
   bind: (...valores: unknown[]) => Consulta;
   first: <T = Record<string, unknown>>() => Promise<T | null>;
   all: <T = Record<string, unknown>>() => Promise<{ results: T[] }>;
@@ -10,14 +10,14 @@ export type D1 = {
   batch: (sentencias: Consulta[]) => Promise<unknown[]>;
 };
 
-export type R2Objeto = {
+type R2Objeto = {
   body: ReadableStream;
   size: number;
   httpMetadata?: { contentType?: string; cacheControl?: string };
   writeHttpMetadata?: (headers: Headers) => void;
 };
 
-export type R2Bucket = {
+type R2Bucket = {
   put: (
     clave: string,
     valor: ArrayBuffer | ArrayBufferView | string | ReadableStream,

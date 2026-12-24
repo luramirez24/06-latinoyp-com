@@ -2,7 +2,7 @@ import type { AstroCookies } from 'astro';
 import { UBICACION_POR_DEFECTO, buscarZip, guardarUbicacion, leerUbicacion, ubicacionDesdeZip, zipValido } from './geo';
 import type { D1, Ubicacion } from './tipos';
 
-export type FiltrosUrl = {
+type FiltrosUrl = {
   q: string;
   espanol: boolean;
   veinticuatro: boolean;

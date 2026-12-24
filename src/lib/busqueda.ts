@@ -10,7 +10,7 @@ const PALABRAS_VACIAS = new Set([
   'con', 'por', 'al', 'a', 'mi', 'tu', 'que', 'cerca', 'necesito', 'busco', 'donde', 'hay',
 ]);
 
-export const SINONIMOS: Record<string, string[]> = {
+const SINONIMOS: Record<string, string[]> = {
   // Comida
   taco: ['taqueria', 'tacos', 'trompo', 'pastor', 'antojitos'],
   tacos: ['taqueria', 'taco', 'trompo', 'pastor', 'antojitos'],

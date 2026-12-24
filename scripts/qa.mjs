@@ -293,6 +293,8 @@ let negocioSlug = '';
   await pedir('/api/ubicacion', { metodo: 'POST', sesion: sesionDueno, json: { zip: '77036' } });
   const ficha = await pedir(`/negocio/${negocioSlug}/`, { sesion: sesionDueno });
   revisar('Ficha nueva visible con precio y atributos', ficha.estado === 200 && ficha.texto.includes(`Taquería QA ${sufijo}`) && ficha.texto.includes('Desde $25') && ficha.texto.includes('A domicilio') && ficha.texto.includes('Previa cita'));
+  const fichaDemo = await pedir('/negocio/taqueria-el-buen-pastor/');
+  revisar('Ficha normaliza enlaces sociales y web', fichaDemo.texto.includes('href="https://instagram.com/taqueriaelbuenpastor"') && ficha.texto.includes('href="https://miqa.com/"'));
   revisar('Ficha nueva muestra distancia en millas (mismo ZIP)', ficha.texto.includes('A 0.0 millas'));
 
   const busqueda = await pedir(`/buscar?q=${sufijo}&zip=77036`, { sesion: sesionDueno });

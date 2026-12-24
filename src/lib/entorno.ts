@@ -10,10 +10,6 @@ export function entorno(): Entorno | null {
   }
 }
 
-export function dbDe(env: Entorno | null) {
-  return env?.LATINOYP_DB || null;
-}
-
 /**
  * Secreto de la aplicación para firmar códigos, enlaces y hashes de IP.
  * En producción DEBE existir APP_SECRET; el valor de desarrollo solo aplica en local.

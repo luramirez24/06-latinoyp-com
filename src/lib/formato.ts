@@ -43,12 +43,6 @@ const fechaCortaFmt = new Intl.DateTimeFormat('es-US', {
   timeZone: 'UTC',
 });
 
-const fechaMesDiaFmt = new Intl.DateTimeFormat('es-US', {
-  day: 'numeric',
-  month: 'long',
-  timeZone: 'UTC',
-});
-
 export function fechaCorta(iso: string | null | undefined) {
   if (!iso) return '';
   const d = new Date(iso);
@@ -56,18 +50,5 @@ export function fechaCorta(iso: string | null | undefined) {
   return fechaCortaFmt.format(d).replace('.', '');
 }
 
-export function fechaMesDia(iso: string | null | undefined) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return fechaMesDiaFmt.format(d);
-}
-
 export const recortar = (texto: string, max: number) =>
   texto.length > max ? `${texto.slice(0, max - 1).trimEnd()}…` : texto;
-
-/** Lista legible: «a, b y c». */
-export function unirLista(items: string[]) {
-  if (items.length <= 1) return items[0] || '';
-  return `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
-}

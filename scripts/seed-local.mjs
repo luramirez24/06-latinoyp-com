@@ -209,6 +209,9 @@ const NEGOCIOS = [
 ];
 
 const esc = (v) => (v == null ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`);
+const urlWeb = (v) => (!v ? null : /^https?:\/\//i.test(v) ? v : `https://${v}`);
+const urlRed = (v, red) =>
+  !v ? null : /^https?:\/\//i.test(v) ? v : v.includes('.') ? urlWeb(v) : `https://${red}.com/${String(v).replace(/^@/, '')}`;
 
 const lineas = [
   '-- LatinoYP.com · datos demo SOLO para desarrollo local (teléfonos ficticios 555-01xx)',
@@ -234,7 +237,7 @@ NEGOCIOS.forEach((n, i) => {
 )
 SELECT
   ${esc(id)}, ${esc(n.slug)}, 'demo-dueno', ${esc(n.categoria)}, ${esc(n.nombre)}, ${esc(n.descripcion)}, ${esc(n.sobre)},
-  ${esc(tel)}, ${esc(wa)}, NULL, ${esc(n.sitio || null)}, ${esc(n.fb || null)}, ${esc(n.ig || null)},
+  ${esc(tel)}, ${esc(wa)}, NULL, ${esc(urlWeb(n.sitio))}, ${esc(urlRed(n.fb, 'facebook'))}, ${esc(urlRed(n.ig, 'instagram'))},
   ${esc(n.dir || null)}, z.ciudad, z.estado_us, z.zip, z.lat, z.lon, z.zona_horaria,
   ${n.precio ?? 'NULL'}, 1, ${n.veinticuatro || 0}, ${n.domicilio || 0}, ${esc(n.horario || null)},
   NULL, '[]', 'activo', ${n.apoyo || 0}, ${n.apoyo ? n.apoyoMonto : 'NULL'}, ${n.apoyo ? esc(haceDias(10)) : 'NULL'}, ${n.destacadoDias ? esc(enDias(n.destacadoDias)) : 'NULL'},

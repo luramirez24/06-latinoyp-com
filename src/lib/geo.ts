@@ -1,7 +1,7 @@
 import type { AstroCookies } from 'astro';
 import { COOKIE_UBI, type D1, type Ubicacion, type Zip } from './tipos';
 
-export const RADIO_TIERRA_MI = 3958.7613;
+const RADIO_TIERRA_MI = 3958.7613;
 
 const aRadianes = (grados: number) => (grados * Math.PI) / 180;
 
@@ -89,11 +89,6 @@ export function leerUbicacionEfectiva(cookies: AstroCookies): Ubicacion {
   return leerUbicacion(cookies) || UBICACION_POR_DEFECTO;
 }
 
-/** Texto de la píldora de ubicación: «En Houston, TX» (por defecto) o «Los Angeles, CA 90011». */
-export function textoPildora(ubi: Ubicacion) {
-  return ubi.porDefecto ? `En ${ubi.ciudad}, ${ubi.estado_us}` : textoUbicacion(ubi);
-}
-
 export function leerUbicacion(cookies: AstroCookies): Ubicacion | null {
   const crudo = cookies.get(COOKIE_UBI)?.value;
   if (!crudo) return null;
@@ -130,10 +125,6 @@ export function guardarUbicacion(cookies: AstroCookies, ubi: Ubicacion, seguro =
     sameSite: 'lax',
     maxAge: 180 * 24 * 60 * 60,
   });
-}
-
-export function borrarUbicacion(cookies: AstroCookies) {
-  cookies.delete(COOKIE_UBI, { path: '/' });
 }
 
 export const textoUbicacion = (ubi: Ubicacion) => `${ubi.ciudad}, ${ubi.estado_us} ${ubi.zip}`;

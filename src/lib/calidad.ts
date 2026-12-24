@@ -2,9 +2,9 @@ import { parsearHorario } from './horario';
 import { fotosDe } from './media';
 import type { Negocio } from './tipos';
 
-export type NivelCalidad = 'alto' | 'medio' | 'bajo';
+type NivelCalidad = 'alto' | 'medio' | 'bajo';
 
-export type ItemCalidad = {
+type ItemCalidad = {
   clave: string;
   etiqueta: string;
   peso: number;

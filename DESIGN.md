@@ -1,93 +1,80 @@
-# DESIGN · LatinoYP.com
+# Diseño · LatinoYP.com (dirección híbrida «Vibrante × Índice»)
 
-> Sistema visual vigente desde el 2026-12-22. Molde: la simplicidad de `ypmex.com`
-> (buscador gigante, tarjetas claras, ficha con contacto directo y barra inferior fija),
-> con identidad propia y 100% adaptada a EE. UU.
+Sistema visual vigente desde el 23 de diciembre de 2026. Sustituye el sistema anterior de Fraunces + verde pino/terracota/maíz.
 
-## 1. Paleta (tokens en `src/styles/global.css`)
+## Principios
 
-| Token | Hex | Uso |
-|---|---|---|
-| `--primario` | `#0e4a42` | Verde pino: enlaces, botón Llamar, chips de categoría, foco, icono de marca |
-| `--primario-oscuro` | `#0a3731` | Hover y fondos oscuros (banda CTA, pie `#0d2622`) |
-| `--primario-suave` | `#e3f0ec` | Fondo de avatares con iniciales, chip de categoría, etiqueta 24 h |
-| `--acento` | `#c4471f` | Terracota: CTA principal (Buscar, Agregar, Invitar café), «YP» del wordmark |
-| `--acento-oscuro` | `#a33817` | Hover del acento |
-| `--acento-suave` | `#fbe9e2` | Etiqueta «Destacado» |
-| `--maiz` | `#f2b33d` | Resaltado cálido: botón sobre fondo oscuro, estrella guardada, lema en el pie |
-| `--maiz-suave` / `--maiz-tinta` | `#fdf3dc` / `#6a4708` | Insignia «☕ Apoya la comunidad», tarjeta de propina, bloques dev |
-| `--fondo` | `#faf7f1` | Fondo hueso cálido de todo el sitio |
-| `--papel` | `#ffffff` | Tarjetas, campos, modales |
-| `--tinta` / `--tinta-2` / `--suave` | `#16211d` / `#33423c` / `#5f6d66` | Texto principal, secundario y de apoyo |
-| `--linea` / `--linea-fuerte` | `#e4ded3` / `#cfc7b8` | Bordes |
-| `--ok` / `--ok-suave` | `#1b7a45` / `#e4f4ea` | «Abierto ahora», avisos de éxito, pill Publicada |
-| `--mal` / `--mal-suave` | `#9a3412` / `#fdece5` | «Cerrado», errores, pill Retirada |
-| `--wa` | `#1f8a4c` | Único botón de contacto con fondo de color (WhatsApp) |
+- **Menos es más:** un solo acento, sin escudos, placas ni motivos de carretera.
+- **La marca es la dirección:** el logo es `LatinoYP.com` de corrido, con Bricolage Grotesque 800; el `.com` en magenta y el punto en rosa.
+- **Jerarquía por tamaño y peso, no por negritas:** 400 cuerpo, 500–600 meta/énfasis, 650–700 títulos, 700–800 solo H1, distancia y logo.
+- **Móvil primero:** una columna, toques de 44 px, y cada pantalla resuelve en 3 segundos quién eres, qué ofreces y cómo contactar.
 
-**Contraste:** blanco sobre `--acento` = 4.9:1; blanco sobre `--primario` = 9.2:1; `--maiz-tinta` sobre `--maiz-suave` > 9:1.
-Deliberadamente lejos del amarillo corporativo dominante de `ypmex.com`.
+## Tokens (`src/styles/hibrido.css`)
 
-## 2. Tipografía
-
-- **Titulares y nombres de negocio:** `Fraunces Variable` (serif cálida, ejes wght 100–900), subset
-  `latin` autoalojado (`public/fuentes/fraunces-latin-wght-normal.woff2`, 36 KB, `preload`,
-  `font-display: swap`). Peso 620–650 en H1/H2; itálica 520 para énfasis (“hoy”, lema).
-- **Cuerpo e interfaz:** stack `system-ui` (0 KB adicionales): `-apple-system, Segoe UI, Roboto, Helvetica Neue, Arial`.
-- **Escala:** H1 portada `clamp(2.4rem, 7.6vw, 4.6rem)`; títulos de página `clamp(1.9rem, 4.6vw, 2.75rem)`;
-  H2 de bloque `clamp(1.45rem, 3vw, 1.9rem)`; cuerpo 1rem/1.55; ayudas 0.82–0.9rem.
-- **Truco de responsividad:** el buscador de la portada usa botón circular solo-icono por debajo de 480 px.
-
-## 3. Movimiento de firma
-
-**El buscador gigante “¿Qué necesitas hoy?” como entrada única**, acompañado del lema *De latinos
-para latinos en EE. UU.*, del ejemplo “Ej. Plomero, tacos, mecánico en Houston…”, de la píldora de
-ubicación (**«En Houston, TX · Cambiar»** por defecto) y de tarjetas que responden en una línea
-“quién es, qué categoría, a cuántas millas, desde cuánto y si está abierto”. Todo lo demás es
-convencional y sirve al usuario: header sticky con buscador compacto, chips en cápsula, tarjetas
-horizontales, ficha de dos columnas con contacto fijo, barra inferior de 4 acciones en móvil
-(WhatsApp, Llamar, SMS, Cómo llegar).
-
-## 4. Componentes
-
-| Componente | Notas |
+| Rol | Valor |
 |---|---|
-| `Header` | 64 px, sticky, blur; wordmark `LatinoYP.com`; buscador compacto desde 760 px; «Mi negocio»/«Entrar» + CTA «Agregar» (etiqueta corta < 600 px) |
-| `Footer` | Fondo `#0d2622`, lema en maíz itálica, 4 columnas, ubicación actual + botón «Cambiar ubicación», `© 2026 LatinoYP.com · De latinos para latinos en Estados Unidos` y contacto `soporte@latinoyp.com` |
-| `ModalUbicacion` | `<dialog>` nativo: ZIP de 5 dígitos + «Usar mi ubicación» (geolocalización → ZIP más cercano); cookie `lyp_ubi`; si no hay cookie muestra «Houston, TX 77023 (por defecto)» |
-| `Chips` | 3 filtros + 5 categorías; activos en verde pino; en portada las categorías llevan a `/categoria/[slug]` |
-| `TarjetaNegocio` | Logo 60 px o iniciales en Fraunces; nombre, meta (categoría · millas · Desde $), descripción a 2 líneas, estado con punto, etiquetas (24 h, A domicilio, ☕ Apoya la comunidad, Destacado) |
-| `Icono` | Set propio de 30 trazos SVG 24×24, trazo 1.8, remates redondos, `currentColor` |
-| Ficha | Cabecera con logo 84 px, H1, meta sin separadores huérfanos, sellos; descripción; «Quiénes somos»; fotos 4:3 con lightbox; tabla de horario con el día de hoy resaltado; info; aside sticky con WhatsApp/Llamar/SMS/Cómo llegar/redes; barra fija móvil |
-| `FormularioNegocio` | Grupos «Lo básico», «Contacto», «Ubicación», «Horario y características»; ZIP con validación en vivo; editor de horario por día; contador de descripción; casillas de servicios; logo/fotos opcionales solo en alta (WebP en el navegador) |
-| `GestorFotos` | Logo y hasta 6 fotos, eliminar con confirmación visual, subida con conversión WebP y recarga |
-| `PanelNegocio` | Estadísticas de 30 días (5 contadores), datos, fotos, estado (pausar/reactivar), apoyos (tarjeta de propina + Destacados) y cuenta |
-| `TarjetaPropina` | Línea superior con el lema *De latinos para latinos en EE. UU.* (Fraunces itálica verde pino), título «☕ ¿Nos invitas un café?», copy literal aprobado y montos sugeridos $3/$5/$10/$25; botón «Invitar un café de $5 USD/mes» solo con Stripe activo; si no, «Muy pronto» |
+| Fondo / papel | `#FBF4EA` / `#FFFDF9` |
+| Tinta / espresso | `#1D1720` |
+| Texto secundario / suave | `#473A44` / `#74626C` |
+| Línea / línea fuerte | `#EADCCF` / `#D8C6B7` |
+| Acento (acciones y texto pequeño, AA) | `#C41D56` (hover `#A51747`) |
+| Acento vivo (números grandes, `?`, punto) | `#E22E6D` |
+| Éxito / alerta | `#0E7A5F` / `#9A4B2B` |
+| Radios | tarjetas 20 px, campos 14 px, botones/pastillas 999 px |
 
-## 5. Responsive y QA visual
+Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en el logo; monoespaciada del sistema para datos (millas, precios, meta, coordenadas, contadores).
 
-- Mobile-first. Puntos de apoyo: 430, 480, 560, 600, 640, 760, 860, 900, 940, 1180 px.
-- Revisión automatizada (`scripts/qa-visual.mjs`, Chrome headless + CDP) en **320, 360, 390, 430,
-  768, 1024 y 1440 px** sobre portada, búsqueda, ficha, alta, entrar, planes y panel:
-  **cero desbordes horizontales** (`document.scrollWidth === innerWidth`) y cero elementos fuera de viewport.
-- Capturas en `docs/capturas/` (portada 320/390/768/1440, búsqueda 390/1440, ficha 320/390/1440,
-  alta 390, entrar 390, planes 1440, panel 390/1440).
-- Objetivos táctiles ≥ 44 px en chips, botones, campos y barra fija; barra fija respeta `safe-area-inset-bottom`.
-- `prefers-reduced-motion` desactiva transiciones.
+## Cabecera pública
 
-## 6. Accesibilidad
+- Arriba: logo · lema en mayúsculas (`DE LATINOS PARA LATINOS EN EE. UU.`, 0.72 rem, tracking 0.14em, peso 600) · **«+ Mi negocio»** (píldora magenta, va directo a `/crear-ficha`).
+- Al hacer scroll (>180 px): el lema se sustituye por el buscador en escritorio; en móvil aparece la lupa que abre la búsqueda a pantalla completa.
+- Sin enlaces de navegación en cabecera; el pie concentra Directorio, Para dueños y Legal.
+- La ubicación «77023, Houston, TX ✎» vive solo en la portada (arriba a la derecha del hero); en Buscar/Categoría se muestra la línea de resumen con el icono de editar. En el pie ya no se repite.
 
-- `lang="es-US"`, un solo H1 por página, jerarquía H1→H2→H3, enlace «Saltar al contenido»,
-  `aria-label` en botones de icono, `aria-live` en avisos de formularios, `role="alert"` en errores
-  de ubicación, foco visible (`:focus-visible` con anillo verde), `aria-current` en chips activos,
-  `aria-pressed` en guardar y montos de propina, contraste AA en texto y controles.
+## Listado y tarjetas
 
-## 7. Voz y microcopy
+- Zona: el ZIP del visitante (o Houston 77023 por defecto) con **radio de 10 mi**; se puede ampliar a 25 o 50 mi. No hay fallback nacional.
+- Orden: **destacados vigentes primero**, luego **los más recientes** (`creado DESC`), siempre dentro del radio.
+- Tarjeta híbrida: nombre + distancia grande (`0.8 mi`), meta (Destacado · categoría · precio), descripción corta, estado/atributos (**A domicilio, Abierto 24/7, Previa cita, Solidario**) y «Ver ficha ›». Toda la tarjeta es clicable.
+- Pastillas: 5 categorías (Restaurante / comida, Taller / Autos, Construcción / Handyman, Servicios, Tiendas) + A domicilio, Abierto 24/7 y Previa cita. Se envuelven, nunca scroll horizontal. **Se ocultan cuando no hay resultados**; si el vacío viene de filtros se ofrece «Quitar filtros».
+- Estado vacío: explicación breve, ampliar radio, «Invitar a un negocio amigo» (WhatsApp con el texto aprobado) y «+ Agregar mi negocio».
 
-- Español neutro de EE. UU.: tuteo (“¿Qué necesitas hoy?”, “Elige tu ZIP”), sin mexicanismos
-  cerrados; unidades de EE. UU. (ZIP Code, millas, USD, “Abierto 24/7”, “A domicilio”).
-- Lema oficial: «De latinos para latinos en EE. UU.» (hero, tarjeta de propina, pie y correos);
-  copyright del pie: «© 2026 LatinoYP.com · De latinos para latinos en Estados Unidos».
-- Ejemplos de búsqueda con Houston: “Ej. Plomero, tacos, mecánico en Houston…” en la portada;
-  “Plomero, tacos, mecánico…” en el buscador compacto, resultados y 404.
-- Sin la frase de marca ajena, sin “Facturan”, sin “colonia”, sin “km”, sin MXN.
-- Tono directo y tranquilo; la propina se pide sin presión y siempre recordando que la ficha sigue gratis.
+## Ficha
+
+- «← Volver a resultados» en lugar de migas de pan (las migas y los `BreadcrumbList` se eliminaron).
+- Panel espresso con nombre, logo si existe, categoría + precio, dirección, estado y distancia (`0.8 mi`).
+- Sellos: Destacado · Pagan por aparecer aquí, Solidario (insignia) y atributos.
+- Cuerpo: descripción, horario plegable (`<details>`, hoy resaltado), «Quiénes somos», fotos (hasta 4, lightbox) y reporte por correo. **Sin sección «Información»** que repita dirección/teléfono.
+- Escritorio: tarjeta «Contacto» sticky con los atributos al inicio, WhatsApp, Llamar, Enviar SMS (y «Cómo llegar» solo si hay calle), Guardar/Compartir y redes.
+- Móvil: barra fija inferior con Guardar · WhatsApp · Llamar · Cómo llegar · Compartir (se adapta si falta calle).
+
+## Alta y «Hazte Solidario»
+
+- Pasos: 1) correo + código de 6 dígitos (aviso de spam/promociones y nota de que si el correo ya tiene ficha, la nueva se suma a la cuenta); 2) datos del negocio; 3) ficha publicada.
+- Campos obligatorios marcados con `*` (nombre, categoría, teléfono, descripción, ZIP). Descripción corta: **40 a 280** caracteres, sin enlaces. «Cuenta más de tu negocio» opcional (1200).
+- Imágenes: logo hasta **320 px** (calidad 0.85) y hasta **4 fotos** de **1200 px** (calidad 0.80), convertidas a WebP en el navegador antes de subir; se seleccionan tocando espacios en el paso 2 y se suben tras crear la ficha.
+- Paso 3: vista de la ficha publicada, nota, botón **«Ir a mi panel»** y, después, «De latinos para latinos en EE. UU.» → «¿Te gustó cómo quedó? Pronto recibirás nuevos clientes» → tarjeta **«Hazte Solidario»** con el texto aprobado, montos $3/$5/$10/$25, «No es obligatorio» y «Ahora no, gracias». La tarjeta nunca aparece antes de publicar.
+- Mensaje aprobado de invitación: «Estoy usando LatinoYP.com para encontrar negocios de latinos para latinos en EE. UU. Si tienes un negocio, publícalo gratis aquí: https://latinoyp.com/crear-ficha/».
+
+## Panel de control del dueño
+
+- **Shell propio (`BasePanel.astro`):** sin cabecera ni pie públicos. Barra espresso con logo → `/mi-negocio`, «Oportunidades», «Ver sitio público» (`_blank`), «Cuenta» y «Salir».
+- **Inicio (`/mi-negocio`):** resumen de cuenta (negocios, visitas y contactos de 30 días) y listado horizontal por negocio con nombre, categoría, estado, 4 métricas (Vistas, WhatsApp, Llamadas, SMS), **Calidad** y acciones con tooltip: **Editar**, **Ver ficha** (`_blank`), **Boost** («Muy pronto») y **Pausar/Reactivar**.
+- **Oportunidades (`/mi-negocio/oportunidades`):** pantalla propia con búsquedas sin resultados agregadas por las zonas de los negocios (7/30/90 días) y CTA para **Agregar negocio** o **Compartir con un negocio conocido** por WhatsApp (`_blank`).
+- **Alta desde el panel (`/mi-negocio/nuevo`):** mismo shell; al publicar regresa a `/mi-negocio/[id]?publicada=1`.
+- **Edición simple (`/mi-negocio/[id]`):** solo editar ficha, logo/fotos, estado y la tarjeta **Boost** (Solidario, Destacado e impulsos) al lado; sin estadísticas, posición, oportunidades ni cuenta duplicadas.
+- **Mi cuenta (`/mi-negocio/cuenta`):** nombre completo, correo, teléfono de contacto, dirección personal, género (Hombre/Mujer) y contraseña opcional. El acceso con contraseña se hace desde `/entrar` («Prefiero entrar con correo y contraseña»); el código de 6 dígitos y el enlace mágico siguen disponibles.
+- **Calidad de la ficha (`src/lib/calidad.ts`):** 30% datos obligatorios + 70% recomendados (logo 10, fotos 15, dirección 8, horario 12, «Quiénes somos» 7, precio 4, web/redes 6, correo 3, atributos 2, descripción amplia 3). Niveles: **Completo** ≥80% (verde), **Mejorable** 50–79% (ámbar), **Incompleto** <50% (terracota). El dashboard muestra la columna con porcentaje, color, barra y tooltip de faltantes; la edición muestra una tarjeta con enlaces directos a los campos por completar.
+- **Enlaces:** los internos del negocio permanecen en el panel; los externos (sitio público, ficha pública, WhatsApp de invitación, checkout cuando exista) abren en pestaña nueva.
+
+## Datos y migraciones
+
+- `0003_hibrido.sql`: etiquetas visibles de categorías (mismos slugs) + columna `negocios.cita_previa`.
+- `0004_oportunidades.sql`: tabla `busquedas_sin_resultado` + índices por zona/ciudad.
+- `0005_cuenta_admin.sql`: columnas `usuarios.direccion_personal`, `genero` (hombre/mujer) y `password_hash`.
+
+## Pendiente (Fase 2)
+
+- Stripe: Solidario, impulsos (5/$5 y 10/$10) y Destacado $29/mes como suscripción; botones activos cuando existan las llaves.
+- Panel: activar la compra/uso de impulsos y la rotación de destacados.
+- Medición GA4/Ads cuando el cliente dé los IDs.

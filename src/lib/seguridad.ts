@@ -48,7 +48,7 @@ export const correoValido = (correo: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.
 
 export const normalizarCorreo = (correo: string) => correo.trim().toLowerCase();
 
-export const soloDigitos = (texto: string) => String(texto || '').replace(/\D/g, '');
+const soloDigitos = (texto: string) => String(texto || '').replace(/\D/g, '');
 
 /**
  * Normaliza teléfonos de EE. UU. a E.164 (+1XXXXXXXXXX).

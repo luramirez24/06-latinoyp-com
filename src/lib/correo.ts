@@ -10,37 +10,37 @@ import type { D1, Entorno } from './tipos';
 
 type Bloque = { titulo?: string; html: string };
 
-const boton = (url: string, etiqueta: string, color = '#c4471f') =>
-  `<a href="${escaparHtml(url)}" target="_blank" rel="noopener" style="display:inline-block;padding:13px 22px;border-radius:12px;background:${color};color:#ffffff;font:700 15px/1.2 -apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;">${escaparHtml(etiqueta)}</a>`;
+const boton = (url: string, etiqueta: string, color = '#c41d56') =>
+  `<a href="${escaparHtml(url)}" target="_blank" rel="noopener" style="display:inline-block;padding:13px 22px;border-radius:999px;background:${color};color:#ffffff;font:700 15px/1.2 'Figtree',-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;">${escaparHtml(etiqueta)}</a>`;
 
 const parrafo = (html: string) =>
-  `<p style="margin:0 0 12px;font:400 15px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#16211d;">${html}</p>`;
+  `<p style="margin:0 0 12px;font:400 15px/1.6 'Figtree',-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1720;">${html}</p>`;
 
-export function plantilla(titulo: string, bloques: Bloque[], pieHtml = '') {
+function plantilla(titulo: string, bloques: Bloque[], pieHtml = '') {
   const cuerpo = bloques
     .map(
       (b) => `
       <tr><td style="padding:16px 0 0;">
-        ${b.titulo ? `<p style="margin:0 0 8px;font:700 11px/1.2 -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e4a42;">${escaparHtml(b.titulo)}</p>` : ''}
+        ${b.titulo ? `<p style="margin:0 0 8px;font:700 11px/1.2 'Figtree',-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c41d56;">${escaparHtml(b.titulo)}</p>` : ''}
         ${b.html}
       </td></tr>`
     )
     .join('');
 
   return `<!doctype html>
-<html lang="es-US"><body style="margin:0;background:#faf7f1;padding:24px 12px;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e4ded3;border-radius:16px;overflow:hidden;">
-    <tr><td style="padding:20px 24px;border-bottom:3px solid #c4471f;background:#ffffff;">
-      <a href="${escaparHtml(urlSitio(null))}" target="_blank" rel="noopener" style="font:700 20px/1 Georgia,'Times New Roman',serif;letter-spacing:-.02em;color:#16211d;text-decoration:none;">Latino<span style="color:#c4471f;">YP</span><span style="color:#5f6d66;font-weight:400;">.com</span></a>
-      <p style="margin:6px 0 0;font:600 10px/1 -apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#5f6d66;">${escaparHtml(titulo)}</p>
+<html lang="es-US"><body style="margin:0;background:#fbf4ea;padding:24px 12px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#fffdf9;border:1px solid #eadccf;border-radius:20px;overflow:hidden;">
+    <tr><td style="padding:20px 24px;border-bottom:3px solid #c41d56;background:#fffdf9;">
+      <a href="${escaparHtml(urlSitio(null))}" target="_blank" rel="noopener" style="font:800 22px/1 'Bricolage Grotesque','Trebuchet MS',Arial,sans-serif;letter-spacing:-.05em;color:#1d1720;text-decoration:none;">LatinoYP<span style="color:#c41d56;font-weight:700;font-size:.68em;letter-spacing:-.02em;">.com</span></a>
+      <p style="margin:6px 0 0;font:600 10px/1 'Figtree',-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#74626c;">${escaparHtml(titulo)}</p>
     </td></tr>
     <tr><td style="padding:8px 24px 20px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${cuerpo}</table>
-      ${pieHtml ? `<p style="margin:16px 0 0;font:400 12px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#5f6d66;">${pieHtml}</p>` : ''}
+      ${pieHtml ? `<p style="margin:16px 0 0;font:400 12px/1.6 'Figtree',-apple-system,Segoe UI,Roboto,sans-serif;color:#74626c;">${pieHtml}</p>` : ''}
     </td></tr>
-    <tr><td style="padding:14px 24px;border-top:1px solid #e4ded3;background:#faf7f1;font:400 11px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#5f6d66;">
-      <a href="${escaparHtml(urlSitio(null))}" target="_blank" rel="noopener" style="color:#0e4a42;text-decoration:underline;">LatinoYP.com</a> · ${SITIO.lema}<br>
-      ¿Dudas o comentarios? Escríbenos a <a href="mailto:${SITIO.correo}" style="color:#0e4a42;">${SITIO.correo}</a>.
+    <tr><td style="padding:14px 24px;border-top:1px solid #eadccf;background:#fbf4ea;font:400 11px/1.6 'Figtree',-apple-system,Segoe UI,Roboto,sans-serif;color:#74626c;">
+      <a href="${escaparHtml(urlSitio(null))}" target="_blank" rel="noopener" style="color:#c41d56;text-decoration:underline;">LatinoYP.com</a> · ${SITIO.lema}<br>
+      ¿Dudas o comentarios? Escríbenos a <a href="mailto:${SITIO.correo}" style="color:#c41d56;">${SITIO.correo}</a>.
     </td></tr>
   </table>
 </body></html>`;
@@ -50,7 +50,7 @@ export function plantilla(titulo: string, bloques: Bloque[], pieHtml = '') {
 /* Plantillas por tipo                                                 */
 /* ------------------------------------------------------------------ */
 
-export type Mensaje = Omit<CorreoSalida, 'para'>;
+type Mensaje = Omit<CorreoSalida, 'para'>;
 
 export function mensajeCodigo(codigo: string, proposito: string): Mensaje {
   const intro =
@@ -63,10 +63,10 @@ export function mensajeCodigo(codigo: string, proposito: string): Mensaje {
   const html = plantilla('Tu código de verificación', [
     {
       html: parrafo(intro) + `
-      <div style="margin:14px 0;padding:16px;border-radius:12px;background:#fdf3dc;border:1px solid #f2d79a;text-align:center;">
-        <span style="font:800 34px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.28em;color:#16211d;">${escaparHtml(codigo)}</span>
+      <div style="margin:14px 0;padding:16px;border-radius:14px;background:#fbe9ef;border:1px solid #f2c6d6;text-align:center;">
+        <span style="font:800 34px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.28em;color:#1d1720;">${escaparHtml(codigo)}</span>
       </div>
-      <p style="margin:0;font:400 13px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#5f6d66;">El código vence en 10 minutos y se puede usar una sola vez. Si no lo pediste, ignora este correo.</p>`,
+      <p style="margin:0;font:400 13px/1.6 'Figtree',-apple-system,Segoe UI,Roboto,sans-serif;color:#74626c;">El código vence en 10 minutos y se puede usar una sola vez. Si no lo pediste, ignora este correo.</p>`,
     },
   ]);
 
@@ -82,10 +82,10 @@ export function mensajeMagico(url: string, nombre?: string | null): Mensaje {
   const html = plantilla('Entra a tu panel', [
     {
       html:
-        parrafo(`${saludo} pide este enlace para entrar a tu panel de LatinoYP sin contraseña.`) +
+        parrafo(`${saludo} pide este enlace para entrar a tu panel de LatinoYP.`) +
         `<div style="margin:16px 0 14px;">${boton(url, 'Entrar a mi panel')}</div>
-        <p style="margin:0;font:400 13px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#5f6d66;">El enlace vence en 30 minutos y se puede usar una sola vez. Si no lo pediste, ignora este correo.</p>
-        <p style="margin:8px 0 0;font:400 12px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#5f6d66;word-break:break-all;">${escaparHtml(url)}</p>`,
+        <p style="margin:0;font:400 13px/1.6 'Figtree',-apple-system,Segoe UI,Roboto,sans-serif;color:#74626c;">El enlace vence en 30 minutos y se puede usar una sola vez. Si no lo pediste, ignora este correo.</p>
+        <p style="margin:8px 0 0;font:400 12px/1.6 'Figtree',-apple-system,Segoe UI,Roboto,sans-serif;color:#74626c;word-break:break-all;">${escaparHtml(url)}</p>`,
     },
   ]);
   return {
@@ -100,11 +100,11 @@ export function mensajeBienvenida(datos: { negocio: string; fichaUrl: string; pa
     {
       html:
         parrafo(`¡Listo! La ficha de <strong>${escaparHtml(datos.negocio)}</strong> ya está publicada en LatinoYP.com y cualquier persona puede encontrarla, llamarte o escribirte por WhatsApp sin registrarse.`) +
-        `<div style="margin:16px 0 6px;display:flex;gap:10px;flex-wrap:wrap;">${boton(datos.fichaUrl, 'Ver mi ficha')}&nbsp;&nbsp;${boton(datos.panelUrl, 'Ir a mi panel', '#0e4a42')}</div>`,
+        `<div style="margin:16px 0 6px;display:flex;gap:10px;flex-wrap:wrap;">${boton(datos.fichaUrl, 'Ver mi ficha')}&nbsp;&nbsp;${boton(datos.panelUrl, 'Ir a mi panel', '#1d1720')}</div>`,
     },
     {
       titulo: 'Para que tu ficha rinda más',
-      html: `<ul style="margin:0;padding:0 0 0 18px;font:400 15px/1.7 -apple-system,Segoe UI,Roboto,sans-serif;color:#16211d;">
+      html: `<ul style="margin:0;padding:0 0 0 18px;font:400 15px/1.7 'Figtree',-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1720;">
         <li>Entra a tu panel con el botón de arriba (el enlace vence en 30 minutos; si caduca, pide otro en LatinoYP.com/entrar).</li>
         <li>Agrega tu logo y hasta 4 fotos de tu negocio.</li>
         <li>Completa tu horario para que aparezca «Abierto ahora» cuando te toca.</li>
@@ -114,7 +114,7 @@ export function mensajeBienvenida(datos: { negocio: string; fichaUrl: string; pa
     {
       titulo: 'Una comunidad que se sostiene junta',
       html: parrafo(
-        'LatinoYP no tiene anuncios invasivos: se sostiene con el apoyo voluntario de los negocios. Muy pronto vas a poder invitarnos un café desde tu panel (tú eliges el monto, desde $3 USD al mes) y llevar la insignia Solidario. Es totalmente opcional: tu ficha sigue gratis.'
+        'LatinoYP no tiene anuncios invasivos: se sostiene gracias a nuestra comunidad. Muy pronto podrás hacerte Solidario desde tu panel (tú eliges el monto, desde $3 USD al mes) y llevar la insignia Solidario. Es totalmente opcional: tu ficha sigue gratis.'
       ),
     },
   ]);
@@ -139,34 +139,34 @@ export function mensajeRecordatorio(datos: {
     {
       html: parrafo(
         datos.yaApoya
-          ? `Gracias por apoyar a la comunidad. Tu ficha <strong>${escaparHtml(datos.negocio)}</strong> sigue activa en LatinoYP.com. Si cambió tu horario, tus fotos o tu teléfono, puedes actualizarla en un minuto.`
+          ? `Gracias por hacerte Solidario. Tu ficha <strong>${escaparHtml(datos.negocio)}</strong> sigue activa en LatinoYP.com. Si cambió tu horario, tus fotos o tu teléfono, puedes actualizarla en un minuto.`
           : `Tu ficha <strong>${escaparHtml(datos.negocio)}</strong> sigue activa en LatinoYP.com. Si cambió tu horario, tus fotos o tu teléfono, puedes actualizarla en un minuto.`
-      ) + `<div style="margin:16px 0 6px;">${boton(datos.panelUrl, 'Revisar mi ficha', '#0e4a42')}</div>`,
+      ) + `<div style="margin:16px 0 6px;">${boton(datos.panelUrl, 'Revisar mi ficha', '#1d1720')}</div>`,
     },
     ...(datos.yaApoya
       ? []
       : [
           {
-            titulo: '¿Nos invitas un café?',
+            titulo: 'Hazte Solidario',
             html:
               parrafo(
-                'LatinoYP no tiene anuncios invasivos y se sostiene gracias a nuestra comunidad: ¿nos invitas un café desde $3 USD/mes (sugerido $5 USD) para mantener tu ficha con la insignia Solidario? Tú eliges el monto y puedes cancelar cuando quieras.'
-              ) + `<div style="margin:14px 0 6px;">${boton(datos.apoyoUrl, 'Apoyar a la comunidad')}</div>`,
+                'Tu ficha ya está activa totalmente gratis. LatinoYP se sostiene gracias a nuestra comunidad: ¿nos invitas un café y apareces con la insignia Solidario? Tú eliges el monto desde $3 USD/mes y puedes cancelar cuando quieras.'
+              ) + `<div style="margin:14px 0 6px;">${boton(datos.apoyoUrl, 'Hazte Solidario')}</div>`,
           },
         ]),
   ]);
 
   const htmlConBaja = html.replace(
     '¿Dudas o comentarios?',
-    `<a href="${escaparHtml(datos.bajaUrl)}" target="_blank" rel="noopener" style="color:#5f6d66;text-decoration:underline;">Dejar de recibir recordatorios</a> · ¿Dudas o comentarios?`
+    `<a href="${escaparHtml(datos.bajaUrl)}" target="_blank" rel="noopener" style="color:#74626c;text-decoration:underline;">Dejar de recibir recordatorios</a> · ¿Dudas o comentarios?`
   );
 
   return {
-    asunto: datos.yaApoya ? `Tu ficha «${datos.negocio}» sigue activa` : `Tu ficha sigue activa · ¿nos invitas un café?`,
+    asunto: datos.yaApoya ? `Tu ficha «${datos.negocio}» sigue activa` : `Tu ficha sigue activa · Hazte Solidario`,
     html: htmlConBaja,
     texto:
       `Tu ficha ${datos.negocio} sigue activa en LatinoYP.com.\n\nRevisar mi ficha: ${datos.panelUrl}\n` +
-      (datos.yaApoya ? '' : `\n¿Nos invitas un café desde $3 USD/mes (sugerido $5 USD)? ${datos.apoyoUrl}\n`) +
+      (datos.yaApoya ? '' : `\n¿Nos invitas un café y apareces con la insignia Solidario? ${datos.apoyoUrl}\n`) +
       `\nDejar de recibir recordatorios: ${datos.bajaUrl}\nLatinoYP.com${SITIO.direccionPostal ? ` · ${SITIO.direccionPostal}` : ''}`,
   };
 }
@@ -175,7 +175,7 @@ export function mensajeRecordatorio(datos: {
 /* Registro y envío                                                    */
 /* ------------------------------------------------------------------ */
 
-export type RegistroEnvio = {
+type RegistroEnvio = {
   tipo: string;
   proveedor: 'resend' | 'ses';
   destino: string;
@@ -186,7 +186,7 @@ export type RegistroEnvio = {
   detalle?: string | null;
 };
 
-export async function registrarEnvio(db: D1, r: RegistroEnvio) {
+async function registrarEnvio(db: D1, r: RegistroEnvio) {
   try {
     await db
       .prepare(

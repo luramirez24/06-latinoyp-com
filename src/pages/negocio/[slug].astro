@@ -25,6 +25,21 @@ if (!visible) {
 }
 
 const negocio: Negocio | null = visible && fila ? fila : null;
+
+/** Los enlaces guardados por datos viejos o demo pueden venir sin esquema o como @usuario. */
+const urlWeb = (valor: string | null | undefined) => {
+  const v = (valor || '').trim();
+  if (!v) return '';
+  if (/^https?:\/\//i.test(v)) return v;
+  return `https://${v.replace(/^\/+/, '')}`;
+};
+const urlRed = (valor: string | null | undefined, red: 'instagram' | 'facebook') => {
+  const v = (valor || '').trim();
+  if (!v) return '';
+  if (/^https?:\/\//i.test(v)) return v;
+  if (v.includes('.')) return urlWeb(v);
+  return `https://${red}.com/${v.replace(/^@/, '')}`;
+};
 // Sin cookie ni GPS: Houston, TX (77023) como ubicación por defecto.
 const ubi = leerUbicacionEfectiva(Astro.cookies);
 
@@ -103,7 +118,7 @@ if (negocio) {
     );
   }
 
-  const sameAs = [n.sitio_web, n.facebook, n.instagram].filter(Boolean);
+  const sameAs = [urlWeb(n.sitio_web), urlRed(n.facebook, 'facebook'), urlRed(n.instagram, 'instagram')].filter(Boolean);
   const imagenes = [logo, ...fotos].filter(Boolean);
   ogImagen = imagenes[0];
 
@@ -339,17 +354,17 @@ if (negocio) {
             {(negocio.sitio_web || negocio.facebook || negocio.instagram || negocio.correo_publico) && (
               <div class="h-f-redes">
                 {negocio.sitio_web && (
-                  <a class="chip" href={negocio.sitio_web} target="_blank" rel="noopener nofollow">
+                  <a class="chip" href={urlWeb(negocio.sitio_web)} target="_blank" rel="noopener nofollow">
                     <Icono nombre="web" tam={16} /> Sitio web
                   </a>
                 )}
                 {negocio.facebook && (
-                  <a class="chip" href={negocio.facebook} target="_blank" rel="noopener nofollow">
+                  <a class="chip" href={urlRed(negocio.facebook, 'facebook')} target="_blank" rel="noopener nofollow">
                     <Icono nombre="facebook" tam={16} /> Facebook
                   </a>
                 )}
                 {negocio.instagram && (
-                  <a class="chip" href={negocio.instagram} target="_blank" rel="noopener nofollow">
+                  <a class="chip" href={urlRed(negocio.instagram, 'instagram')} target="_blank" rel="noopener nofollow">
                     <Icono nombre="instagram" tam={16} /> Instagram
                   </a>
                 )}
