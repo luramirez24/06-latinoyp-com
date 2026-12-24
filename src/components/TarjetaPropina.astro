@@ -40,7 +40,7 @@ const p = PLANES.propina;
 
   <div class="tarjeta-propina__acciones">
     {activo ? (
-      <a class="boton" href="/api/stripe/checkout?plan=propina&monto=500" data-propina-cta>
+      <a class="boton" href="/api/stripe/checkout?plan=propina&monto=500" data-propina-cta target="_blank" rel="noopener">
         <Icono nombre="cafe" tam={18} /> Invitar un café de $5 USD/mes
       </a>
     ) : (

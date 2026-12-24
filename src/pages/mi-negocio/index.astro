@@ -1,11 +1,16 @@
 ---
-import Base from '../../layouts/Base.astro';
+import BasePanel from '../../layouts/BasePanel.astro';
 import Icono from '../../components/Icono.astro';
-import PanelNegocio from '../../components/PanelNegocio.astro';
 import { entorno } from '../../lib/entorno';
-import { fechaCorta } from '../../lib/formato';
-import { listarCategorias, negociosDePropietario, oportunidadesDeZona, posicionDeNegocio, resumenMetricas } from '../../lib/negocios';
+import { urlMedia } from '../../lib/media';
+import {
+  oportunidadesDeZona,
+  resumenMetricas,
+  negociosDePropietario,
+  type Oportunidad,
+} from '../../lib/negocios';
 import { usuarioDemoLocal } from '../../lib/sesion';
+import type { Negocio } from '../../lib/tipos';
 
 const env = entorno();
 const db = env?.LATINOYP_DB || null;
@@ -14,69 +19,223 @@ if (!db) return Astro.redirect('/entrar', 303);
 const usuario = await usuarioDemoLocal(db, Astro.cookies);
 if (!usuario) return Astro.redirect('/entrar', 303);
 
-const negocios = await negociosDePropietario(db, usuario.id);
-const categorias = await listarCategorias(db);
-const unico = negocios.length === 1 ? negocios[0] : null;
-const metricas = unico ? await resumenMetricas(db, unico.id, unico.zona_horaria, 30) : null;
 const diasParam = Number(Astro.url.searchParams.get('dias'));
 const dias = [7, 30, 90].includes(diasParam) ? diasParam : 30;
-const oportunidades = unico ? await oportunidadesDeZona(db, unico, dias) : [];
-const posicion = unico ? await posicionDeNegocio(db, unico) : null;
+
+const negocios = await negociosDePropietario(db, usuario.id);
+const filas = await Promise.all(
+  negocios.map(async (n) => ({
+    negocio: n,
+    metricas: await resumenMetricas(db, n.id, n.zona_horaria, 30),
+  }))
+);
+
+const totalVistas = filas.reduce((total, f) => total + f.metricas.vistas, 0);
+const totalContactos = filas.reduce(
+  (total, f) => total + f.metricas.clics_whatsapp + f.metricas.clics_telefono + f.metricas.clics_sms,
+  0
+);
+const publicados = negocios.filter((n) => n.estado === 'activo').length;
+
+const zonasUnicas = new Map<string, Pick<Negocio, 'zip' | 'ciudad' | 'estado_us'>>();
+for (const n of negocios) {
+  const clave = `${n.zip}|${n.ciudad}|${n.estado_us}`;
+  if (!zonasUnicas.has(clave)) zonasUnicas.set(clave, { zip: n.zip, ciudad: n.ciudad, estado_us: n.estado_us });
+}
+const listasPorZona = await Promise.all(
+  [...zonasUnicas.values()].map((zona) => oportunidadesDeZona(db, zona, dias))
+);
+const mapaOportunidades = new Map<string, Oportunidad>();
+for (const lista of listasPorZona) {
+  for (const o of lista) {
+    const previa = mapaOportunidades.get(o.consulta);
+    if (!previa) {
+      mapaOportunidades.set(o.consulta, { ...o });
+    } else {
+      mapaOportunidades.set(o.consulta, {
+        consulta: o.consulta,
+        veces: previa.veces + o.veces,
+        ultima: o.ultima > previa.ultima ? o.ultima : previa.ultima,
+        tendencia: o.veces > previa.veces ? o.tendencia : previa.tendencia,
+      });
+    }
+  }
+}
+const oportunidades = [...mapaOportunidades.values()]
+  .sort((a, b) => b.veces - a.veces || b.ultima.localeCompare(a.ultima))
+  .slice(0, 15);
+const zonasTexto = zonasUnicas.size === 1
+  ? [...zonasUnicas.values()][0].zip
+  : `${zonasUnicas.size} zonas`;
+
+const fechaOpor = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' }).format(d);
+};
+const flecha = (t: Oportunidad['tendencia']) => (t === 'sube' ? '↑' : t === 'baja' ? '↓' : '→');
 const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pausada', rechazado: 'Retirada' };
 ---
 
-<Base titulo="Mi negocio · LatinoYP.com" descripcion="Administra tus fichas de negocio en LatinoYP.com." noindex={true} cuerpoClase={unico ? '' : ''}>
-  {unico && metricas ? (
-    <div class="caja">
-      <PanelNegocio negocio={unico} categorias={categorias} metricas={metricas} correo={usuario.correo} dias={dias} oportunidades={oportunidades} posicion={posicion} />
-    </div>
-  ) : negocios.length === 0 ? (
-    <section class="caja pagina-cabeza">
-      <h1 class="pagina-titulo">Mi negocio</h1>
-      <div class="vacio" style="margin-top: 16px;">
-        <h3>Aún no tienes una ficha publicada</h3>
-        <p>
-          Publica tu negocio en 2 minutos y empieza a recibir llamadas, WhatsApp y SMS desde LatinoYP.com. Es gratis y sin tarjeta.
-        </p>
-        <div class="vacio__acciones">
-          <a class="boton boton--acento" href="/crear-ficha/negocio"><Icono nombre="mas" tam={18} /> Agregar mi negocio</a>
-        </div>
-      </div>
-      <p class="campo__ayuda" style="margin-top: 14px;">
-        Sesión iniciada como <strong>{usuario.correo}</strong>.
+<BasePanel
+  titulo="Mis negocios · Panel · LatinoYP.com"
+  descripcion="Panel de control para administrar tus negocios en LatinoYP.com."
+>
+  <header class="pd-cab">
+    <div>
+      <p class="pd-kicker">Panel de control</p>
+      <h1 class="pagina-titulo">Mis negocios</h1>
+      <p class="pagina-sub">
+        {negocios.length > 0
+          ? `Administra ${negocios.length === 1 ? 'tu ficha' : `tus ${negocios.length} fichas`}, revisa sus estadísticas y comparte tu negocio.`
+          : 'Publica tu negocio y empieza a recibir clientes desde LatinoYP.com.'}
       </p>
-    </section>
-  ) : (
-    <section class="caja pagina-cabeza">
-      <div class="panel-cabeza">
-        <div>
-          <h1 class="pagina-titulo">Mis negocios</h1>
-          <p class="pagina-sub">Tienes {negocios.length} fichas en LatinoYP.com. Elige una para administrarla.</p>
-        </div>
-        <div class="panel-cabeza__acciones">
-          <a class="boton boton--acento boton--chico" href="/crear-ficha/negocio"><Icono nombre="mas" tam={16} /> Agregar otro negocio</a>
-        </div>
-      </div>
+    </div>
+    <div class="pd-cab__acciones">
+      <a class="boton boton--acento" href="/mi-negocio/nuevo"><Icono nombre="mas" tam={18} /> Agregar negocio</a>
+    </div>
+  </header>
 
-      <div class="lista-negocios" style="margin-top: 18px;">
-        {negocios.map((n) => (
-          <article class="negocio-fila">
-            <div class="negocio-fila__top">
-              <div>
-                <h2>{n.nombre}</h2>
-                <p class="negocio-fila__meta">
-                  {n.categoria_nombre} · {n.ciudad}, {n.estado_us} {n.zip} · Creada el {fechaCorta(n.creado)}
-                </p>
-              </div>
-              <span class:list={['pill', `pill--${n.estado}`]}>{textosEstado[n.estado] || n.estado}</span>
-            </div>
-            <div class="negocio-fila__acciones">
-              <a class="boton boton--primario boton--chico" href={`/mi-negocio/${n.id}`}><Icono nombre="editar" tam={16} /> Abrir panel</a>
-              <a class="boton boton--contorno boton--chico" href={`/negocio/${n.slug}/`} target="_blank" rel="noopener"><Icono nombre="globo" tam={16} /> Ver ficha</a>
-            </div>
-          </article>
-        ))}
+  {negocios.length === 0 ? (
+    <div class="vacio" style="margin-top: 18px;">
+      <h2>Aún no tienes una ficha publicada</h2>
+      <p>
+        Publica tu negocio en 2 minutos y empieza a recibir llamadas, WhatsApp y SMS desde LatinoYP.com. Es gratis y sin tarjeta.
+      </p>
+      <div class="vacio__acciones">
+        <a class="boton boton--acento" href="/mi-negocio/nuevo"><Icono nombre="mas" tam={18} /> Agregar mi negocio</a>
       </div>
-    </section>
+    </div>
+    <p class="campo__ayuda" style="margin-top: 14px;">
+      Sesión iniciada como <strong>{usuario.correo}</strong>.
+    </p>
+  ) : (
+    <>
+      <section class="pd-resumen" aria-label="Resumen de tu cuenta">
+        <div class="pd-kpi">
+          <span>Negocios</span>
+          <strong>{negocios.length.toLocaleString('en-US')}</strong>
+          <small>{publicados} publicados</small>
+        </div>
+        <div class="pd-kpi">
+          <span>Visitas · 30 días</span>
+          <strong>{totalVistas.toLocaleString('en-US')}</strong>
+          <small>a tus fichas</small>
+        </div>
+        <div class="pd-kpi">
+          <span>Contactos · 30 días</span>
+          <strong>{totalContactos.toLocaleString('en-US')}</strong>
+          <small>WhatsApp, llamadas y SMS</small>
+        </div>
+      </section>
+
+      <section class="pd-bloque" aria-labelledby="t-negocios">
+        <div class="pd-seccion-cab">
+          <div>
+            <h2 id="t-negocios">Estadísticas de los últimos 30 días</h2>
+            <p class="pd-meta">Cada fila es uno de tus negocios. Edita su ficha, mírala en público o prepárate para hacerle boost.</p>
+          </div>
+        </div>
+
+        <div class="pd-lista">
+          {filas.map(({ negocio: n, metricas: m }) => {
+            const logo = urlMedia(env, n.logo_clave);
+            const inicial = (n.nombre || '?').trim().charAt(0).toUpperCase();
+            const destacado = !!n.destacado_hasta && new Date(n.destacado_hasta).getTime() > Date.now();
+            return (
+              <article class="pd-fila">
+                <div class="pd-fila__id">
+                  {logo ? (
+                    <img class="pd-fila__logo" src={logo} alt={`Logo de ${n.nombre}`} width="48" height="48" loading="lazy" />
+                  ) : (
+                    <span class="pd-fila__logo pd-fila__logo--inicial" aria-hidden="true">{inicial}</span>
+                  )}
+                  <div class="pd-fila__texto">
+                    <h3><a href={`/mi-negocio/${n.id}`}>{n.nombre}</a></h3>
+                    <p class="pd-fila__meta">
+                      {n.categoria_nombre} · {n.ciudad}, {n.estado_us} {n.zip}
+                    </p>
+                    <div class="pd-sellos">
+                      <span class:list={['pill', `pill--${n.estado}`]}>{textosEstado[n.estado] || n.estado}</span>
+                      {destacado && <span class="pill pill--destacado">Destacado</span>}
+                      {!!n.apoya_comunidad && <span class="pill pill--apoyo">Solidario</span>}
+                    </div>
+                  </div>
+                </div>
+
+                <dl class="pd-fila__stats" aria-label={`Estadísticas de ${n.nombre} en los últimos 30 días`}>
+                  <div><dt>Vistas</dt><dd>{m.vistas.toLocaleString('en-US')}</dd></div>
+                  <div><dt>WhatsApp</dt><dd>{m.clics_whatsapp.toLocaleString('en-US')}</dd></div>
+                  <div><dt>Llamadas</dt><dd>{m.clics_telefono.toLocaleString('en-US')}</dd></div>
+                  <div><dt>SMS</dt><dd>{m.clics_sms.toLocaleString('en-US')}</dd></div>
+                </dl>
+
+                <div class="pd-fila__acciones">
+                  <a class="boton boton--acento boton--chico" href={`/mi-negocio/${n.id}`} aria-label={`Editar ${n.nombre}`}>
+                    <Icono nombre="editar" tam={16} /> Editar
+                  </a>
+                  <a
+                    class="boton boton--contorno boton--chico"
+                    href={`/negocio/${n.slug}/`}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={`Ver ficha pública de ${n.nombre}`}
+                  >
+                    <Icono nombre="globo" tam={16} /> Ver ficha
+                  </a>
+                  <a
+                    class="boton boton--contorno boton--chico pd-boost"
+                    href={`/mi-negocio/${n.id}#boost`}
+                    title="Boost: muy pronto"
+                    aria-label={`Hacer boost de ${n.nombre} (muy pronto)`}
+                  >
+                    <Icono nombre="impulso" tam={16} /> Boost <span class="pd-pronto">Muy pronto</span>
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section class="p-card pd-op" id="oportunidades" aria-labelledby="t-oportunidades">
+        <div class="p-card-cab">
+          <div>
+            <h2 id="t-oportunidades">Lo que buscan en tu zona y no encuentran</h2>
+            <p class="p-meta">{zonasTexto} · últimos {dias} días</p>
+          </div>
+          <div class="op-tabs" role="group" aria-label="Periodo">
+            <a class:list={[dias === 7 ? 'on' : '']} href="?dias=7#oportunidades" aria-current={dias === 7 ? 'true' : undefined}>7 días</a>
+            <a class:list={[dias === 30 ? 'on' : '']} href="?dias=30#oportunidades" aria-current={dias === 30 ? 'true' : undefined}>30 días</a>
+            <a class:list={[dias === 90 ? 'on' : '']} href="?dias=90#oportunidades" aria-current={dias === 90 ? 'true' : undefined}>90 días</a>
+          </div>
+        </div>
+        {oportunidades.length > 0 ? (
+          <table class="op-tabla">
+            <thead>
+              <tr><th scope="col">Búsqueda</th><th scope="col">Veces</th><th scope="col">Última vez</th><th scope="col">Tend.</th></tr>
+            </thead>
+            <tbody>
+              {oportunidades.map((o) => (
+                <tr>
+                  <td>{o.consulta}</td>
+                  <td>{o.veces}</td>
+                  <td>{fechaOpor(o.ultima)}</td>
+                  <td>
+                    <span class={o.tendencia} title={o.tendencia === 'sube' ? 'Al alza' : o.tendencia === 'baja' ? 'A la baja' : 'Estable'}>
+                      {flecha(o.tendencia)}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p class="p-ayuda">
+            Todavía no hay búsquedas sin resultados en tu zona. Cuando alguien busque algo que no existe, aparecerá aquí.
+          </p>
+        )}
+        <p class="p-ayuda">Búsquedas sin resultados en tus zonas, contadas de forma anónima.</p>
+      </section>
+    </>
   )}
-</Base>
+</BasePanel>

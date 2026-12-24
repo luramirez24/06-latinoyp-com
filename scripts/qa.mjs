@@ -350,12 +350,17 @@ let negocioSlug = '';
 
   const panel = await pedir('/mi-negocio', { sesion: sesionDueno });
   revisar('Panel del dueño carga su ficha', panel.estado === 200 && panel.texto.includes(`Taquería QA ${sufijo} Actualizada`) && panel.texto.includes('Estadísticas de los últimos 30 días'));
-  revisar('Panel con posición y oportunidades de la zona', panel.texto.includes('Tu posición hoy') && panel.texto.includes('Lo que buscan en tu zona y no encuentran') && panel.texto.includes('zzzqzzzq'));
-  const panel7 = await pedir(`/mi-negocio/${negocioId}?dias=7`, { sesion: sesionDueno });
+  revisar('Panel de control con shell propio y acciones superiores', panel.texto.includes('class="pbar"') && panel.texto.includes('Ver sitio público') && panel.texto.includes('Salir') && panel.texto.includes('Oportunidades') && !panel.texto.includes('<footer') && !panel.texto.includes('class="h-cab"'));
+  revisar('Listado con acciones Editar, Ver ficha y Boost', panel.texto.includes('Editar') && panel.texto.includes('Ver ficha') && panel.texto.includes('Boost') && panel.texto.includes('Muy pronto'));
+  revisar('Panel con oportunidades de la zona', panel.texto.includes('Lo que buscan en tu zona y no encuentran') && panel.texto.includes('zzzqzzzq'));
+  const nuevoPanel = await pedir('/mi-negocio/nuevo', { sesion: sesionDueno });
+  revisar('Agregar negocio desde el panel usa el shell del panel', nuevoPanel.estado === 200 && nuevoPanel.texto.includes('class="pbar"') && nuevoPanel.texto.includes('Nuevo negocio') && nuevoPanel.texto.includes('id="form-negocio"') && nuevoPanel.texto.includes('data-panel="1"') && panel.texto.includes('href="/mi-negocio/nuevo"') && !nuevoPanel.texto.includes('<footer') && !nuevoPanel.texto.includes('class="h-cab"'));
+  higiene(nuevoPanel.texto, 'nuevo negocio en panel');
+  const panel7 = await pedir('/mi-negocio?dias=7', { sesion: sesionDueno });
   revisar('Panel cambia el periodo de oportunidades con ?dias=', panel7.texto.includes('últimos 7 días'));
   higiene(panel.texto, 'panel del dueño');
   const panelId = await pedir(`/mi-negocio/${negocioId}`, { sesion: sesionDueno });
-  revisar('Panel por id carga la ficha correcta', panelId.estado === 200 && panelId.texto.includes('Apoyos y Destacados'));
+  revisar('Edición simple con datos y boost en la misma página', panelId.estado === 200 && panelId.texto.includes('Editar ficha') && panelId.texto.includes('id="boost"') && panelId.texto.includes('Mis negocios') && !panelId.texto.includes('Tu posición hoy') && !panelId.texto.includes('Lo que buscan en tu zona'));
 
   const fav = await pedir(`/api/favoritos/resumen?slugs=${negocioSlug}`);
   revisar('Favoritos: resumen devuelve la ficha', fav.datos?.ok === true && fav.datos.items?.[0]?.slug === negocioSlug);

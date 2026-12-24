@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import '../styles/hibrido.css';
+import Icono from '../components/Icono.astro';
+import { SITIO } from '../data/siteConfig';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+}
+
+const {
+  titulo = 'Panel · LatinoYP.com',
+  descripcion = 'Panel de control para administrar tus negocios en LatinoYP.com.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content={SITIO.tema} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/marca/isotipo-32.png" />
+    <link rel="apple-touch-icon" href="/marca/isotipo-180.png" />
+    <link rel="preload" href="/fuentes/figtree.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fuentes/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class="panel-body">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <header class="pbar">
+      <div class="pbar-in">
+        <a class="pbar-logo" href="/mi-negocio" aria-label="LatinoYP.com, ir al inicio del panel">
+          <span class="pbar-word">LatinoYP<span class="pbar-com"><span class="pbar-dot">.</span>com</span></span>
+          <span class="pbar-tag">Panel</span>
+        </a>
+
+        <nav class="pbar-nav" aria-label="Navegación del panel">
+          <a class="pbar-link" href="/mi-negocio#oportunidades">
+            <Icono nombre="bombilla" tam={17} /> Oportunidades
+          </a>
+          <a class="pbar-link" href="/" target="_blank" rel="noopener">
+            <Icono nombre="globo" tam={17} /> Ver sitio público
+          </a>
+        </nav>
+
+        <form class="pbar-salir" method="post" action="/api/salir">
+          <button class="pbar-link pbar-link--salir" type="submit">
+            <Icono nombre="salir" tam={17} /> Salir
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <main id="contenido" class="panel-main">
+      <div class="caja">
+        <slot />
+      </div>
+    </main>
+  </body>
+</html>

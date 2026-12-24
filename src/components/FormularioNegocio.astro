@@ -10,9 +10,11 @@ interface Props {
   categorias: Categoria[];
   categoriaInicial?: string;
   accion?: string;
+  /** true cuando el alta se hace desde el panel: al publicar vuelve al panel, no a la página pública. */
+  panel?: boolean;
 }
 
-const { modo, negocio: n = null, categorias, categoriaInicial = '', accion } = Astro.props;
+const { modo, negocio: n = null, categorias, categoriaInicial = '', accion, panel = false } = Astro.props;
 const esAlta = modo === 'alta';
 const horario = parsearHorario(n?.horario ?? null);
 const catSel = n?.categoria_id || categoriaInicial || '';
@@ -23,7 +25,7 @@ const waVisible = n?.whatsapp && !waMismo ? formatearTelefono(n.whatsapp) : '';
 const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu negocio y calculamos distancias en millas.';
 ---
 
-<form class="formulario" id="form-negocio" action={accionForm} method="post" data-modo={modo} data-negocio-id={n?.id || ''}>
+<form class="formulario" id="form-negocio" action={accionForm} method="post" data-modo={modo} data-negocio-id={n?.id || ''} data-panel={panel ? '1' : '0'}>
   {n && <input type="hidden" name="id" value={n.id} />}
   <div class="campo-oculto" aria-hidden="true">
     <label for="f-empresa">Empresa (no llenar)</label>
@@ -457,6 +459,10 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
         if (modo === 'alta') {
           eventoMedicion('form_submit', { formulario: 'alta', ok: true });
           if (datos.id) await subirArchivos(String(datos.id));
+          if (form.dataset.panel === '1' && datos.id) {
+            window.location.href = `/mi-negocio/${encodeURIComponent(String(datos.id))}?publicada=1`;
+            return;
+          }
           window.location.href = `/crear-ficha/listo?n=${encodeURIComponent(String(datos.slug || ''))}`;
           return;
         }

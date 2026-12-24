@@ -1,8 +1,8 @@
 ---
-import Base from '../../layouts/Base.astro';
+import BasePanel from '../../layouts/BasePanel.astro';
 import PanelNegocio from '../../components/PanelNegocio.astro';
 import { entorno } from '../../lib/entorno';
-import { listarCategorias, negocioDePropietario, negociosDePropietario, oportunidadesDeZona, posicionDeNegocio, resumenMetricas } from '../../lib/negocios';
+import { listarCategorias, negocioDePropietario } from '../../lib/negocios';
 import { usuarioDemoLocal } from '../../lib/sesion';
 
 const env = entorno();
@@ -19,30 +19,22 @@ if (!negocio) {
 }
 
 const categorias = negocio ? await listarCategorias(db) : [];
-const metricas = negocio ? await resumenMetricas(db, negocio.id, negocio.zona_horaria, 30) : null;
-const total = negocio ? (await negociosDePropietario(db, usuario.id)).length : 0;
-const diasParam = Number(Astro.url.searchParams.get('dias'));
-const dias = [7, 30, 90].includes(diasParam) ? diasParam : 30;
-const oportunidades = negocio ? await oportunidadesDeZona(db, negocio, dias) : [];
-const posicion = negocio ? await posicionDeNegocio(db, negocio) : null;
+const publicada = Astro.url.searchParams.get('publicada') === '1';
 ---
 
-<Base
-  titulo={negocio ? `${negocio.nombre} · Mi panel · LatinoYP.com` : 'Ficha no encontrada · LatinoYP.com'}
-  descripcion="Panel del dueño para administrar una ficha de negocio en LatinoYP.com."
-  noindex={true}
+<BasePanel
+  titulo={negocio ? `${negocio.nombre} · Editar · Panel · LatinoYP.com` : 'Ficha no encontrada · Panel · LatinoYP.com'}
+  descripcion="Edita tu ficha de negocio desde el panel de LatinoYP.com."
 >
-  {negocio && metricas ? (
-    <div class="caja">
-      <PanelNegocio negocio={negocio} categorias={categorias} metricas={metricas} correo={usuario.correo} volver={total > 1} dias={dias} oportunidades={oportunidades} posicion={posicion} />
-    </div>
+  {negocio ? (
+    <PanelNegocio negocio={negocio} categorias={categorias} publicada={publicada} />
   ) : (
-    <section class="caja pagina-cabeza">
+    <section class="pagina-cabeza">
       <h1 class="pagina-titulo">No encontramos esa ficha en tu cuenta</h1>
       <p class="pagina-sub" style="margin-bottom: 16px;">
         Puede que el enlace sea incorrecto o que la ficha pertenezca a otra cuenta.
       </p>
-      <a class="boton boton--acento" href="/mi-negocio">Volver a mi panel</a>
+      <a class="boton boton--acento" href="/mi-negocio">Volver a mis negocios</a>
     </section>
   )}
-</Base>
+</BasePanel>

@@ -1,0 +1,41 @@
+---
+import BasePanel from '../../layouts/BasePanel.astro';
+import FormularioNegocio from '../../components/FormularioNegocio.astro';
+import Icono from '../../components/Icono.astro';
+import { entorno } from '../../lib/entorno';
+import { listarCategorias } from '../../lib/negocios';
+import { usuarioDemoLocal } from '../../lib/sesion';
+
+const env = entorno();
+const db = env?.LATINOYP_DB || null;
+if (!db) return Astro.redirect('/entrar', 303);
+
+const usuario = await usuarioDemoLocal(db, Astro.cookies);
+if (!usuario) return Astro.redirect('/entrar', 303);
+
+const categorias = await listarCategorias(db);
+const catParam = (Astro.url.searchParams.get('cat') || '').slice(0, 40);
+const categoriaInicial = categorias.some((c) => c.id === catParam) ? catParam : '';
+---
+
+<BasePanel
+  titulo="Agregar negocio · Panel · LatinoYP.com"
+  descripcion="Agrega un negocio nuevo a tu cuenta desde el panel de LatinoYP.com."
+>
+  <header class="pd-cab">
+    <div>
+      <p class="pd-kicker">Agregar negocio</p>
+      <h1 class="pagina-titulo">Nuevo negocio</h1>
+      <p class="pagina-sub">
+        Se publicará en tu cuenta (<strong>{usuario.correo}</strong>) y podrás editarlo después desde este mismo panel.
+      </p>
+    </div>
+    <div class="pd-cab__acciones">
+      <a class="boton boton--contorno" href="/mi-negocio"><Icono nombre="flecha-izq" tam={18} /> Mis negocios</a>
+    </div>
+  </header>
+
+  <section class="carta pe-alta" style="margin-top: 16px;">
+    <FormularioNegocio modo="alta" categorias={categorias} categoriaInicial={categoriaInicial} panel={true} />
+  </section>
+</BasePanel>

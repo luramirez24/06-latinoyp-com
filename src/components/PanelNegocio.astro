@@ -6,25 +6,14 @@ import TarjetaPropina from './TarjetaPropina.astro';
 import { entorno } from '../lib/entorno';
 import { fechaCorta, formatearCentavos } from '../lib/formato';
 import { estadoHorario, parsearHorario } from '../lib/horario';
-import type { MetricasResumen, Oportunidad } from '../lib/negocios';
 import type { Categoria, Negocio } from '../lib/tipos';
 
 interface Props {
   negocio: Negocio;
   categorias: Categoria[];
-  metricas: MetricasResumen;
-  correo: string;
-  volver?: boolean;
-  dias?: number;
-  oportunidades?: Oportunidad[];
-  posicion?: { puesto: number; total: number } | null;
+  publicada?: boolean;
 }
-const { negocio: n, categorias, metricas, correo, volver = false, dias = 30, oportunidades = [], posicion = null } = Astro.props;
-const fechaOpor = (iso: string) => {
-  const d = new Date(`${iso}T12:00:00Z`);
-  return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' }).format(d);
-};
-const flecha = (t: Oportunidad['tendencia']) => (t === 'sube' ? '↑' : t === 'baja' ? '↓' : '→');
+const { negocio: n, categorias, publicada = false } = Astro.props;
 
 const env = entorno();
 const stripeActivo = Boolean(env?.STRIPE_SECRET_KEY);
@@ -35,180 +24,114 @@ const estadoObjetivo = n.estado === 'activo' ? 'pausado' : 'activo';
 const apoyoMonto = n.apoyo_monto_centavos ? formatearCentavos(n.apoyo_monto_centavos) : '';
 ---
 
-<header class="pagina-cabeza">
+<header class="pagina-cabeza pe-cab">
   <div class="panel-cabeza">
     <div>
+      <p class="pd-kicker">Editar negocio</p>
       <h1 class="pagina-titulo" data-nombre-negocio>{n.nombre}</h1>
       <div class="panel-sellos">
         <span class:list={['pill', `pill--${n.estado}`]}>{pillTexto}</span>
         {estado.conocido && <span>{estado.texto}{estado.detalle ? ` · ${estado.detalle}` : ''}</span>}
         {destacadoVigente && <span class="pill pill--destacado">Destacado</span>}
-        {!!n.apoya_comunidad && <span class="pill pill--apoyo">☕ Solidario</span>}
+        {!!n.apoya_comunidad && <span class="pill pill--apoyo">Solidario</span>}
       </div>
     </div>
     <div class="panel-cabeza__acciones">
       <a class="boton boton--contorno boton--chico" href={`/negocio/${n.slug}/`} target="_blank" rel="noopener">
         <Icono nombre="globo" tam={16} /> Ver ficha pública
       </a>
-      {volver && (
-        <a class="boton boton--contorno boton--chico" href="/mi-negocio">
-          <Icono nombre="flecha-izq" tam={16} /> Mis negocios
-        </a>
-      )}
+      <a class="boton boton--contorno boton--chico" href="/mi-negocio">
+        <Icono nombre="flecha-izq" tam={16} /> Mis negocios
+      </a>
     </div>
   </div>
-
-  <nav class="panel-nav" aria-label="Secciones de tu panel">
-    <a class="chip" href="#estadisticas">Estadísticas</a>
-    <a class="chip" href="#datos">Datos</a>
-    <a class="chip" href="#fotos">Fotos</a>
-    <a class="chip" href="#estado">Estado</a>
-    <a class="chip" href="#apoyos">Apoyos</a>
-  </nav>
 </header>
 
-<div style="margin-top: 16px;">
-  <section class="p-card" id="posicion" aria-label="Tu posición y oportunidades">
-    <div class="p-pos">
-      <div>
-        <h2>Tu posición hoy</h2>
-        {posicion && posicion.puesto > 0 ? (
-          <p class="p-pos-num"><strong>#{posicion.puesto}</strong> de {posicion.total} negocios en {n.zip}, a 10 mi</p>
-        ) : (
-          <p class="p-pos-num">Aún sin posición en {n.zip}, a 10 mi</p>
-        )}
-        <p class="p-ayuda">Los destacados y los impulsos activos aparecen primero; luego, los más recientes.</p>
-      </div>
-      <div class="p-impulsos">
-        <p class="p-saldo"><strong>Impulsos y Destacados</strong></p>
-        <p class="p-ayuda">5 impulsos por $5, 10 por $10 o Destacado por $29 USD/mes. <span class="etiqueta">Muy pronto</span></p>
-        <p class="p-ayuda">Los impulsos duran 24 h y se activan cuando tú quieras.</p>
-      </div>
-    </div>
-  </section>
+{publicada && (
+  <p class="aviso aviso--ok pe-aviso" role="status">
+    <strong>Tu ficha ya está publicada.</strong> Puedes editarla aquí mismo; los cambios se ven al guardar.
+  </p>
+)}
 
-  <section class="p-card p-op" id="oportunidades" aria-labelledby="t-oportunidades" style="margin-top: 14px;">
-    <div class="p-card-cab">
-      <div>
-        <h2 id="t-oportunidades">Lo que buscan en tu zona y no encuentran</h2>
-        <p class="p-meta">{n.zip} · 10 mi · últimos {dias} días</p>
-      </div>
-      <div class="op-tabs" role="group" aria-label="Periodo">
-        <a class:list={[dias === 7 ? 'on' : '']} href="?dias=7#oportunidades" aria-current={dias === 7 ? 'true' : undefined}>7 días</a>
-        <a class:list={[dias === 30 ? 'on' : '']} href="?dias=30#oportunidades" aria-current={dias === 30 ? 'true' : undefined}>30 días</a>
-        <a class:list={[dias === 90 ? 'on' : '']} href="?dias=90#oportunidades" aria-current={dias === 90 ? 'true' : undefined}>90 días</a>
-      </div>
-    </div>
-    {oportunidades.length > 0 ? (
-      <table class="op-tabla">
-        <thead>
-          <tr><th scope="col">Búsqueda</th><th scope="col">Veces</th><th scope="col">Última vez</th><th scope="col">Tend.</th></tr>
-        </thead>
-        <tbody>
-          {oportunidades.map((o) => (
-            <tr>
-              <td>{o.consulta}</td>
-              <td>{o.veces}</td>
-              <td>{fechaOpor(o.ultima)}</td>
-              <td><span class={o.tendencia} title={o.tendencia === 'sube' ? 'Al alza' : o.tendencia === 'baja' ? 'A la baja' : 'Estable'}>{flecha(o.tendencia)}</span></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    ) : (
-      <p class="p-ayuda">Todavía no hay búsquedas sin resultados en tu zona. Cuando alguien busque algo que no existe, aparecerá aquí.</p>
-    )}
-    <p class="p-ayuda">Búsquedas sin resultados en tu zona, contadas de forma anónima.</p>
-  </section>
+<div class="pe-grid">
+  <div class="pe-main">
+    <section class="carta" id="datos" aria-labelledby="t-datos">
+      <h2 class="carta__titulo" id="t-datos"><Icono nombre="editar" tam={20} /> Editar ficha</h2>
+      <p class="carta__sub">Cambia solo lo que necesites y guarda.</p>
+      <FormularioNegocio modo="edicion" negocio={n} categorias={categorias} />
+    </section>
 
-  <section class="carta" id="estadisticas" aria-labelledby="t-estadisticas">
-    <h2 class="carta__titulo" id="t-estadisticas"><Icono nombre="bombilla" tam={20} /> Estadísticas de los últimos 30 días</h2>
-    <p class="carta__sub">Se cuentan sin cookies: sumamos cada visita a tu ficha y cada clic en tus botones de contacto.</p>
-    <div class="stats">
-      <div class="stat"><strong>{metricas.vistas.toLocaleString('en-US')}</strong><span>Visitas a tu ficha</span></div>
-      <div class="stat"><strong>{metricas.clics_whatsapp.toLocaleString('en-US')}</strong><span>Clics a WhatsApp</span></div>
-      <div class="stat"><strong>{metricas.clics_telefono.toLocaleString('en-US')}</strong><span>Clics a Llamar</span></div>
-      <div class="stat"><strong>{metricas.clics_sms.toLocaleString('en-US')}</strong><span>Clics a SMS</span></div>
-      <div class="stat"><strong>{metricas.clics_como_llegar.toLocaleString('en-US')}</strong><span>Clics a Cómo llegar</span></div>
-    </div>
-  </section>
+    <section class="carta" id="fotos" aria-labelledby="t-fotos">
+      <h2 class="carta__titulo" id="t-fotos"><Icono nombre="camara" tam={20} /> Logo y fotos</h2>
+      <p class="carta__sub">Las imágenes se convierten a WebP en tu dispositivo y se guardan en Cloudflare R2.</p>
+      <GestorFotos negocio={n} />
+    </section>
 
-  <section class="carta" id="datos" aria-labelledby="t-datos">
-    <h2 class="carta__titulo" id="t-datos"><Icono nombre="editar" tam={20} /> Datos de tu ficha</h2>
-    <FormularioNegocio modo="edicion" negocio={n} categorias={categorias} />
-  </section>
-
-  <section class="carta" id="fotos" aria-labelledby="t-fotos">
-    <h2 class="carta__titulo" id="t-fotos"><Icono nombre="camara" tam={20} /> Logo y fotos</h2>
-    <p class="carta__sub">Las imágenes se convierten a WebP en tu dispositivo y se guardan en Cloudflare R2.</p>
-    <GestorFotos negocio={n} />
-  </section>
-
-  <section class="carta" id="estado" aria-labelledby="t-estado">
-    <h2 class="carta__titulo" id="t-estado"><Icono nombre="play" tam={20} /> Estado de tu ficha</h2>
-    {n.estado === 'activo' && (
-      <p>Tu ficha está <strong>publicada</strong> y cualquier persona puede encontrarla en LatinoYP.com. Si la pausas, dejará de aparecer en las búsquedas y en tu enlace público; puedes reactivarla cuando quieras.</p>
-    )}
-    {n.estado === 'pausado' && (
-      <p>Tu ficha está <strong>pausada</strong>: no aparece en las búsquedas ni en tu enlace público. Tus datos siguen guardados; reactívala cuando quieras.</p>
-    )}
-    {n.estado === 'rechazado' && (
-      <p>Tu ficha fue <strong>retirada por moderación</strong>. Si crees que es un error, escríbenos a <a class="enlace" href={`mailto:${env?.CONTACT_EMAIL || 'soporte@latinoyp.com'}`}>nuestro correo de soporte</a> para revisarla.</p>
-    )}
-    <div class="aviso" data-aviso-estado role="status" aria-live="polite"></div>
-    {n.estado !== 'rechazado' && (
-      <button
-        type="button"
-        class:list={['boton', n.estado === 'activo' ? 'boton--peligro' : 'boton--primario']}
-        data-cambiar-estado={estadoObjetivo}
-        data-negocio-id={n.id}
-      >
-        <Icono nombre={n.estado === 'activo' ? 'pausa' : 'play'} tam={18} />
-        {n.estado === 'activo' ? 'Pausar mi ficha' : 'Reactivar mi ficha'}
-      </button>
-    )}
-  </section>
-
-  <section class="carta" id="apoyos" aria-labelledby="t-apoyos">
-    <h2 class="carta__titulo" id="t-apoyos"><Icono nombre="cafe" tam={20} /> Apoyos y Destacados</h2>
-
-    {!!n.apoya_comunidad && (
-      <p class="aviso aviso--ok" style="margin-bottom: 14px;">
-        <strong>Gracias por apoyar a la comunidad.</strong> Apoyas con {apoyoMonto || '$5'} USD al mes{n.apoyo_desde ? ` desde el ${fechaCorta(n.apoyo_desde)}` : ''}. Tu insignia ☕ Solidario ya se muestra en tu ficha.
-      </p>
-    )}
-
-    <TarjetaPropina activo={stripeActivo} compacta={true} />
-
-    <div class="plan-apoyo">
-      <div>
-        <h3 class="plan-apoyo__titulo">Destacados <span class="plan-apoyo__precio">$29 USD/mes</span></h3>
-        <p class="campo__ayuda">
-          Aparece en el bloque superior de tu ZIP Code, tu ciudad y tu área (mismo prefijo ZIP), con la etiqueta «Destacado» y el aviso «Pagan por aparecer aquí».
-        </p>
-      </div>
-      {destacadoVigente ? (
-        <p class="aviso aviso--ok">Tu ficha está <strong>Destacada</strong> hasta el {fechaCorta(n.destacado_hasta)}.</p>
-      ) : stripeActivo ? (
-        <a class="boton boton--primario" href="/api/stripe/checkout?plan=destacado" data-checkout-iniciado="destacado">
-          Destacar mi negocio · $29 USD/mes
-        </a>
-      ) : (
-        <div class="plan-apoyo__pronto">
-          <span class="etiqueta">Muy pronto</span>
-          <span class="campo__ayuda">Estamos terminando de conectar los pagos seguros con Stripe.</span>
-        </div>
+    <section class="carta" id="estado" aria-labelledby="t-estado">
+      <h2 class="carta__titulo" id="t-estado"><Icono nombre="play" tam={20} /> Estado de tu ficha</h2>
+      {n.estado === 'activo' && (
+        <p>Tu ficha está <strong>publicada</strong> y cualquier persona puede encontrarla en LatinoYP.com. Si la pausas, dejará de aparecer en las búsquedas y en tu enlace público; puedes reactivarla cuando quieras.</p>
       )}
-    </div>
-  </section>
+      {n.estado === 'pausado' && (
+        <p>Tu ficha está <strong>pausada</strong>: no aparece en las búsquedas ni en tu enlace público. Tus datos siguen guardados; reactívala cuando quieras.</p>
+      )}
+      {n.estado === 'rechazado' && (
+        <p>Tu ficha fue <strong>retirada por moderación</strong>. Si crees que es un error, escríbenos a <a class="enlace" href={`mailto:${env?.CONTACT_EMAIL || 'soporte@latinoyp.com'}`}>nuestro correo de soporte</a> para revisarla.</p>
+      )}
+      <div class="aviso" data-aviso-estado role="status" aria-live="polite"></div>
+      {n.estado !== 'rechazado' && (
+        <button
+          type="button"
+          class:list={['boton', n.estado === 'activo' ? 'boton--peligro' : 'boton--primario']}
+          data-cambiar-estado={estadoObjetivo}
+          data-negocio-id={n.id}
+        >
+          <Icono nombre={n.estado === 'activo' ? 'pausa' : 'play'} tam={18} />
+          {n.estado === 'activo' ? 'Pausar mi ficha' : 'Reactivar mi ficha'}
+        </button>
+      )}
+    </section>
+  </div>
 
-  <section class="carta" aria-labelledby="t-cuenta">
-    <h2 class="carta__titulo" id="t-cuenta"><Icono nombre="candado" tam={20} /> Tu cuenta</h2>
-    <p class="campo__ayuda">Sesión iniciada como <strong>{correo}</strong>. Entras con códigos de 6 dígitos o enlaces mágicos enviados a este correo; no necesitas contraseña.</p>
-    <form method="post" action="/api/salir" style="margin-top: 12px;">
-      <button class="boton boton--contorno boton--chico" type="submit">Cerrar sesión</button>
-    </form>
-  </section>
+  <aside class="pe-side" aria-label="Boost y Solidario">
+    <section class="carta" id="boost" aria-labelledby="t-boost">
+      <h2 class="carta__titulo" id="t-boost"><Icono nombre="impulso" tam={20} /> Boost</h2>
+      <p class="carta__sub">Más visibilidad para tu ficha: impulsos de 24 h y Destacado mensual. El pago seguro con Stripe está en camino.</p>
+
+      {!!n.apoya_comunidad && (
+        <p class="aviso aviso--ok" style="margin-bottom: 14px;">
+          <strong>Gracias por hacerte Solidario.</strong> Apoyas con {apoyoMonto || '$5'} USD al mes{n.apoyo_desde ? ` desde el ${fechaCorta(n.apoyo_desde)}` : ''}. Tu insignia Solidario ya se muestra en tu ficha.
+        </p>
+      )}
+
+      <TarjetaPropina activo={stripeActivo} compacta={true} />
+
+      <div class="plan-apoyo">
+        <div>
+          <h3 class="plan-apoyo__titulo">Destacado <span class="plan-apoyo__precio">$29 USD/mes</span></h3>
+          <p class="campo__ayuda">
+            Aparece primero en tu ZIP Code, tu ciudad y tu área (mismo prefijo ZIP), con la etiqueta «Destacado» y el aviso «Pagan por aparecer aquí».
+          </p>
+        </div>
+        {destacadoVigente ? (
+          <p class="aviso aviso--ok">Tu ficha está <strong>Destacada</strong> hasta el {fechaCorta(n.destacado_hasta)}.</p>
+        ) : stripeActivo ? (
+          <a class="boton boton--primario" href="/api/stripe/checkout?plan=destacado" data-checkout-iniciado="destacado" target="_blank" rel="noopener">
+            Destacar mi negocio · $29 USD/mes
+          </a>
+        ) : (
+          <div class="plan-apoyo__pronto">
+            <span class="etiqueta">Muy pronto</span>
+            <span class="campo__ayuda">Estamos terminando de conectar los pagos seguros con Stripe.</span>
+          </div>
+        )}
+      </div>
+
+      <p class="campo__ayuda pe-impulsos-nota">
+        Impulsos de 24 h: 5 por $5 USD o 10 por $10 USD. <span class="etiqueta">Muy pronto</span>
+      </p>
+    </section>
+  </aside>
 </div>
 
 <script>

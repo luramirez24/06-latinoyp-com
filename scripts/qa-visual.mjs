@@ -186,6 +186,8 @@ const PAGINAS = [
   { nombre: 'entrar', ruta: '/entrar/', sesion: false, capturas: [390] },
   { nombre: 'planes', ruta: '/para-negocios/', sesion: false, capturas: [1440] },
   { nombre: 'panel', ruta: '/mi-negocio/demo-01', sesion: true, capturas: [390, 1440] },
+  { nombre: 'panel-inicio', ruta: '/mi-negocio', sesion: true, capturas: [320, 390, 768, 1440] },
+  { nombre: 'panel-nuevo', ruta: '/mi-negocio/nuevo', sesion: true, capturas: [390, 1440] },
 ];
 const ANCHOS = [320, 360, 390, 430, 768, 1024, 1440];
 

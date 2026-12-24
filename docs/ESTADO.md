@@ -96,6 +96,15 @@ Documento de arranque para la siguiente sesión. Qué está hecho, qué se prob�
 - **Panel del dueño:** nuevas tarjetas «Tu posición hoy» (ranking en el ZIP a 10 mi) y «Lo que buscan en tu zona y no encuentran» (tabla con periodo 7/30/90 días) alimentada por `busquedas_sin_resultado` (migración 0004) + bloque de Impulsos y Destacados en estado «Muy pronto». Se conservan estadísticas, edición, fotos y estado.
 - **Migraciones:** `0003_hibrido.sql` (etiquetas de categorías + columna `cita_previa`) y `0004_oportunidades.sql`; **aplicadas en local**. En remoto quedaron pendientes: el 23 dic ~21:36 UTC Cloudflare D1 respondió `7500` (límite diario de escritura de filas del plan gratuito; se reinicia a las 00:00 UTC). **No se desplegó** para no romper el alta/edición, que ya esperan la columna `cita_previa`.
 - **Deploy pendiente (al reiniciar el límite):** `npx wrangler d1 migrations apply latinoyp_db --remote` (aplica 0003 y 0004) y después `npm run deploy`; comprobar la portada y el alta real. El commit con el port es `d36bf71`.
+
+## Panel de control del dueño (23–24 dic 2026)
+
+- **Shell propio:** `BasePanel.astro` sustituye header/footer públicos en `/mi-negocio`, `/mi-negocio/[id]` y `/mi-negocio/nuevo`; barra espresso con logo → `/mi-negocio`, «Oportunidades», «Ver sitio público» (`_blank`) y «Salir».
+- **Dashboard (`/mi-negocio`):** resumen (negocios, visitas y contactos de 30 días), listado horizontal por negocio con nombre/categoría/estado, 4 métricas y botones **Editar**, **Ver ficha** (`_blank`) y **Boost** («Muy pronto»); oportunidades agregadas por zona con periodo 7/30/90.
+- **Alta desde el panel (`/mi-negocio/nuevo`):** usa el mismo shell y, al publicar, regresa a `/mi-negocio/[id]?publicada=1`; no sale al flujo público.
+- **Edición simple (`/mi-negocio/[id]`):** solo editar ficha, logo/fotos, estado y la tarjeta Boost/Solidario al lado; sin estadísticas, posición, oportunidades ni cuenta duplicadas.
+- **Enlaces:** los internos del negocio permanecen en el panel; los externos (sitio público, ficha pública, checkout cuando exista) abren en pestaña nueva.
+- **Verificación:** `npm run check` 0/0/0; `npm run qa` **110 pruebas aprobadas, 0 fallas**; `node scripts/qa-visual.mjs --capturas` 8 páginas × 7 anchos sin desbordes; `npm run qa:marca` 2/2.
 - **Verificación:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run qa` **106 pruebas aprobadas, 0 fallas**; `node scripts/qa-visual.mjs --capturas` 7 páginas × 7 anchos sin desbordes; `npm run qa:marca` 2/2.
 - **Documentación:** `docs/DESIGN.md` con tokens, componentes y reglas; README actualizado a Figtree + Bricolage.
 - **Pendiente Fase 2 (Stripe):** activar compra/uso de impulsos (5 por $5, 10 por $10), Destacado $29/mes y Solidario; hoy el panel y la tarjeta honestamente muestran «Muy pronto».

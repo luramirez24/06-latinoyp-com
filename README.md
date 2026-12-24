@@ -101,7 +101,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `/negocio/[slug]` | Ficha: contacto directo (WhatsApp, llamar, SMS, Cómo llegar), fotos con lightbox, horario, JSON-LD `LocalBusiness`, barra fija móvil, guardar/compartir |
 | `/crear-ficha` → `/crear-ficha/negocio` → `/crear-ficha/listo` | Alta en 2 pasos: código de 6 dígitos al correo → formulario → publicación inmediata + confirmación |
 | `/entrar` · `/entrar/enlace` | Acceso por enlace mágico (30 min, un solo uso) o código de 6 dígitos |
-| `/mi-negocio` · `/mi-negocio/[id]` | Panel del dueño: estadísticas (30 días), edición, logo/fotos (R2), pausar/reactivar, apoyos |
+| `/mi-negocio` · `/mi-negocio/nuevo` · `/mi-negocio/[id]` | Panel de control con shell propio: listado horizontal con estadísticas, oportunidades y acciones (editar, ver ficha pública, boost); alta dentro del panel; edición simple + boost |
 | `/favoritos` | Guardados en `localStorage` del dispositivo |
 | `/para-negocios` · `/apoya` | Planes ($0 / propina desde $3 / Destacados $29) y transparencia del apoyo comunitario |
 | `/terminos` · `/aviso-de-privacidad` · `/politica-de-reembolsos` | Legales para EE. UU. (CCPA/CPRA, CAN-SPAM, cancelaciones) |
