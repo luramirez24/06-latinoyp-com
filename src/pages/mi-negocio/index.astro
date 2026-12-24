@@ -3,6 +3,7 @@ import BasePanel from '../../layouts/BasePanel.astro';
 import Icono from '../../components/Icono.astro';
 import { entorno } from '../../lib/entorno';
 import { urlMedia } from '../../lib/media';
+import { calcularCalidad } from '../../lib/calidad';
 import { resumenMetricas, negociosDePropietario } from '../../lib/negocios';
 import { usuarioDemoLocal } from '../../lib/sesion';
 
@@ -88,7 +89,7 @@ const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pa
         <div class="pd-seccion-cab">
           <div>
             <h2 id="t-negocios">Estadísticas de los últimos 30 días</h2>
-            <p class="pd-meta">Cada fila es uno de tus negocios. Pasa el cursor o enfoca un botón para ver qué hace.</p>
+            <p class="pd-meta">Cada fila es uno de tus negocios. La columna Calidad muestra qué tan completa está su ficha; pasa el cursor para ver qué falta.</p>
           </div>
         </div>
 
@@ -98,6 +99,10 @@ const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pa
             const inicial = (n.nombre || '?').trim().charAt(0).toUpperCase();
             const destacado = !!n.destacado_hasta && new Date(n.destacado_hasta).getTime() > Date.now();
             const esActivo = n.estado === 'activo';
+            const calidad = calcularCalidad(n);
+            const faltanTxt = calidad.faltan.length > 0
+              ? `Faltan: ${calidad.faltan.map((item) => item.etiqueta).join(', ')}.`
+              : 'Tu ficha está completa.';
             return (
               <article class="pd-fila">
                 <div class="pd-fila__id">
@@ -125,6 +130,19 @@ const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pa
                   <div><dt>Llamadas</dt><dd>{m.clics_telefono.toLocaleString('en-US')}</dd></div>
                   <div><dt>SMS</dt><dd>{m.clics_sms.toLocaleString('en-US')}</dd></div>
                 </dl>
+
+                <div
+                  class:list={['pd-fila__calidad', `pd-calidad--${calidad.nivel}`, 'pd-accion']}
+                  data-tip={faltanTxt}
+                  tabindex="0"
+                  role="note"
+                  aria-label={`Calidad de la ficha de ${n.nombre}: ${calidad.porcentaje}%, ${calidad.estado}. ${faltanTxt}`}
+                >
+                  <span class="pd-calidad__cap">Calidad</span>
+                  <strong>{calidad.porcentaje}%</strong>
+                  <span class="pd-calidad__estado">{calidad.estado}</span>
+                  <span class="pd-calidad__bar" aria-hidden="true"><i style={`width:${calidad.porcentaje}%`}></i></span>
+                </div>
 
                 <div class="pd-fila__acciones">
                   <a

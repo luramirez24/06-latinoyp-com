@@ -4,6 +4,7 @@ import FormularioNegocio from './FormularioNegocio.astro';
 import GestorFotos from './GestorFotos.astro';
 import TarjetaPropina from './TarjetaPropina.astro';
 import { entorno } from '../lib/entorno';
+import { calcularCalidad } from '../lib/calidad';
 import { fechaCorta, formatearCentavos } from '../lib/formato';
 import { estadoHorario, parsearHorario } from '../lib/horario';
 import type { Categoria, Negocio } from '../lib/tipos';
@@ -22,6 +23,7 @@ const destacadoVigente = !!n.destacado_hasta && new Date(n.destacado_hasta).getT
 const pillTexto = n.estado === 'activo' ? 'Publicada' : n.estado === 'pausado' ? 'Pausada' : 'Retirada por moderación';
 const estadoObjetivo = n.estado === 'activo' ? 'pausado' : 'activo';
 const apoyoMonto = n.apoyo_monto_centavos ? formatearCentavos(n.apoyo_monto_centavos) : '';
+const calidad = calcularCalidad(n);
 ---
 
 <header class="pagina-cabeza pe-cab">
@@ -52,6 +54,38 @@ const apoyoMonto = n.apoyo_monto_centavos ? formatearCentavos(n.apoyo_monto_cent
     <strong>Tu ficha ya está publicada.</strong> Puedes editarla aquí mismo; los cambios se ven al guardar.
   </p>
 )}
+
+<section class:list={['carta', 'pe-calidad', `pd-calidad--${calidad.nivel}`]} aria-labelledby="t-calidad">
+  <div class="pe-calidad__cab">
+    <div>
+      <p class="pd-kicker">Calidad de tu ficha</p>
+      <h2 id="t-calidad">
+        {calidad.nivel === 'alto'
+          ? 'Tu ficha está completa'
+          : calidad.nivel === 'medio'
+            ? 'Tu ficha se puede mejorar'
+            : 'Tu ficha está incompleta'}
+      </h2>
+    </div>
+    <div class="pe-calidad__marca">
+      <strong class="pe-calidad__pct">{calidad.porcentaje}%</strong>
+      <span class="pd-calidad__estado">{calidad.estado}</span>
+    </div>
+  </div>
+  <div class="pe-calidad__bar" aria-hidden="true"><i style={`width:${calidad.porcentaje}%`}></i></div>
+  {calidad.faltan.length > 0 ? (
+    <>
+      <p class="pe-calidad__faltan">Para completarla, agrega o mejora:</p>
+      <ul class="pe-calidad__lista">
+        {calidad.faltan.map((item) => (
+          <li><a href={item.ancla} title={item.pista}>{item.etiqueta}</a></li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <p class="pe-calidad__faltan"><strong>Tu ficha está completa.</strong> Se ve muy bien; compártela con tus clientes.</p>
+  )}
+</section>
 
 <div class="pe-grid">
   <div class="pe-main">

@@ -352,6 +352,7 @@ let negocioSlug = '';
   revisar('Panel del dueño carga su ficha', panel.estado === 200 && panel.texto.includes(`Taquería QA ${sufijo} Actualizada`) && panel.texto.includes('Estadísticas de los últimos 30 días'));
   revisar('Panel de control con shell propio y acciones superiores', panel.texto.includes('class="pbar"') && panel.texto.includes('Ver sitio público') && panel.texto.includes('Salir') && panel.texto.includes('Oportunidades') && !panel.texto.includes('<footer') && !panel.texto.includes('class="h-cab"'));
   revisar('Listado con acciones Editar, Ver ficha, Boost y Pausar con tooltip', panel.texto.includes('Editar') && panel.texto.includes('Ver ficha') && panel.texto.includes('Boost') && panel.texto.includes('Pausar') && panel.texto.includes('Muy pronto') && panel.texto.includes('data-tip='));
+  revisar('Columna de calidad con porcentaje, color y campos faltantes', panel.texto.includes('pd-fila__calidad') && panel.texto.includes('62%') && panel.texto.includes('Mejorable') && panel.texto.includes('pd-calidad--medio') && panel.texto.includes('Faltan: Logo, Fotos'));
   revisar('Oportunidades ya no vive al final del inicio del panel', !panel.texto.includes('Lo que buscan en tu zona y no encuentran'));
   const oportunidades = await pedir('/mi-negocio/oportunidades', { sesion: sesionDueno });
   revisar('Oportunidades tiene su propia pantalla con búsquedas y CTA', oportunidades.estado === 200 && oportunidades.texto.includes('Lo que buscan en tu zona y no encuentran') && oportunidades.texto.includes('zzzqzzzq') && oportunidades.texto.includes('Agregar negocio') && oportunidades.texto.includes('Compartir con un negocio conocido') && oportunidades.texto.includes('class="pbar"') && oportunidades.texto.includes('aria-current="page"'));
@@ -363,7 +364,7 @@ let negocioSlug = '';
   revisar('Oportunidades cambia el periodo con ?dias=', panel7.texto.includes('últimos 7 días'));
   higiene(panel.texto, 'panel del dueño');
   const panelId = await pedir(`/mi-negocio/${negocioId}`, { sesion: sesionDueno });
-  revisar('Edición simple con datos y boost en la misma página', panelId.estado === 200 && panelId.texto.includes('Editar ficha') && panelId.texto.includes('id="boost"') && panelId.texto.includes('Mis negocios') && !panelId.texto.includes('Tu posición hoy') && !panelId.texto.includes('Lo que buscan en tu zona'));
+  revisar('Edición simple con datos, calidad y boost en la misma página', panelId.estado === 200 && panelId.texto.includes('Editar ficha') && panelId.texto.includes('id="boost"') && panelId.texto.includes('Calidad de tu ficha') && panelId.texto.includes('Tu ficha se puede mejorar') && panelId.texto.includes('Mis negocios') && !panelId.texto.includes('Tu posición hoy') && !panelId.texto.includes('Lo que buscan en tu zona'));
 
   const cuenta = await pedir('/mi-negocio/cuenta', { sesion: sesionDueno });
   revisar('Mi cuenta: datos del administrador con género Hombre/Mujer', cuenta.estado === 200 && cuenta.texto.includes('Datos del administrador') && cuenta.texto.includes('Dirección personal') && cuenta.texto.includes('value="hombre"') && cuenta.texto.includes('value="mujer"') && cuenta.texto.includes('class="pbar"') && !cuenta.texto.includes('<footer'));
