@@ -101,7 +101,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `/negocio/[slug]` | Ficha: contacto directo (WhatsApp, llamar, SMS, Cómo llegar), fotos con lightbox, horario, JSON-LD `LocalBusiness`, barra fija móvil, guardar/compartir |
 | `/crear-ficha` → `/crear-ficha/negocio` → `/crear-ficha/listo` | Alta en 2 pasos: código de 6 dígitos al correo → formulario → publicación inmediata + confirmación |
 | `/entrar` · `/entrar/enlace` | Acceso por enlace mágico (30 min, un solo uso) o código de 6 dígitos |
-| `/mi-negocio` · `/mi-negocio/nuevo` · `/mi-negocio/[id]` | Panel de control con shell propio: listado horizontal con estadísticas, oportunidades y acciones (editar, ver ficha pública, boost); alta dentro del panel; edición simple + boost |
+| `/mi-negocio` · `/mi-negocio/oportunidades` · `/mi-negocio/nuevo` · `/mi-negocio/cuenta` · `/mi-negocio/[id]` | Panel de control con shell propio: listado horizontal con estadísticas y acciones (editar, ver ficha, boost, pausar); oportunidades en pantalla propia con CTA; alta dentro del panel; datos del administrador y contraseña opcional; edición simple + boost |
 | `/favoritos` | Guardados en `localStorage` del dispositivo |
 | `/para-negocios` · `/apoya` | Planes ($0 / propina desde $3 / Destacados $29) y transparencia del apoyo comunitario |
 | `/terminos` · `/aviso-de-privacidad` · `/politica-de-reembolsos` | Legales para EE. UU. (CCPA/CPRA, CAN-SPAM, cancelaciones) |
@@ -120,6 +120,8 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `POST /api/verificar` | Verifica código (máx. 5 intentos), crea sesión; `siguiente` = `/crear-ficha/negocio` o `/mi-negocio` |
 | `POST /api/entrar/enlace` | Envía enlace mágico (Resend). Respuesta genérica; límites 15/h IP, 4/15 min correo |
 | `POST /api/entrar/magia` | Consume el token (form POST desde botón; un solo uso) → sesión → `/mi-negocio` |
+| `POST /api/entrar/password` | Acceso opcional con correo y contraseña (PBKDF2-SHA256) si la cuenta la definió; límite por IP y correo |
+| `POST /api/cuenta` | Guarda nombre, correo, teléfono, dirección personal, género (hombre/mujer) y contraseña opcional del administrador |
 | `POST /api/salir` | Cierra sesión |
 | `POST /api/negocios` | Crea ficha (sesión obligatoria; límites 6/h por IP y 8/h por usuario; publica al instante; envía bienvenida con enlace mágico) |
 | `POST /api/negocios/actualizar` | Edita la ficha propia (nunca toca estado, slug, insignias ni destacado) |

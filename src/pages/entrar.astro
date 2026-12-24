@@ -13,7 +13,7 @@ const error = Astro.url.searchParams.get('error');
 
 <Base
   titulo="Entrar a tu panel · LatinoYP.com"
-  descripcion="Entra a tu panel de dueño en LatinoYP.com con un enlace mágico o un código de 6 dígitos. Sin contraseñas."
+  descripcion="Entra a tu panel de dueño en LatinoYP.com con un enlace mágico, un código de 6 dígitos o tu contraseña."
   noindex={true}
 >
   <section class="caja pagina-cabeza">
@@ -21,7 +21,8 @@ const error = Astro.url.searchParams.get('error');
       <div class="carta">
         <h1 class="pagina-titulo" style="font-size: clamp(1.8rem, 4.4vw, 2.3rem);">Entra a tu panel</h1>
         <p class="pagina-sub" style="margin-bottom: 16px;">
-          Sin contraseñas: te enviamos un enlace mágico o un código de 6 dígitos a tu correo.
+          Entra con un enlace mágico o un código de 6 dígitos a tu correo. Si definiste una contraseña en Mi cuenta,
+          también puedes usarla.
         </p>
 
         {import.meta.env.DEV && (
@@ -95,6 +96,31 @@ const error = Astro.url.searchParams.get('error');
           </div>
         </details>
 
+        <details class="desplegable" style="margin-top: 12px;">
+          <summary>Prefiero entrar con correo y contraseña</summary>
+          <div class="desplegable__cuerpo">
+            <form class="formulario" id="form-password-login" method="post" action="/api/entrar/password">
+              <div class="campo-oculto" aria-hidden="true">
+                <label for="lp-empresa">Empresa (no llenar)</label>
+                <input id="lp-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+              <input type="hidden" name="ts" value="" />
+              <div class="campo">
+                <label class="campo__etiqueta" for="lp-correo">Tu correo</label>
+                <input class="entrada" id="lp-correo" name="correo" type="email" autocomplete="email" required maxlength="120" placeholder="tucorreo@ejemplo.com" />
+              </div>
+              <div class="campo">
+                <label class="campo__etiqueta" for="lp-password">Contraseña</label>
+                <input class="entrada" id="lp-password" name="password" type="password" autocomplete="current-password" required maxlength="100" placeholder="Tu contraseña" />
+                <p class="campo__ayuda">Solo si definiste una contraseña en Mi cuenta. Si no, usa el código o el enlace mágico.</p>
+              </div>
+              <div class="formulario__acciones">
+                <button class="boton boton--primario" type="submit">Entrar con contraseña</button>
+              </div>
+            </form>
+          </div>
+        </details>
+
         <p class="campo__ayuda" style="margin-top: 16px;">
           ¿Todavía no tienes ficha? <a class="enlace" href="/crear-ficha">Agrega tu negocio gratis</a>.
         </p>
@@ -109,12 +135,13 @@ const error = Astro.url.searchParams.get('error');
   const formEnlace = document.getElementById('form-enlace') as HTMLFormElement | null;
   const formCodigo = document.getElementById('form-codigo-login') as HTMLFormElement | null;
   const formVerificar = document.getElementById('form-verificar-login') as HTMLFormElement | null;
+  const formPassword = document.getElementById('form-password-login') as HTMLFormElement | null;
   const aviso = document.querySelector<HTMLElement>('[data-aviso]');
   const dev = document.getElementById('l-dev');
   const destinoLogin = document.querySelector<HTMLElement>('[data-destino-login]');
   const codigoInput = document.getElementById('l-codigo') as HTMLInputElement | null;
 
-  [formEnlace, formCodigo, formVerificar].forEach((f) => f && marcarCarga(f));
+  [formEnlace, formCodigo, formVerificar, formPassword].forEach((f) => f && marcarCarga(f));
 
   let correoLogin = '';
 
@@ -222,5 +249,28 @@ const error = Astro.url.searchParams.get('error');
     if (boton) boton.disabled = false;
     decir(datos.error || 'Código incorrecto. Revisa e inténtalo de nuevo.', 'error');
     codigoInput?.focus();
+  });
+
+  formPassword?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!formPassword.reportValidity()) return;
+    const fd = new FormData(formPassword);
+    const boton = formPassword.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (boton) boton.disabled = true;
+    decir('', 'info');
+
+    const { estado, datos } = await enviarJson<Record<string, any>>('/api/entrar/password', {
+      correo: String(fd.get('correo') || '').trim().toLowerCase(),
+      password: String(fd.get('password') || ''),
+      empresa: String(fd.get('empresa') || ''),
+      ts: Number(fd.get('ts') || 0),
+    });
+
+    if (estado === 200 && datos.ok) {
+      window.location.href = String(datos.siguiente || '/mi-negocio');
+      return;
+    }
+    if (boton) boton.disabled = false;
+    decir(datos.error || 'Correo o contraseña incorrectos.', 'error');
   });
 </script>

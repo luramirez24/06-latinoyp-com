@@ -1,0 +1,284 @@
+---
+import BasePanel from '../../layouts/BasePanel.astro';
+import Icono from '../../components/Icono.astro';
+import { entorno } from '../../lib/entorno';
+import { formatearTelefono } from '../../lib/seguridad';
+import { usuarioDemoLocal } from '../../lib/sesion';
+
+const env = entorno();
+const db = env?.LATINOYP_DB || null;
+if (!db) return Astro.redirect('/entrar', 303);
+
+const usuario = await usuarioDemoLocal(db, Astro.cookies);
+if (!usuario) return Astro.redirect('/entrar', 303);
+
+const guardado = Astro.url.searchParams.get('guardado') === '1';
+const tienePassword = Boolean(usuario.password_hash);
+const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) : '';
+---
+
+<BasePanel
+  titulo="Mi cuenta · Panel · LatinoYP.com"
+  descripcion="Datos personales del administrador del panel de LatinoYP.com y contraseña opcional."
+  activa="cuenta"
+>
+  <header class="pd-cab">
+    <div>
+      <p class="pd-kicker">Mi cuenta</p>
+      <h1 class="pagina-titulo">Datos del administrador</h1>
+      <p class="pagina-sub">
+        Estos son tus datos personales del panel, no los de tus negocios. Aquí también puedes definir una contraseña
+        opcional para entrar con correo y contraseña.
+      </p>
+    </div>
+    <div class="pd-cab__acciones">
+      <a class="boton boton--contorno" href="/mi-negocio"><Icono nombre="flecha-izq" tam={18} /> Mis negocios</a>
+    </div>
+  </header>
+
+  {guardado && (
+    <p class="aviso aviso--ok pe-aviso" role="status">
+      <strong>Datos guardados.</strong> Tu información de administrador quedó actualizada.
+    </p>
+  )}
+
+  <div class="cuenta-grid">
+    <form class="formulario carta cuenta-form" id="form-cuenta" action="/api/cuenta" method="post">
+      <div class="campo-oculto" aria-hidden="true">
+        <label for="cu-empresa">Empresa (no llenar)</label>
+        <input id="cu-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="aviso" data-aviso role="status" aria-live="polite"></div>
+
+      <section class="cuenta-seccion" aria-labelledby="t-datos-personales">
+        <h2 class="cuenta-seccion__titulo" id="t-datos-personales">Datos personales</h2>
+        <p class="campo__ayuda">Los campos con <span class="req">*</span> son obligatorios. No se muestran en tus fichas públicas.</p>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="c-nombre">Nombre completo <span class="req">*</span></label>
+          <input
+            class="entrada"
+            id="c-nombre"
+            name="nombre"
+            type="text"
+            required
+            minlength="2"
+            maxlength="100"
+            autocomplete="name"
+            placeholder="Ej. María López"
+            value={usuario.nombre || ''}
+          />
+          <p class="campo__error" data-error="nombre"></p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="c-correo">Correo electrónico <span class="req">*</span></label>
+          <input
+            class="entrada"
+            id="c-correo"
+            name="correo"
+            type="email"
+            required
+            maxlength="120"
+            autocomplete="email"
+            placeholder="tucorreo@ejemplo.com"
+            value={usuario.correo}
+          />
+          <p class="campo__ayuda">Aquí recibes tus códigos y enlaces de acceso al panel.</p>
+          <p class="campo__error" data-error="correo"></p>
+        </div>
+
+        <div class="fila-campos fila-campos--2">
+          <div class="campo">
+            <label class="campo__etiqueta" for="c-telefono">Teléfono de contacto <span class="req">*</span></label>
+            <input
+              class="entrada"
+              id="c-telefono"
+              name="telefono"
+              type="tel"
+              inputmode="tel"
+              required
+              maxlength="20"
+              autocomplete="tel"
+              placeholder="(213) 555-0123"
+              value={telefonoVisible}
+            />
+            <p class="campo__ayuda">Número de EE. UU. de 10 dígitos.</p>
+            <p class="campo__error" data-error="telefono"></p>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="c-genero">Género <span class="req">*</span></label>
+            <select class="select" id="c-genero" name="genero" required>
+              <option value="">Selecciona…</option>
+              <option value="hombre" selected={usuario.genero === 'hombre'}>Hombre</option>
+              <option value="mujer" selected={usuario.genero === 'mujer'}>Mujer</option>
+            </select>
+            <p class="campo__error" data-error="genero"></p>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="c-direccion">Dirección personal <span class="req">*</span></label>
+          <input
+            class="entrada"
+            id="c-direccion"
+            name="direccion_personal"
+            type="text"
+            required
+            minlength="5"
+            maxlength="240"
+            autocomplete="street-address"
+            placeholder="Calle, ciudad, estado, ZIP"
+            value={usuario.direccion_personal || ''}
+          />
+          <p class="campo__ayuda">Tu dirección personal, no la del negocio. La dirección de cada negocio se edita en su ficha.</p>
+          <p class="campo__error" data-error="direccion_personal"></p>
+        </div>
+      </section>
+
+      <section class="cuenta-seccion" aria-labelledby="t-password">
+        <h2 class="cuenta-seccion__titulo" id="t-password">Acceso con contraseña <span class="campo__opcional">(opcional)</span></h2>
+        {tienePassword ? (
+          <p class="aviso aviso--ok" style="margin-bottom: 12px;">
+            Tienes una contraseña activa. Puedes cambiarla o quitarla cuando quieras.
+          </p>
+        ) : (
+          <p class="campo__ayuda" style="margin-bottom: 12px;">
+            Tu cuenta no tiene contraseña: puedes entrar con un código de 6 dígitos o un enlace mágico. Si prefieres
+            usar contraseña, defínela aquí.
+          </p>
+        )}
+
+        <div class="fila-campos fila-campos--2">
+          <div class="campo">
+            <label class="campo__etiqueta" for="c-password">Nueva contraseña</label>
+            <input
+              class="entrada"
+              id="c-password"
+              name="password"
+              type="password"
+              minlength="8"
+              maxlength="100"
+              autocomplete="new-password"
+              placeholder="Mínimo 8 caracteres"
+            />
+          </div>
+          <div class="campo">
+            <label class="campo__etiqueta" for="c-password2">Confirmar contraseña</label>
+            <input
+              class="entrada"
+              id="c-password2"
+              name="password_confirm"
+              type="password"
+              minlength="8"
+              maxlength="100"
+              autocomplete="new-password"
+              placeholder="Repite la contraseña"
+            />
+          </div>
+        </div>
+        <p class="campo__ayuda">Déjala vacía si no quieres cambiarla. Mínimo 8 caracteres.</p>
+        <p class="campo__error" data-error="password"></p>
+
+        {tienePassword && (
+          <label class="casilla casilla--simple" for="c-quitar-password" style="margin-top: 10px;">
+            <input id="c-quitar-password" name="quitar_password" type="checkbox" />
+            <span><strong>Quitar contraseña</strong> y entrar solo con código o enlace mágico</span>
+          </label>
+        )}
+      </section>
+
+      <div class="formulario__acciones">
+        <button class="boton boton--acento" type="submit">
+          <Icono nombre="check" tam={18} /> Guardar datos
+        </button>
+        <span class="campo__ayuda">Se guardan en tu cuenta de administrador.</span>
+      </div>
+    </form>
+
+    <aside class="carta cuenta-info" aria-label="Para qué se usan estos datos">
+      <h2 class="carta__titulo">¿Dónde se usan?</h2>
+      <p class="campo__ayuda">
+        Tu nombre, correo y teléfono son para administrar tu cuenta y avisarte sobre tus fichas; no se publican en
+        LatinoYP.com.
+      </p>
+      <p class="campo__ayuda">
+        La dirección personal es tuya. La dirección, teléfono y fotos de cada negocio se editan en cada ficha.
+      </p>
+      <p class="campo__ayuda">
+        La contraseña es opcional: si no la defines, sigues entrando con código de 6 dígitos o enlace mágico.
+      </p>
+    </aside>
+  </div>
+</BasePanel>
+
+<script>
+  import { enviarJson, marcarCarga } from '../../scripts/imagenes';
+
+  const form = document.getElementById('form-cuenta') as HTMLFormElement | null;
+  const aviso = form?.querySelector<HTMLElement>('[data-aviso]');
+  const boton = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const chkQuitar = document.getElementById('c-quitar-password') as HTMLInputElement | null;
+  const pass1 = document.getElementById('c-password') as HTMLInputElement | null;
+  const pass2 = document.getElementById('c-password2') as HTMLInputElement | null;
+
+  if (form) {
+    marcarCarga(form);
+
+    chkQuitar?.addEventListener('change', () => {
+      const quitar = chkQuitar.checked;
+      if (quitar) {
+        if (pass1) pass1.value = '';
+        if (pass2) pass2.value = '';
+      }
+      if (pass1) pass1.disabled = quitar;
+      if (pass2) pass2.disabled = quitar;
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+
+      form.querySelectorAll<HTMLElement>('[data-error]').forEach((el) => (el.textContent = ''));
+      if (aviso) {
+        aviso.className = 'aviso';
+        aviso.textContent = '';
+      }
+      if (boton) boton.disabled = true;
+
+      const fd = new FormData(form);
+      const cuerpo = {
+        nombre: String(fd.get('nombre') || ''),
+        correo: String(fd.get('correo') || ''),
+        telefono: String(fd.get('telefono') || ''),
+        direccion_personal: String(fd.get('direccion_personal') || ''),
+        genero: String(fd.get('genero') || ''),
+        password: String(fd.get('password') || ''),
+        password_confirm: String(fd.get('password_confirm') || ''),
+        quitar_password: Boolean(chkQuitar?.checked),
+        empresa: String(fd.get('empresa') || ''),
+      };
+
+      const { estado, datos } = await enviarJson<Record<string, any>>('/api/cuenta', cuerpo);
+      if (estado === 200 && datos.ok) {
+        window.location.href = '/mi-negocio/cuenta?guardado=1';
+        return;
+      }
+
+      if (boton) boton.disabled = false;
+      if (estado === 422 && datos.campos) {
+        for (const [campo, mensaje] of Object.entries(datos.campos as Record<string, string>)) {
+          const el = form.querySelector<HTMLElement>(`[data-error="${campo}"]`);
+          if (el) el.textContent = mensaje;
+        }
+      }
+      if (aviso) {
+        aviso.className = 'aviso aviso--error';
+        aviso.textContent = datos.error || 'No pudimos guardar tus datos. Inténtalo de nuevo.';
+        aviso.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    });
+  }
+</script>

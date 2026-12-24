@@ -351,16 +351,45 @@ let negocioSlug = '';
   const panel = await pedir('/mi-negocio', { sesion: sesionDueno });
   revisar('Panel del dueño carga su ficha', panel.estado === 200 && panel.texto.includes(`Taquería QA ${sufijo} Actualizada`) && panel.texto.includes('Estadísticas de los últimos 30 días'));
   revisar('Panel de control con shell propio y acciones superiores', panel.texto.includes('class="pbar"') && panel.texto.includes('Ver sitio público') && panel.texto.includes('Salir') && panel.texto.includes('Oportunidades') && !panel.texto.includes('<footer') && !panel.texto.includes('class="h-cab"'));
-  revisar('Listado con acciones Editar, Ver ficha y Boost', panel.texto.includes('Editar') && panel.texto.includes('Ver ficha') && panel.texto.includes('Boost') && panel.texto.includes('Muy pronto'));
-  revisar('Panel con oportunidades de la zona', panel.texto.includes('Lo que buscan en tu zona y no encuentran') && panel.texto.includes('zzzqzzzq'));
+  revisar('Listado con acciones Editar, Ver ficha, Boost y Pausar con tooltip', panel.texto.includes('Editar') && panel.texto.includes('Ver ficha') && panel.texto.includes('Boost') && panel.texto.includes('Pausar') && panel.texto.includes('Muy pronto') && panel.texto.includes('data-tip='));
+  revisar('Oportunidades ya no vive al final del inicio del panel', !panel.texto.includes('Lo que buscan en tu zona y no encuentran'));
+  const oportunidades = await pedir('/mi-negocio/oportunidades', { sesion: sesionDueno });
+  revisar('Oportunidades tiene su propia pantalla con búsquedas y CTA', oportunidades.estado === 200 && oportunidades.texto.includes('Lo que buscan en tu zona y no encuentran') && oportunidades.texto.includes('zzzqzzzq') && oportunidades.texto.includes('Agregar negocio') && oportunidades.texto.includes('Compartir con un negocio conocido') && oportunidades.texto.includes('class="pbar"') && oportunidades.texto.includes('aria-current="page"'));
+  higiene(oportunidades.texto, 'oportunidades del panel');
   const nuevoPanel = await pedir('/mi-negocio/nuevo', { sesion: sesionDueno });
   revisar('Agregar negocio desde el panel usa el shell del panel', nuevoPanel.estado === 200 && nuevoPanel.texto.includes('class="pbar"') && nuevoPanel.texto.includes('Nuevo negocio') && nuevoPanel.texto.includes('id="form-negocio"') && nuevoPanel.texto.includes('data-panel="1"') && panel.texto.includes('href="/mi-negocio/nuevo"') && !nuevoPanel.texto.includes('<footer') && !nuevoPanel.texto.includes('class="h-cab"'));
   higiene(nuevoPanel.texto, 'nuevo negocio en panel');
-  const panel7 = await pedir('/mi-negocio?dias=7', { sesion: sesionDueno });
-  revisar('Panel cambia el periodo de oportunidades con ?dias=', panel7.texto.includes('últimos 7 días'));
+  const panel7 = await pedir('/mi-negocio/oportunidades?dias=7', { sesion: sesionDueno });
+  revisar('Oportunidades cambia el periodo con ?dias=', panel7.texto.includes('últimos 7 días'));
   higiene(panel.texto, 'panel del dueño');
   const panelId = await pedir(`/mi-negocio/${negocioId}`, { sesion: sesionDueno });
   revisar('Edición simple con datos y boost en la misma página', panelId.estado === 200 && panelId.texto.includes('Editar ficha') && panelId.texto.includes('id="boost"') && panelId.texto.includes('Mis negocios') && !panelId.texto.includes('Tu posición hoy') && !panelId.texto.includes('Lo que buscan en tu zona'));
+
+  const cuenta = await pedir('/mi-negocio/cuenta', { sesion: sesionDueno });
+  revisar('Mi cuenta: datos del administrador con género Hombre/Mujer', cuenta.estado === 200 && cuenta.texto.includes('Datos del administrador') && cuenta.texto.includes('Dirección personal') && cuenta.texto.includes('value="hombre"') && cuenta.texto.includes('value="mujer"') && cuenta.texto.includes('class="pbar"') && !cuenta.texto.includes('<footer'));
+  higiene(cuenta.texto, 'mi cuenta del panel');
+  const cuentaSinSesion = await pedir('/api/cuenta', { metodo: 'POST', json: { nombre: 'Sin sesión' } });
+  revisar('API de cuenta sin sesión → 401', cuentaSinSesion.estado === 401);
+  const cuentaGeneroMalo = await pedir('/api/cuenta', {
+    metodo: 'POST',
+    sesion: sesionDueno,
+    json: { nombre: 'Dueño QA', correo: correoNuevo, telefono: '(213) 555-0142', direccion_personal: '123 Main St, Los Angeles, CA 90011', genero: 'otro', empresa: '' },
+  });
+  revisar('Cuenta rechaza género fuera de hombre/mujer → 422', cuentaGeneroMalo.estado === 422 && Boolean(cuentaGeneroMalo.datos?.campos?.genero));
+  const passQA = 'ClaveSeguraQA2026';
+  const cuentaOk = await pedir('/api/cuenta', {
+    metodo: 'POST',
+    sesion: sesionDueno,
+    json: { nombre: 'Dueño QA', correo: correoNuevo, telefono: '(213) 555-0142', direccion_personal: '123 Main St, Los Angeles, CA 90011', genero: 'hombre', password: passQA, password_confirm: passQA, empresa: '' },
+  });
+  revisar('Cuenta guarda datos personales y contraseña opcional', cuentaOk.estado === 200 && cuentaOk.datos?.ok === true && cuentaOk.datos?.tiene_password === true);
+  const cuentaDespues = await pedir('/mi-negocio/cuenta?guardado=1', { sesion: sesionDueno });
+  revisar('Mi cuenta muestra datos guardados y contraseña activa', cuentaDespues.texto.includes('Dueño QA') && cuentaDespues.texto.includes('123 Main St, Los Angeles, CA 90011') && cuentaDespues.texto.includes('Tienes una contraseña activa') && cuentaDespues.texto.includes('Datos guardados'));
+  const passMala = await pedir('/api/entrar/password', { metodo: 'POST', json: { correo: correoNuevo, password: 'incorrecta', empresa: '', ts: sello } });
+  revisar('Contraseña incorrecta → 401', passMala.estado === 401 && !passMala.datos?.ok);
+  const sesionPassword = new Sesion();
+  const passOk = await pedir('/api/entrar/password', { metodo: 'POST', sesion: sesionPassword, json: { correo: correoNuevo, password: passQA, empresa: '', ts: sello } });
+  revisar('Acceso con correo y contraseña → 200 con sesión', passOk.estado === 200 && passOk.datos?.ok === true && sesionPassword.cookies.has('lyp_sesion'));
 
   const fav = await pedir(`/api/favoritos/resumen?slugs=${negocioSlug}`);
   revisar('Favoritos: resumen devuelve la ficha', fav.datos?.ok === true && fav.datos.items?.[0]?.slug === negocioSlug);

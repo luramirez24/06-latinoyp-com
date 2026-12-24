@@ -7,11 +7,13 @@ import { SITIO } from '../data/siteConfig';
 interface Props {
   titulo?: string;
   descripcion?: string;
+  activa?: 'oportunidades' | 'cuenta';
 }
 
 const {
   titulo = 'Panel · LatinoYP.com',
   descripcion = 'Panel de control para administrar tus negocios en LatinoYP.com.',
+  activa,
 } = Astro.props;
 ---
 
@@ -42,13 +44,27 @@ const {
         </a>
 
         <nav class="pbar-nav" aria-label="Navegación del panel">
-          <a class="pbar-link" href="/mi-negocio#oportunidades">
+          <a
+            class:list={['pbar-link', activa === 'oportunidades' ? 'pbar-link--activo' : '']}
+            href="/mi-negocio/oportunidades"
+            aria-current={activa === 'oportunidades' ? 'page' : undefined}
+          >
             <Icono nombre="bombilla" tam={17} /> Oportunidades
           </a>
           <a class="pbar-link" href="/" target="_blank" rel="noopener">
             <Icono nombre="globo" tam={17} /> Ver sitio público
           </a>
         </nav>
+
+        <a
+          class:list={['pbar-link pbar-cuenta', activa === 'cuenta' ? 'pbar-link--activo' : '']}
+          href="/mi-negocio/cuenta"
+          aria-label="Mi cuenta: datos del administrador"
+          title="Mi cuenta: datos del administrador"
+          aria-current={activa === 'cuenta' ? 'page' : undefined}
+        >
+          <Icono nombre="usuario" tam={17} /> <span class="pbar-cuenta-txt">Cuenta</span>
+        </a>
 
         <form class="pbar-salir" method="post" action="/api/salir">
           <button class="pbar-link pbar-link--salir" type="submit">

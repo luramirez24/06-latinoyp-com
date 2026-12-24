@@ -1,0 +1,141 @@
+---
+import BasePanel from '../../layouts/BasePanel.astro';
+import Icono from '../../components/Icono.astro';
+import { TEXTO_INVITACION } from '../../data/siteConfig';
+import { entorno } from '../../lib/entorno';
+import { negociosDePropietario, oportunidadesDeZona, type Oportunidad } from '../../lib/negocios';
+import { usuarioDemoLocal } from '../../lib/sesion';
+import type { Negocio } from '../../lib/tipos';
+
+const env = entorno();
+const db = env?.LATINOYP_DB || null;
+if (!db) return Astro.redirect('/entrar', 303);
+
+const usuario = await usuarioDemoLocal(db, Astro.cookies);
+if (!usuario) return Astro.redirect('/entrar', 303);
+
+const diasParam = Number(Astro.url.searchParams.get('dias'));
+const dias = [7, 30, 90].includes(diasParam) ? diasParam : 30;
+
+const negocios = await negociosDePropietario(db, usuario.id);
+const zonasUnicas = new Map<string, Pick<Negocio, 'zip' | 'ciudad' | 'estado_us'>>();
+for (const n of negocios) {
+  const clave = `${n.zip}|${n.ciudad}|${n.estado_us}`;
+  if (!zonasUnicas.has(clave)) zonasUnicas.set(clave, { zip: n.zip, ciudad: n.ciudad, estado_us: n.estado_us });
+}
+const listasPorZona = await Promise.all(
+  [...zonasUnicas.values()].map((zona) => oportunidadesDeZona(db, zona, dias))
+);
+const mapaOportunidades = new Map<string, Oportunidad>();
+for (const lista of listasPorZona) {
+  for (const o of lista) {
+    const previa = mapaOportunidades.get(o.consulta);
+    if (!previa) {
+      mapaOportunidades.set(o.consulta, { ...o });
+    } else {
+      mapaOportunidades.set(o.consulta, {
+        consulta: o.consulta,
+        veces: previa.veces + o.veces,
+        ultima: o.ultima > previa.ultima ? o.ultima : previa.ultima,
+        tendencia: o.veces > previa.veces ? o.tendencia : previa.tendencia,
+      });
+    }
+  }
+}
+const oportunidades = [...mapaOportunidades.values()]
+  .sort((a, b) => b.veces - a.veces || b.ultima.localeCompare(a.ultima))
+  .slice(0, 15);
+
+const zonasTexto = zonasUnicas.size === 0
+  ? 'Sin zonas todavía'
+  : zonasUnicas.size === 1
+    ? `${[...zonasUnicas.values()][0].zip}, ${[...zonasUnicas.values()][0].ciudad}`
+    : `${zonasUnicas.size} zonas de tus negocios`;
+
+const fechaOpor = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' }).format(d);
+};
+const flecha = (t: Oportunidad['tendencia']) => (t === 'sube' ? '↑' : t === 'baja' ? '↓' : '→');
+const compartirUrl = `https://wa.me/?text=${encodeURIComponent(TEXTO_INVITACION)}`;
+---
+
+<BasePanel
+  titulo="Oportunidades · Panel · LatinoYP.com"
+  descripcion="Búsquedas sin resultados en tus zonas: oportunidades de negocio en LatinoYP.com."
+  activa="oportunidades"
+>
+  <header class="pd-cab">
+    <div>
+      <p class="pd-kicker">Oportunidades de negocio</p>
+      <h1 class="pagina-titulo">Lo que buscan en tu zona y no encuentran</h1>
+      <p class="pagina-sub">
+        Estas son búsquedas reales de personas en tus zonas que no encontraron resultados. Son oportunidades de negocio:
+        si tú o alguien que conoces ofrece eso, publíquenlo en LatinoYP.com.
+      </p>
+    </div>
+    <div class="pd-cab__acciones">
+      <a class="boton boton--contorno" href="/mi-negocio"><Icono nombre="flecha-izq" tam={18} /> Mis negocios</a>
+    </div>
+  </header>
+
+  <section class="pd-cta-opo" aria-labelledby="t-cta-opo">
+    <div class="pd-cta-opo__txt">
+      <p class="pd-kicker">Convierte la búsqueda en negocio</p>
+      <h2 id="t-cta-opo">¿Ofreces lo que buscan? Agrega tu negocio</h2>
+      <p>
+        Cada búsqueda sin resultados es un cliente que no encontró a quién comprarle. Agrega un negocio a tu cuenta o
+        comparte LatinoYP con un negocio conocido que pueda atender esa necesidad.
+      </p>
+    </div>
+    <div class="pd-cta-opo__acciones">
+      <a class="boton boton--acento" href="/mi-negocio/nuevo"><Icono nombre="mas" tam={18} /> Agregar negocio</a>
+      <a class="boton boton--contorno" href={compartirUrl} target="_blank" rel="noopener">
+        <Icono nombre="whatsapp" tam={18} /> Compartir con un negocio conocido
+      </a>
+    </div>
+  </section>
+
+  <section class="p-card pd-op" aria-labelledby="t-oportunidades">
+    <div class="p-card-cab">
+      <div>
+        <h2 id="t-oportunidades">Búsquedas sin resultados</h2>
+        <p class="p-meta">{zonasTexto} · últimos {dias} días</p>
+      </div>
+      <div class="op-tabs" role="group" aria-label="Periodo">
+        <a class:list={[dias === 7 ? 'on' : '']} href="?dias=7" aria-current={dias === 7 ? 'true' : undefined}>7 días</a>
+        <a class:list={[dias === 30 ? 'on' : '']} href="?dias=30" aria-current={dias === 30 ? 'true' : undefined}>30 días</a>
+        <a class:list={[dias === 90 ? 'on' : '']} href="?dias=90" aria-current={dias === 90 ? 'true' : undefined}>90 días</a>
+      </div>
+    </div>
+
+    {oportunidades.length > 0 ? (
+      <table class="op-tabla">
+        <thead>
+          <tr><th scope="col">Búsqueda</th><th scope="col">Veces</th><th scope="col">Última vez</th><th scope="col">Tend.</th></tr>
+        </thead>
+        <tbody>
+          {oportunidades.map((o) => (
+            <tr>
+              <td>{o.consulta}</td>
+              <td>{o.veces}</td>
+              <td>{fechaOpor(o.ultima)}</td>
+              <td>
+                <span class={o.tendencia} title={o.tendencia === 'sube' ? 'Al alza' : o.tendencia === 'baja' ? 'A la baja' : 'Estable'}>
+                  {flecha(o.tendencia)}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : (
+      <p class="p-ayuda">
+        {negocios.length === 0
+          ? 'Agrega tu primer negocio para empezar a ver oportunidades de tu zona.'
+          : 'Todavía no hay búsquedas sin resultados en tu zona. Cuando alguien busque algo que no existe, aparecerá aquí.'}
+      </p>
+    )}
+    <p class="p-ayuda">Búsquedas sin resultados en tus zonas, contadas de forma anónima.</p>
+  </section>
+</BasePanel>

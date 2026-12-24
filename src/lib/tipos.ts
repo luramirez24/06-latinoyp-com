@@ -65,6 +65,9 @@ export type Usuario = {
   telefono: string | null;
   rol: 'dueno' | 'admin';
   correo_verificado: number;
+  direccion_personal?: string | null;
+  genero?: 'hombre' | 'mujer' | null;
+  password_hash?: string | null;
 };
 
 export type Categoria = {

@@ -100,11 +100,14 @@ Documento de arranque para la siguiente sesión. Qué está hecho, qué se prob�
 ## Panel de control del dueño (23–24 dic 2026)
 
 - **Shell propio:** `BasePanel.astro` sustituye header/footer públicos en `/mi-negocio`, `/mi-negocio/[id]` y `/mi-negocio/nuevo`; barra espresso con logo → `/mi-negocio`, «Oportunidades», «Ver sitio público» (`_blank`) y «Salir».
-- **Dashboard (`/mi-negocio`):** resumen (negocios, visitas y contactos de 30 días), listado horizontal por negocio con nombre/categoría/estado, 4 métricas y botones **Editar**, **Ver ficha** (`_blank`) y **Boost** («Muy pronto»); oportunidades agregadas por zona con periodo 7/30/90.
+- **Dashboard (`/mi-negocio`):** resumen (negocios, visitas y contactos de 30 días), listado horizontal por negocio con nombre/categoría/estado, 4 métricas y botones con tooltip **Editar**, **Ver ficha** (`_blank`), **Boost** («Muy pronto») y **Pausar/Reactivar**.
+- **Oportunidades (`/mi-negocio/oportunidades`):** pantalla propia con búsquedas sin resultados agregadas por las zonas de tus negocios (periodo 7/30/90), explicación de que son oportunidades de negocio y CTA para **Agregar negocio** o **Compartir con un negocio conocido** por WhatsApp (`_blank`).
 - **Alta desde el panel (`/mi-negocio/nuevo`):** usa el mismo shell y, al publicar, regresa a `/mi-negocio/[id]?publicada=1`; no sale al flujo público.
 - **Edición simple (`/mi-negocio/[id]`):** solo editar ficha, logo/fotos, estado y la tarjeta Boost/Solidario al lado; sin estadísticas, posición, oportunidades ni cuenta duplicadas.
-- **Enlaces:** los internos del negocio permanecen en el panel; los externos (sitio público, ficha pública, checkout cuando exista) abren en pestaña nueva.
-- **Verificación:** `npm run check` 0/0/0; `npm run qa` **110 pruebas aprobadas, 0 fallas**; `node scripts/qa-visual.mjs --capturas` 8 páginas × 7 anchos sin desbordes; `npm run qa:marca` 2/2.
+- **Mi cuenta (`/mi-negocio/cuenta`):** datos personales del administrador (nombre completo, correo, teléfono de contacto, dirección personal, género Hombre/Mujer) y contraseña opcional; enlace «Cuenta» en la barra del panel. Migración `0005_cuenta_admin.sql` (columnas `direccion_personal`, `genero`, `password_hash`), aplicada en local y remota.
+- **Acceso con contraseña:** `/entrar` añade «Prefiero entrar con correo y contraseña»; `POST /api/entrar/password` valida PBKDF2-SHA256 con Web Crypto, límite por IP/correo y crea la sesión. El código de 6 dígitos y el enlace mágico siguen funcionando.
+- **Enlaces:** los internos del negocio permanecen en el panel; los externos (sitio público, ficha pública, WhatsApp de invitación, checkout cuando exista) abren en pestaña nueva.
+- **Verificación:** `npm run check` 0/0/0; `npm run qa` **120 pruebas aprobadas, 0 fallas**; `node scripts/qa-visual.mjs --capturas` 10 páginas × 7 anchos sin desbordes; `npm run qa:marca` 2/2.
 - **Producción desplegada con las migraciones aplicadas:** `0003_hibrido.sql` y `0004_oportunidades.sql` ya están en D1 remota (24 dic 00:49 UTC), por lo que `cita_previa` y `busquedas_sin_resultado` funcionan en vivo.
 - **Verificación:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run qa` **110 pruebas aprobadas, 0 fallas**; `node scripts/qa-visual.mjs --capturas` 8 páginas × 7 anchos sin desbordes; `npm run qa:marca` 2/2.
 - **Documentación:** `docs/DESIGN.md` con tokens, componentes y reglas; README actualizado a Figtree + Bricolage.

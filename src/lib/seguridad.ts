@@ -90,3 +90,45 @@ export function slugify(texto: string, max = 64) {
   const ultimo = corte.lastIndexOf('-');
   return (ultimo > max * 0.6 ? corte.slice(0, ultimo) : corte).replace(/-+$/g, '');
 }
+
+/* --------------------------------------------------------------------------
+   Contraseña opcional para entrar al panel (PBKDF2-SHA256 con Web Crypto)
+   -------------------------------------------------------------------------- */
+const PBKDF2_ITERACIONES = 100_000;
+const bytesDeHex = (h: string) =>
+  new Uint8Array((h.match(/.{2}/g) || []).map((par) => parseInt(par, 16)));
+
+async function derivarPassword(password: string, salt: Uint8Array, iteraciones: number) {
+  const llave = await crypto.subtle.importKey(
+    'raw',
+    codificador.encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: salt as BufferSource, iterations: iteraciones, hash: 'SHA-256' },
+    llave,
+    256
+  );
+  return hex(bits);
+}
+
+export async function hashPassword(password: string) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const derivado = await derivarPassword(password, salt, PBKDF2_ITERACIONES);
+  return `pbkdf2$${PBKDF2_ITERACIONES}$${hex(salt.buffer)}$${derivado}`;
+}
+
+export async function verificarPassword(password: string, guardado: string | null | undefined) {
+  if (!guardado) return false;
+  const partes = String(guardado).split('$');
+  if (partes.length !== 4 || partes[0] !== 'pbkdf2') return false;
+  const iteraciones = Number(partes[1]);
+  if (!Number.isInteger(iteraciones) || iteraciones < 10_000 || iteraciones > 1_000_000) return false;
+  if (!/^[0-9a-f]+$/i.test(partes[2]) || !/^[0-9a-f]+$/i.test(partes[3])) return false;
+  const salt = bytesDeHex(partes[2]);
+  if (salt.length < 8) return false;
+  const derivado = await derivarPassword(password, salt, iteraciones);
+  return iguales(derivado, partes[3].toLowerCase());
+}
