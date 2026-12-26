@@ -14,7 +14,8 @@ export function rutaInternaSegura(valor: unknown): string | null {
   if (!ruta || ruta.length > 300) return null;
   if (!ruta.startsWith('/') || ruta.startsWith('//')) return null;
   if (ruta.includes('\\') || /[\r\n\t]/.test(ruta)) return null;
-  if (ruta === '/api' || ruta.startsWith('/api/')) return null;
+  const esCheckout = ruta === '/api/stripe/checkout' || ruta.startsWith('/api/stripe/checkout?');
+  if ((ruta === '/api' || ruta.startsWith('/api/')) && !esCheckout) return null;
   if (ruta === '/entrar' || ruta.startsWith('/entrar/') || ruta.startsWith('/entrar?') || ruta.startsWith('/entrar#')) {
     return null;
   }

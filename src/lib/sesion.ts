@@ -47,7 +47,7 @@ export async function usuarioActual(db: D1, cookies: AstroCookies): Promise<Usua
   const fila = await db
     .prepare(
       `SELECT u.id, u.correo, u.nombre, u.telefono, u.rol, u.correo_verificado,
-              u.direccion_personal, u.genero, u.password_hash
+              u.direccion_personal, u.genero, u.password_hash, u.stripe_customer_id
          FROM sesiones s JOIN usuarios u ON u.id = s.usuario_id
         WHERE s.token_hash = ? AND s.expira > ?`
     )
@@ -68,7 +68,7 @@ export async function usuarioDemoLocal(db: D1, cookies: AstroCookies): Promise<U
 
   const demo = await db
     .prepare(
-      'SELECT id, correo, nombre, telefono, rol, correo_verificado, direccion_personal, genero, password_hash FROM usuarios WHERE correo = ?'
+      'SELECT id, correo, nombre, telefono, rol, correo_verificado, direccion_personal, genero, password_hash, stripe_customer_id FROM usuarios WHERE correo = ?'
     )
     .bind('demo@latinoyp.com')
     .first<Usuario>();

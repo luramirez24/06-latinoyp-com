@@ -28,24 +28,26 @@ horaria, términos legales).
 | Imágenes | Cloudflare R2 `latinoyp-publico` (binding `MEDIA_R2`); en local se sirven por `/media/…` |
 | Correo inmediato | **Resend** · `LatinoYP <notificaciones@tuwebeconomica.com>` · código de 6 dígitos, enlace mágico y bienvenida |
 | Recordatorio mensual | **Amazon SES v2** (`us-east-2`) · `LatinoYP <hola@latinoyp.com>` · solo el Cron del día 1 (Fase 2) |
-| Cobros | **Stripe** (Fase 2): propina mensual de monto libre (`customer_chosen_price`, mín. $3 USD, sugerido $5) y Destacados $29 USD/mes |
+| Cobros | **Stripe** (modo de prueba): Solidario $3/$5/$10/$25 USD/mes, Destacado $29 USD/mes e Impulsos 5/$5 y 10/$10 USD (pago único, créditos por cuenta). **Todo en USD** (`adaptive_pricing` desactivado) |
 | Tipografía | `Figtree` (texto y titulares) + `Bricolage Grotesque` (solo la marca LatinoYP.com), autoalojadas en `public/fuentes/` (OFL) |
 | ZIPs | GeoNames (CC BY 4.0) + `tz-lookup` en script de importación; sin APIs de pago |
 
 ## Estado
 
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
-- **Fase 1 (MVP público + alta de fichas + panel del dueño):** completa, **en producción** en
-  https://latinoyp.com (`astro check` 0/0/0, build limpio, **142 pruebas HTTP** en local, 26 pantallas ×
-  7 anchos sin desbordes; prueba real de lanzamiento con Resend, R2 y enlace mágico superada y datos de
-  prueba limpiados). Incluye panel de control con shell propio, oportunidades, Mi cuenta con contraseña
-  opcional, calidad de ficha y kit para compartir con URL corta, OG, QR e historia.
-- **Infraestructura Cloudflare:** D1 `latinoyp_db` con migraciones 0001–0007 y **40,977 ZIP en remoto**
+- **Fase 1 (MVP público + alta de fichas + panel del dueño + Admin MVP):** completa, **en producción** en
+  https://latinoyp.com (`astro check` 0/0/0, build limpio, **163 pruebas HTTP** en local, 27 pantallas ×
+  7 anchos sin desbordes; Resend, R2, enlace mágico y Stripe test verificados). Incluye panel de control
+  con shell propio, oportunidades, Mi cuenta con contraseña opcional, calidad de ficha, kit para compartir
+  con URL corta/OG/QR/historia y administración general (`/admin`) con moderación de reportes.
+- **Infraestructura Cloudflare:** D1 `latinoyp_db` con migraciones 0001–0009 y **40,977 ZIP en remoto**
   (0 negocios reales, 5 categorías, 1 admin `applogmx@gmail.com`); R2 `latinoyp-publico`; Worker
   `latinoyp-com` con rutas `latinoyp.com` y `www.latinoyp.com`; secretos `APP_SECRET`,
-  `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` cargados. Cloudflare–Git despliega
-  automáticamente desde `main`.
-- **Fase 2 (Stripe, reseñas, favoritos con cuenta, recordatorio mensual):** pendiente.
+  `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `STRIPE_SECRET_KEY` y
+  `STRIPE_WEBHOOK_SECRET` cargados. Cloudflare–Git despliega automáticamente desde `main`.
+- **Fase 2 (Stripe):** **completa en modo de prueba** (Solidario, Destacado, Portal de pagos, billetera de
+  Impulsos 24 h y webhook firmado/idempotente). Pendientes de Fase 2: reseñas, favoritos con cuenta y
+  recordatorio mensual SES; al pasar a cobros reales, sustituir price IDs/secrets de test por los de live.
 - **Fase 3 (SuperAdmin, importación, crecimiento):** pendiente. Detalle y pendientes recomendados en
   [`docs/ESTADO.md`](docs/ESTADO.md).
 
@@ -57,7 +59,7 @@ Node 26 vive fuera del PATH de la shell; en cada terminal nueva:
 $env:Path = "C:\Users\luram\AppData\Local\hermes\tools\node-26.12.1-win32-x64;$env:Path"
 
 npm install
-npm run db:local          # aplica migrations/0001–0007 a la D1 local (.wrangler/)
+npm run db:local          # aplica migrations/0001–0009 a la D1 local (.wrangler/)
 npm run zips              # descarga GeoNames, genera .datos/zips.sql y lo carga (~40,977 ZIP)
 npm run seed:local        # 25 fichas demo con teléfonos ficticios 555-01xx (SOLO local)
 npm run dev -- --port 4326
@@ -107,7 +109,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `/admin` · `/admin/negocios` · `/admin/moderacion` · `/admin/usuarios` · `/admin/demanda` | Administración general (solo rol admin o `ADMIN_EMAILS`): pulso, negocios, moderación de reportes, usuarios y demanda |
 | `/crear-ficha` → `/crear-ficha/negocio` → `/crear-ficha/listo` | Alta en 3 pasos: código de 6 dígitos al correo → formulario → publicación inmediata + confirmación |
 | `/entrar` · `/entrar/enlace` | Acceso por enlace mágico (30 min, un solo uso), código de 6 dígitos o correo + contraseña si se definió en Mi cuenta. Conserva `next` (también dentro del enlace del correo) y, sin `next`, manda a administradores a `/admin` y a dueños a `/mi-negocio`; con sesión activa redirige al destino que corresponde |
-| `/mi-negocio` · `/mi-negocio/oportunidades` · `/mi-negocio/nuevo` · `/mi-negocio/cuenta` · `/mi-negocio/[id]` | Panel de control con shell propio: listado horizontal con estadísticas y acciones (editar, ver ficha, boost, pausar); oportunidades en pantalla propia con CTA; alta dentro del panel; datos del administrador y contraseña opcional; edición simple + boost |
+| `/mi-negocio` · `/mi-negocio/oportunidades` · `/mi-negocio/nuevo` · `/mi-negocio/cuenta` · `/mi-negocio/[id]` | Panel de control con shell propio: listado horizontal con estadísticas, sello Impulsado y acciones (editar, ver ficha en URL corta, Boost funcional, pausar); oportunidades en pantalla propia; alta dentro del panel; cuenta y contraseña opcional; Boost con Solidario, Destacado e Impulsos (billetera, compra, aplicar a una o todas las fichas y portal de pagos) |
 | `/favoritos` | Guardados en `localStorage` del dispositivo |
 | `/para-negocios` · `/apoya` | Planes ($0 / Solidario desde $3 / Destacados $29) y transparencia del apoyo voluntario |
 | `/terminos` · `/aviso-de-privacidad` · `/politica-de-reembolsos` | Legales para EE. UU. (CCPA/CPRA, CAN-SPAM, cancelaciones) |
@@ -132,6 +134,10 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `POST /api/reportar` | Reporte público de una ficha (datos incorrectos, cerrado, spam, otro); anti-spam y límite por IP |
 | `POST /api/admin/negocio` | Admin: pausar, reactivar, retirar, destacar 30 días o quitar Destacado |
 | `POST /api/admin/moderacion` | Admin: resolver, descartar, reabrir, pausar o retirar la ficha desde un reporte |
+| `GET /api/stripe/checkout` | Inicia Checkout de Stripe en **USD**: `plan=propina&monto=300\|500\|1000\|2500`, `plan=destacado`, `plan=impulsos&pack=5\|10` (+ `negocio_id`). Crea/reutiliza cliente Stripe; sin sesión redirige a `/entrar?next=…`; `adaptive_pricing` desactivado |
+| `POST /api/stripe/portal` | Abre el Portal de Clientes de Stripe (suscripciones, tarjetas, facturas) y vuelve al panel |
+| `POST /api/stripe/webhook` | Webhook firmado de Stripe (cuerpo crudo + `stripe-signature`, tolerancia 5 min, idempotencia por `evt_…`): acredita impulsos, sincroniza suscripciones, pagos, reembolsos y disputas |
+| `POST /api/impulsos/aplicar` | Aplica 1 impulso de 24 h a una ficha (`negocio_id`) o a todas las del usuario (`todos:true`), 1 crédito por ficha; extiende 24 h si ya está impulsada |
 | `POST /api/negocios` | Crea ficha (sesión obligatoria; límites 6/h por IP y 8/h por usuario; publica al instante; envía bienvenida con enlace mágico) |
 | `POST /api/negocios/actualizar` | Edita la ficha propia (nunca toca estado, slug, insignias ni destacado) |
 | `POST /api/negocios/estado` | Pausa o reactiva (`activo` ↔ `pausado`; una rechazada no se auto-reactiva) |
@@ -207,13 +213,15 @@ Al activarla, actualizar el aviso de privacidad (ya contempla la sección de ana
 | `APP_SECRET` | Firma códigos, tokens de enlace mágico y hashes de IP (32+ bytes aleatorios) |
 | `RESEND_API_KEY` | Correo transaccional inmediato (Fase 1) |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Recordatorio mensual por SES v2 (Fase 2). Usuario IAM con solo `ses:SendEmail` en `us-east-2` |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Fase 2 (sin `STRIPE_SECRET_KEY` el sitio oculta los botones de cobro) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe Fase 2 (actualmente claves de **modo prueba**; sin `STRIPE_SECRET_KEY` el sitio oculta los botones de cobro) |
 
 **Variables** (`wrangler.jsonc`, `keep_vars: true`): `SITE_URL`, `RESEND_FROM`, `CONTACT_EMAIL`
 (`soporte@latinoyp.com`), `ADMIN_EMAILS` (`applogmx@gmail.com`; separar con coma para agregar más
 correos que obtienen rol `admin`), `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL`
 (vacío: las imágenes se sirven por `/media/…`; opcional `https://media.latinoyp.com`), `PUBLIC_GA4_ID`,
-`PUBLIC_ADS_ID`.
+`PUBLIC_ADS_ID`, `STRIPE_PRICE_SOLIDARIO_3`, `STRIPE_PRICE_SOLIDARIO_5`, `STRIPE_PRICE_SOLIDARIO_10`,
+`STRIPE_PRICE_SOLIDARIO_25`, `STRIPE_PRICE_DESTACADO`, `STRIPE_PRICE_IMPULSOS_5`,
+`STRIPE_PRICE_IMPULSOS_10` (price IDs de modo prueba; cambiar a live al cobrar de verdad).
 
 ## Despliegue en Cloudflare Workers
 
@@ -243,11 +251,11 @@ datos de prueba. Detalle en [`docs/ESTADO.md`](docs/ESTADO.md).
 ## Estructura
 
 ```
-migrations/          0001_esquema.sql · 0002_semilla_categorias.sql · 0003_hibrido.sql · 0004_oportunidades.sql · 0005_cuenta_admin.sql · 0006_compartidos.sql · 0007_admin_moderacion.sql
+migrations/          0001_esquema.sql · 0002_semilla_categorias.sql · 0003_hibrido.sql · 0004_oportunidades.sql · 0005_cuenta_admin.sql · 0006_compartidos.sql · 0007_admin_moderacion.sql · 0008_stripe_impulsos.sql · 0009_stripe_idempotencia.sql
 scripts/             importar-zips.mjs · seed-local.mjs · qa.mjs · qa-marca.mjs · qa-visual.mjs · generar-marca.mjs
 src/data/            siteConfig.ts (marca, lema, planes)
 src/lib/             tipos · entorno · seguridad · http · sesion · geo · horario · formato · limites · antispam ·
-                     busqueda · negocios · calidad · og · resend · ses · correo · media · consulta · admin
+                     busqueda · negocios · calidad · og · resend · ses · correo · media · consulta · admin · redireccion · stripe · impulsos · suscripciones
 src/scripts/         imagenes.ts (WebP en el navegador, fetch JSON, sello de tiempo, eventos)
 src/components/      Header · Footer · ModalUbicacion · Medicion · Icono · Chips · TarjetaNegocio ·
                      TarjetaPropina · FormularioNegocio · GestorFotos · PanelNegocio

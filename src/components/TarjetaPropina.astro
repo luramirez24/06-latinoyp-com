@@ -14,12 +14,20 @@ interface Props {
   compacta?: boolean;
   /** Cuando el padre ya muestra el lema arriba (pantalla de ficha publicada). */
   sinLema?: boolean;
+  /** Ficha a la que se asocia el apoyo (necesaria para el Checkout). */
+  negocioId?: string;
 }
-const { activo = false, compacta = false, sinLema = false } = Astro.props;
+const { activo = false, compacta = false, sinLema = false, negocioId = '' } = Astro.props;
 const p = PLANES.propina;
+const baseCheckout = `/api/stripe/checkout?plan=propina${negocioId ? `&negocio_id=${encodeURIComponent(negocioId)}` : ''}`;
+const hrefInicial = `${baseCheckout}&monto=500`;
 ---
 
-<section class:list={['tarjeta-propina', { 'tarjeta-propina--compacta': compacta }]} aria-labelledby="propina-titulo">
+<section
+  class:list={['tarjeta-propina', { 'tarjeta-propina--compacta': compacta }]}
+  aria-labelledby="propina-titulo"
+  data-propina-base={baseCheckout}
+>
   {!sinLema && <p class="tarjeta-propina__lema">{p.lema}</p>}
   <h2 id="propina-titulo"><Icono nombre="cafe" tam={20} /><span>Hazte Solidario</span></h2>
   <p>{p.texto}</p>
@@ -40,8 +48,8 @@ const p = PLANES.propina;
 
   <div class="tarjeta-propina__acciones">
     {activo ? (
-      <a class="boton" href="/api/stripe/checkout?plan=propina&monto=500" data-propina-cta target="_blank" rel="noopener">
-        <Icono nombre="cafe" tam={18} /> Invitar un café de $5 USD/mes
+      <a class="boton" href={hrefInicial} data-propina-cta target="_blank" rel="noopener">
+        <Icono nombre="cafe" tam={18} /> <span data-propina-cta-texto>Invitar un café de $5 USD/mes</span>
       </a>
     ) : (
       <span class="etiqueta etiqueta--apoyo">Muy pronto</span>
@@ -51,3 +59,24 @@ const p = PLANES.propina;
 
   {!compacta && <a class="tarjeta-propina__ahora" href="/mi-negocio">Ahora no, gracias</a>}
 </section>
+
+<script>
+  const tarjeta = document.querySelector<HTMLElement>('.tarjeta-propina');
+  const enlace = tarjeta?.querySelector<HTMLAnchorElement>('[data-propina-cta]');
+  const textoEnlace = tarjeta?.querySelector<HTMLElement>('[data-propina-cta-texto]');
+  const base = tarjeta?.dataset.propinaBase || '/api/stripe/checkout?plan=propina';
+
+  tarjeta?.querySelectorAll<HTMLButtonElement>('[data-propina-monto]').forEach((boton) => {
+    boton.addEventListener('click', () => {
+      const monto = Number(boton.dataset.propinaMonto || 5);
+      if (!Number.isFinite(monto) || monto <= 0) return;
+      tarjeta.querySelectorAll<HTMLButtonElement>('[data-propina-monto]').forEach((otro) => {
+        const activo = otro === boton;
+        otro.classList.toggle('tarjeta-propina__monto--activo', activo);
+        otro.setAttribute('aria-pressed', activo ? 'true' : 'false');
+      });
+      if (enlace) enlace.href = `${base}&monto=${Math.round(monto * 100)}`;
+      if (textoEnlace) textoEnlace.textContent = `Invitar un café de $${monto} USD/mes`;
+    });
+  });
+</script>

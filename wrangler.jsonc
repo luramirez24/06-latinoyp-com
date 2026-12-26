@@ -35,6 +35,14 @@
     "MEDIA_URL": "",
     // Medición opcional: sin IDs no se carga ningún script ni cookie de analítica.
     "PUBLIC_GA4_ID": "",
-    "PUBLIC_ADS_ID": ""
+    "PUBLIC_ADS_ID": "",
+    // Stripe Fase 2 (modo de prueba). Sustituir por los price_ de modo live al cobrar de verdad.
+    "STRIPE_PRICE_SOLIDARIO_3": "price_1Ur42gJ4RYKz1l2LXvCm2SpG",
+    "STRIPE_PRICE_SOLIDARIO_5": "price_1Ur42gJ4RYKz1l2LsbgI6Jp8",
+    "STRIPE_PRICE_SOLIDARIO_10": "price_1Ur42hJ4RYKz1l2L6mmIZ7gI",
+    "STRIPE_PRICE_SOLIDARIO_25": "price_1Ur42hJ4RYKz1l2LfiS1h68T",
+    "STRIPE_PRICE_DESTACADO": "price_1Ur42hJ4RYKz1l2LJyb9ELaW",
+    "STRIPE_PRICE_IMPULSOS_5": "price_1Ur42iJ4RYKz1l2LMZvABCY5",
+    "STRIPE_PRICE_IMPULSOS_10": "price_1Ur42iJ4RYKz1l2LinAnyZaV"
   }
 }

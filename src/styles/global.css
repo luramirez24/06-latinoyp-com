@@ -337,6 +337,14 @@ p {
   font-size: 0.78rem;
 }
 
+.pill--impulso {
+  background: var(--maiz-suave);
+  color: var(--maiz-tinta);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.78rem;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -1633,6 +1641,43 @@ details.desplegable .desplegable__cuerpo {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.pe-impulsos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linea);
+}
+
+.pe-impulsos__titulo {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.pe-impulsos__saldo {
+  margin: 0;
+  color: var(--tinta);
+}
+
+.pe-impulsos__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pe-impulsos__acciones .boton {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.pe-side .boton {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
 }
 
 @media (min-width: 760px) {

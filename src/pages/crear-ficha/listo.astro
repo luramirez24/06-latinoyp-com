@@ -60,7 +60,7 @@ const stripeActivo = Boolean(env?.STRIPE_SECRET_KEY);
       <section class="h-apoyo-bloque" aria-label="Hazte Solidario">
         <p class="h-apoyo-lema">{SITIO.lema}</p>
         <h2>¿Te gustó cómo quedó? Pronto recibirás nuevos clientes</h2>
-        <TarjetaPropina activo={stripeActivo} sinLema={true} />
+        <TarjetaPropina activo={stripeActivo} sinLema={true} negocioId={negocio.id} />
       </section>
     </div>
   </section>

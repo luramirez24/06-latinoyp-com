@@ -12,5 +12,6 @@ AWS_ACCESS_KEY_ID=
 AWS_SECRET_ACCESS_KEY=
 
 # Stripe (Fase 2). Sin STRIPE_SECRET_KEY el sitio no muestra botones de cobro.
+# Los price_ viven en wrangler.jsonc (vars no sensibles).
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=

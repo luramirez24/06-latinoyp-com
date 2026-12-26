@@ -56,6 +56,13 @@ export type Entorno = {
   // Stripe (Fase 2)
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
+  STRIPE_PRICE_SOLIDARIO_3?: string;
+  STRIPE_PRICE_SOLIDARIO_5?: string;
+  STRIPE_PRICE_SOLIDARIO_10?: string;
+  STRIPE_PRICE_SOLIDARIO_25?: string;
+  STRIPE_PRICE_DESTACADO?: string;
+  STRIPE_PRICE_IMPULSOS_5?: string;
+  STRIPE_PRICE_IMPULSOS_10?: string;
 };
 
 export type Usuario = {
@@ -68,6 +75,7 @@ export type Usuario = {
   direccion_personal?: string | null;
   genero?: 'hombre' | 'mujer' | null;
   password_hash?: string | null;
+  stripe_customer_id?: string | null;
 };
 
 export type Categoria = {
@@ -122,6 +130,8 @@ export type Negocio = {
   apoyo_monto_centavos: number | null;
   apoyo_desde: string | null;
   destacado_hasta: string | null;
+  /** Fin del impulso de 24 h vigente (subconsulta de impulsos_activos; puede no venir). */
+  impulso_hasta?: string | null;
   resenas_conteo: number;
   resenas_promedio: number;
   creado: string;

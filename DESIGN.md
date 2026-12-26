@@ -34,7 +34,7 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 ## Listado y tarjetas
 
 - Zona: el ZIP del visitante (o Houston 77023 por defecto) con **radio de 10 mi**; se puede ampliar a 25 o 50 mi. No hay fallback nacional.
-- Orden: **destacados vigentes primero**, luego **los más recientes** (`creado DESC`), siempre dentro del radio.
+- Orden: **destacados vigentes primero**, luego **fichas con impulso de 24 h vigente** y después **los más recientes** (`creado DESC`), siempre dentro del radio.
 - Tarjeta híbrida: nombre + distancia grande (`0.8 mi`), meta (Destacado · categoría · precio), descripción corta, estado/atributos (**A domicilio, Abierto 24/7, Previa cita, Solidario**) y «Ver ficha ›». Toda la tarjeta es clicable.
 - Pastillas: 5 categorías (Restaurante / comida, Taller / Autos, Construcción / Handyman, Servicios, Tiendas) + A domicilio, Abierto 24/7 y Previa cita. Se envuelven, nunca scroll horizontal. **Se ocultan cuando no hay resultados**; si el vacío viene de filtros se ofrece «Quitar filtros».
 - Estado vacío: explicación breve, ampliar radio, «Invitar a un negocio amigo» (WhatsApp con el texto aprobado) y «+ Agregar mi negocio».
@@ -84,8 +84,10 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 - `0006_compartidos.sql`: columna `negocio_metricas.compartidos`.
 - `0007_admin_moderacion.sql`: índices de `reportes` y bitácora `admin_acciones`.
 
-## Pendiente (Fase 2)
+## Stripe (Fase 2, modo prueba)
 
-- Stripe: Solidario, impulsos (5/$5 y 10/$10) y Destacado $29/mes como suscripción; botones activos cuando existan las llaves.
-- Panel: activar la compra/uso de impulsos y la rotación de destacados.
+- Stripe activo con Solidario ($3/$5/$10/$25 USD/mes), Destacado ($29 USD/mes), Impulsos (5/$5 y 10/$10 USD, pago único) y Portal de Clientes. Todo en USD con `adaptive_pricing` desactivado.
+- El panel muestra billetera de impulsos, botón para aplicar 1 impulso de 24 h a la ficha o a todas las fichas, compra de paquetes y gestión de suscripciones en el portal. El listado del panel marca las fichas con sello «Impulsado».
+- Webhook firmado e idempotente (`/api/stripe/webhook`): acredita compras de impulsos una sola vez por sesión de Checkout, sincroniza suscripciones y pagos, y registra reembolsos/disputas.
+- Pendientes de Fase 2: reseñas, favoritos con cuenta y recordatorio mensual SES. Para cobros reales: sustituir price IDs y secretos de test por live.
 - Medición GA4/Ads cuando el cliente dé los IDs.

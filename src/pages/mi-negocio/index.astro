@@ -5,6 +5,7 @@ import { entorno } from '../../lib/entorno';
 import { urlMedia } from '../../lib/media';
 import { calcularCalidad } from '../../lib/calidad';
 import { resumenMetricas, negociosDePropietario } from '../../lib/negocios';
+import { saldoImpulsos } from '../../lib/impulsos';
 import { usuarioDemoLocal } from '../../lib/sesion';
 import { urlEntrar } from '../../lib/redireccion';
 
@@ -15,6 +16,28 @@ if (!db) return Astro.redirect(volver, 303);
 
 const usuario = await usuarioDemoLocal(db, Astro.cookies);
 if (!usuario) return Astro.redirect(volver, 303);
+
+const stripeActivo = Boolean(env?.STRIPE_SECRET_KEY);
+const saldo = await saldoImpulsos(db, usuario.id);
+const pago = Astro.url.searchParams.get('pago');
+const portal = Astro.url.searchParams.get('portal');
+const avisosPago: Record<string, string> = {
+  exito:
+    'Pago recibido. Si compraste impulsos, ya están disponibles en tu billetera; si activaste una suscripción, puede tardar unos segundos en reflejarse.',
+  cancelado: 'No se realizó ningún cargo.',
+  elige: 'Elige el negocio que quieres destacar o apoyar y vuelve a pulsar el botón.',
+  'sin-negocio': 'Primero publica tu negocio para activar un plan.',
+  error: 'No pudimos iniciar el pago. Inténtalo de nuevo.',
+  'no-disponible': 'Los pagos con Stripe no están disponibles en este momento.',
+  negocio: 'No encontramos esa ficha en tu cuenta.',
+};
+const avisosPortal: Record<string, string> = {
+  regreso: 'Regresaste del portal de pagos.',
+  'sin-pagos': 'Todavía no tienes pagos o suscripciones que administrar.',
+  error: 'No pudimos abrir el portal de pagos. Inténtalo de nuevo.',
+};
+const avisoPago = pago ? avisosPago[pago] || '' : '';
+const avisoPortal = portal ? avisosPortal[portal] || '' : '';
 
 const negocios = await negociosDePropietario(db, usuario.id);
 const filas = await Promise.all(
@@ -54,6 +77,16 @@ const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pa
   </header>
 
   <p class="aviso" data-aviso-panel role="status" aria-live="polite" hidden></p>
+  {avisoPago && (
+    <p class:list={['aviso', ['error', 'no-disponible', 'negocio'].includes(pago || '') ? 'aviso--error' : 'aviso--ok']} role="status">
+      {avisoPago}
+    </p>
+  )}
+  {avisoPortal && (
+    <p class:list={['aviso', portal === 'error' ? 'aviso--error' : 'aviso--info']} role="status">
+      {avisoPortal}
+    </p>
+  )}
 
   {negocios.length === 0 ? (
     <div class="vacio" style="margin-top: 18px;">
@@ -97,7 +130,12 @@ const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pa
         <div class="pd-seccion-cab">
           <div>
             <h2 id="t-negocios">Estadísticas de los últimos 30 días</h2>
-            <p class="pd-meta">Cada fila es uno de tus negocios. La columna Calidad muestra qué tan completa está su ficha; pasa el cursor para ver qué falta.</p>
+            <p class="pd-meta">
+              Cada fila es uno de tus negocios. La columna Calidad muestra qué tan completa está su ficha; pasa el cursor para ver qué falta.
+              {stripeActivo && (
+                <> Tienes <strong>{saldo}</strong> {saldo === 1 ? 'impulso disponible' : 'impulsos disponibles'} para aplicar con Boost.</>
+              )}
+            </p>
           </div>
         </div>
 
@@ -106,6 +144,7 @@ const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pa
             const logo = urlMedia(env, n.logo_clave);
             const inicial = (n.nombre || '?').trim().charAt(0).toUpperCase();
             const destacado = !!n.destacado_hasta && new Date(n.destacado_hasta).getTime() > Date.now();
+            const impulsado = !!n.impulso_hasta && new Date(n.impulso_hasta).getTime() > Date.now();
             const esActivo = n.estado === 'activo';
             const calidad = calcularCalidad(n);
             const faltanTxt = calidad.faltan.length > 0
@@ -127,6 +166,7 @@ const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pa
                     <div class="pd-sellos">
                       <span class:list={['pill', `pill--${n.estado}`]}>{textosEstado[n.estado] || n.estado}</span>
                       {destacado && <span class="pill pill--destacado">Destacado</span>}
+                      {impulsado && <span class="pill pill--impulso">Impulsado</span>}
                       {!!n.apoya_comunidad && <span class="pill pill--apoyo">Solidario</span>}
                     </div>
                   </div>
@@ -163,7 +203,7 @@ const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pa
                   </a>
                   <a
                     class="boton boton--contorno boton--chico pd-accion"
-                    href={`/negocio/${n.slug}/`}
+                    href={`/${n.slug}/`}
                     target="_blank"
                     rel="noopener"
                     data-tip="Abre tu ficha pública en una pestaña nueva."
@@ -171,14 +211,38 @@ const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pa
                   >
                     <Icono nombre="globo" tam={16} /> Ver ficha
                   </a>
-                  <a
-                    class="boton boton--contorno boton--chico pd-accion pd-boost"
-                    href={`/mi-negocio/${n.id}#boost`}
-                    data-tip="Más visibilidad con impulsos de 24 h o Destacado. Muy pronto."
-                    aria-label={`Hacer boost de ${n.nombre} (muy pronto)`}
-                  >
-                    <Icono nombre="impulso" tam={16} /> Boost <span class="pd-pronto">Muy pronto</span>
-                  </a>
+                  {stripeActivo ? (
+                    saldo > 0 ? (
+                      <button
+                        type="button"
+                        class="boton boton--contorno boton--chico pd-accion pd-boost"
+                        data-aplicar-impulso
+                        data-negocio-id={n.id}
+                        data-tip={`Aplicar 1 impulso de 24 h a esta ficha. Te quedan ${saldo} en tu billetera.`}
+                        aria-label={`Aplicar 1 impulso a ${n.nombre}`}
+                      >
+                        <Icono nombre="impulso" tam={16} /> Boost <span class="pd-pronto">Aplicar (1)</span>
+                      </button>
+                    ) : (
+                      <a
+                        class="boton boton--contorno boton--chico pd-accion pd-boost"
+                        href={`/mi-negocio/${n.id}#boost`}
+                        data-tip="Compra impulsos de 24 h o activa Destacado para esta ficha."
+                        aria-label={`Comprar Boost para ${n.nombre}`}
+                      >
+                        <Icono nombre="impulso" tam={16} /> Boost <span class="pd-pronto">Comprar</span>
+                      </a>
+                    )
+                  ) : (
+                    <a
+                      class="boton boton--contorno boton--chico pd-accion pd-boost"
+                      href={`/mi-negocio/${n.id}#boost`}
+                      data-tip="Más visibilidad con impulsos de 24 h o Destacado. Muy pronto."
+                      aria-label={`Hacer boost de ${n.nombre} (muy pronto)`}
+                    >
+                      <Icono nombre="impulso" tam={16} /> Boost <span class="pd-pronto">Muy pronto</span>
+                    </a>
+                  )}
                   {n.estado === 'rechazado' ? (
                     <span
                       class="pd-accion pd-estado-no"
@@ -241,6 +305,38 @@ const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pa
         avisoPanel.hidden = false;
         avisoPanel.className = 'aviso aviso--error';
         avisoPanel.textContent = datos.error || 'No pudimos cambiar el estado. Inténtalo de nuevo.';
+        avisoPanel.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    });
+  });
+
+  const botonesImpulso = document.querySelectorAll<HTMLButtonElement>('[data-aplicar-impulso]');
+  botonesImpulso.forEach((boton) => {
+    boton.addEventListener('click', async () => {
+      const id = boton.dataset.negocioId || '';
+      if (!id) return;
+      boton.disabled = true;
+      if (avisoPanel) avisoPanel.hidden = true;
+      const r = await fetch('/api/impulsos/aplicar', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ negocio_id: id }),
+      }).catch(() => null);
+      const datos = r ? await r.json().catch(() => ({})) : {};
+      if (r && r.ok && datos.ok) {
+        window.location.reload();
+        return;
+      }
+      boton.disabled = false;
+      if (r && r.status === 401) {
+        window.location.href = `/entrar?next=${encodeURIComponent('/mi-negocio')}`;
+        return;
+      }
+      if (avisoPanel) {
+        avisoPanel.hidden = false;
+        avisoPanel.className = 'aviso aviso--error';
+        avisoPanel.textContent = datos.error || 'No pudimos aplicar el impulso. Inténtalo de nuevo.';
         avisoPanel.scrollIntoView({ block: 'center', behavior: 'smooth' });
       }
     });

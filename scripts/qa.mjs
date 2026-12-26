@@ -8,6 +8,10 @@
  * alta completa con código de 6 dígitos (modo dev), edición, pausa, fotos en R2,
  * enlace mágico, cierre de sesión y favoritos. Solo corre contra localhost.
  */
+import { createHmac } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 const BASE = process.env.QA_BASE || 'http://localhost:4326';
 
 if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(BASE) && process.env.QA_ALLOW_REMOTE !== '1') {
@@ -365,7 +369,7 @@ let negocioSlug = '';
   revisar('Panel del dueño carga su ficha', panel.estado === 200 && panel.texto.includes(`Taquería QA ${sufijo} Actualizada`) && panel.texto.includes('Estadísticas de los últimos 30 días'));
   revisar('Panel de control con shell propio y acciones superiores', panel.texto.includes('class="pbar"') && panel.texto.includes('Ver sitio público') && panel.texto.includes('Salir') && panel.texto.includes('Oportunidades') && !panel.texto.includes('<footer') && !panel.texto.includes('class="h-cab"'));
   revisar('Panel muestra KPI de compartidos', panel.texto.includes('Compartidos · 30 días'));
-  revisar('Listado con acciones Editar, Ver ficha, Boost y Pausar con tooltip', panel.texto.includes('Editar') && panel.texto.includes('Ver ficha') && panel.texto.includes('Boost') && panel.texto.includes('Pausar') && panel.texto.includes('Muy pronto') && panel.texto.includes('data-tip='));
+  revisar('Listado con acciones Editar, Ver ficha, Boost y Pausar con tooltip', panel.texto.includes('Editar') && panel.texto.includes('Ver ficha') && panel.texto.includes(`href="/${negocioSlug}/"`) && !panel.texto.includes(`href="/negocio/${negocioSlug}/"`) && panel.texto.includes('Boost') && panel.texto.includes('Pausar') && (panel.texto.includes('Comprar') || panel.texto.includes('Aplicar (1)') || panel.texto.includes('Muy pronto')) && panel.texto.includes('data-tip='));
   revisar('Columna de calidad con porcentaje, color y campos faltantes', panel.texto.includes('pd-fila__calidad') && panel.texto.includes('62%') && panel.texto.includes('Mejorable') && panel.texto.includes('pd-calidad--medio') && panel.texto.includes('Faltan: Logo, Fotos'));
   revisar('Oportunidades ya no vive al final del inicio del panel', !panel.texto.includes('Lo que buscan en tu zona y no encuentran'));
   const oportunidades = await pedir('/mi-negocio/oportunidades', { sesion: sesionDueno });
@@ -503,6 +507,80 @@ console.log('\n6) Límite de códigos por correo');
     estados.push(r.estado);
   }
   revisar('5 códigos permitidos y el 6.º se rechaza con 429', estados.slice(0, 5).every((e) => e === 200) && estados[5] === 429, estados.join(','));
+}
+
+console.log('\n7) Stripe Fase 2 (si está configurado en local)');
+{
+  const checkoutImp = await pedir(`/api/stripe/checkout?plan=impulsos&pack=5&negocio_id=${negocioId}`, { sesion: sesionDueno });
+  const stripeOn =
+    checkoutImp.estado === 303 && String(checkoutImp.ubicacion || '').startsWith('https://checkout.stripe.com/');
+  if (!stripeOn) {
+    console.log('  (omitido: Stripe no está configurado en este entorno local)');
+    revisar('Checkout sin Stripe redirige al panel con aviso', checkoutImp.estado === 303 && String(checkoutImp.ubicacion || '').includes('pago=no-disponible'));
+  } else {
+    revisar('Checkout de impulsos 5 crea sesión real de Stripe', stripeOn);
+    const checkoutSol = await pedir(`/api/stripe/checkout?plan=propina&monto=500&negocio_id=${negocioId}`, { sesion: sesionDueno });
+    revisar('Checkout Solidario $5 crea sesión real de Stripe', checkoutSol.estado === 303 && String(checkoutSol.ubicacion || '').startsWith('https://checkout.stripe.com/'));
+    const checkoutDest = await pedir(`/api/stripe/checkout?plan=destacado&negocio_id=${negocioId}`, { sesion: sesionDueno });
+    revisar('Checkout Destacado $29 crea sesión real de Stripe', checkoutDest.estado === 303 && String(checkoutDest.ubicacion || '').startsWith('https://checkout.stripe.com/'));
+    const checkoutMalo = await pedir(`/api/stripe/checkout?plan=propina&monto=123&negocio_id=${negocioId}`, { sesion: sesionDueno });
+    revisar('Checkout rechaza monto no permitido', checkoutMalo.estado === 303 && String(checkoutMalo.ubicacion || '').includes('pago=error'));
+    const checkoutAjeno = await pedir('/api/stripe/checkout?plan=destacado&negocio_id=no-existe', { sesion: sesionDueno });
+    revisar('Checkout rechaza ficha ajena', checkoutAjeno.estado === 303 && String(checkoutAjeno.ubicacion || '').includes('pago=negocio'));
+    const checkoutAnon = await pedir(`/api/stripe/checkout?plan=impulsos&pack=5&negocio_id=${negocioId}`);
+    revisar('Checkout sin sesión manda a /entrar con next', checkoutAnon.estado === 303 && String(checkoutAnon.ubicacion || '').startsWith('/entrar?next='));
+    const portal = await pedir('/api/stripe/portal', { metodo: 'POST', sesion: sesionDueno, form: { negocio_id: negocioId } });
+    revisar('Portal de pagos de Stripe abre para el cliente', portal.estado === 303 && String(portal.ubicacion || '').startsWith('https://billing.stripe.com/'));
+    const panelStripe = await pedir(`/mi-negocio/${negocioId}`, { sesion: sesionDueno });
+    revisar('Panel Boost muestra Solidario, Destacado, impulsos y portal', panelStripe.estado === 200 && panelStripe.texto.includes('Hazte Solidario') && panelStripe.texto.includes(`negocio_id=${negocioId}`) && panelStripe.texto.includes('Comprar 5 impulsos') && panelStripe.texto.includes('Comprar 10 impulsos') && panelStripe.texto.includes('Destacar mi negocio') && panelStripe.texto.includes('Administrar mis pagos y suscripciones'));
+    const planes = await pedir('/para-negocios');
+    revisar('Planes muestra botones activos de Stripe', planes.estado === 200 && planes.texto.includes('/api/stripe/checkout?plan=propina&monto=500') && !planes.texto.includes('Muy pronto'));
+    const apoya = await pedir('/apoya');
+    revisar('/apoya muestra botón activo de Solidario', apoya.estado === 200 && apoya.texto.includes('/api/stripe/checkout?plan=propina&monto=500') && apoya.texto.includes('Invitar un café de $5 USD/mes'));
+    const sinFirma = await pedir('/api/stripe/webhook', { metodo: 'POST', json: { id: 'evt_qa', type: 'customer.created' } });
+    revisar('Webhook sin firma → 400', sinFirma.estado === 400);
+    const rutaVars = join(process.cwd(), '.dev.vars');
+    let secreto = '';
+    if (existsSync(rutaVars)) {
+      const linea = readFileSync(rutaVars, 'utf8').split(/\r?\n/).find((l) => l.startsWith('STRIPE_WEBHOOK_SECRET='));
+      secreto = (linea || '').slice('STRIPE_WEBHOOK_SECRET='.length).trim();
+    }
+    if (secreto) {
+      const evento = {
+        id: `evt_qa_${sufijo}_imp`,
+        type: 'checkout.session.completed',
+        data: {
+          object: {
+            id: 'cs_test_qa',
+            mode: 'payment',
+            payment_status: 'paid',
+            amount_total: 500,
+            currency: 'usd',
+            metadata: { lyp_tipo: 'impulsos', lyp_usuario_id: 'usuario-inexistente-qa', lyp_creditos: '5' },
+          },
+        },
+      };
+      const raw = JSON.stringify(evento);
+      const t = Math.floor(Date.now() / 1000);
+      const firma = createHmac('sha256', secreto).update(`${t}.${raw}`).digest('hex');
+      const resWebhook = await fetch(BASE + '/api/stripe/webhook', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'stripe-signature': `t=${t},v1=${firma}` },
+        body: raw,
+      });
+      const datosWebhook = await resWebhook.json().catch(() => ({}));
+      revisar('Webhook firmado de impulsos se procesa (usuario inexistente)', resWebhook.status === 200 && datosWebhook.resultado === 'usuario_inexistente', JSON.stringify(datosWebhook));
+      const rep = await fetch(BASE + '/api/stripe/webhook', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'stripe-signature': `t=${t},v1=${firma}` },
+        body: raw,
+      });
+      const datosRep = await rep.json().catch(() => ({}));
+      revisar('Webhook firmado repetido es idempotente', rep.status === 200 && datosRep.duplicado === true);
+    } else {
+      console.log('  (omitido: sin STRIPE_WEBHOOK_SECRET local para firmar webhook)');
+    }
+  }
 }
 
 console.log(`\nQA: ${pasaron} pruebas aprobadas, ${fallaron.length} fallas.`);

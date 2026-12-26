@@ -41,7 +41,8 @@ type DatosNegocio = {
   horario: string | null;
 };
 
-const CAMPOS = `n.*, c.nombre AS categoria_nombre`;
+const CAMPOS = `n.*, c.nombre AS categoria_nombre,
+  (SELECT i.fin FROM impulsos_activos i WHERE i.negocio_id = n.id) AS impulso_hasta`;
 const JOIN = `FROM negocios n JOIN categorias c ON c.id = n.categoria_id`;
 
 const RESERVADOS = new Set([
@@ -137,8 +138,13 @@ function ordenar(items: NegocioTarjeta[], orden: FiltrosBusqueda['orden']) {
     items.sort((a, b) => b.creado.localeCompare(a.creado) || porNombre(a, b));
   } else if (orden === 'hibrido') {
     const ahora = new Date().toISOString();
-    const esDest = (n: NegocioTarjeta) => (!!n.destacado_hasta && n.destacado_hasta > ahora ? 1 : 0);
-    items.sort((a, b) => esDest(b) - esDest(a) || b.creado.localeCompare(a.creado) || porNombre(a, b));
+    // 2 = Destacado vigente (suscripción); 1 = Impulso de 24 h vigente; 0 = resto.
+    const rango = (n: NegocioTarjeta) => {
+      if (n.destacado_hasta && n.destacado_hasta > ahora) return 2;
+      if (n.impulso_hasta && n.impulso_hasta > ahora) return 1;
+      return 0;
+    };
+    items.sort((a, b) => rango(b) - rango(a) || b.creado.localeCompare(a.creado) || porNombre(a, b));
   } else {
     items.sort(
       (a, b) =>

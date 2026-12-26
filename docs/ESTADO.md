@@ -1,20 +1,20 @@
 # Estado del proyecto · LatinoYP.com
 
-Actualizado el 26 de diciembre de 2026 tras el acceso con redirección por rol y Admin MVP.
+Actualizado el 26 de diciembre de 2026 tras Stripe Fase 2 (modo prueba), acceso con redirección por rol y Admin MVP.
 
 ## Resumen
 
 - **Fase 0 y Fase 1 completas y en producción:** https://latinoyp.com (Worker `latinoyp-com`; `www.latinoyp.com` → 301 al apex). Cloudflare–Git despliega automáticamente desde `main`.
-- **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **150 pruebas aprobadas, 0 fallas**; QA visual en **27 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
-- **D1 remota `latinoyp_db`** (`084ff44f-6d83-4541-a9e7-0ddb20b4b86f`): 40,977 ZIP, 5 categorías, 0 negocios reales, 1 admin (`applogmx@gmail.com`). Migraciones aplicadas en local y remota: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos, `0007` admin/moderación.
+- **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **163 pruebas aprobadas, 0 fallas**; QA visual en **27 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
+- **D1 remota `latinoyp_db`** (`084ff44f-6d83-4541-a9e7-0ddb20b4b86f`): 40,977 ZIP, 5 categorías, 0 negocios reales, 1 admin (`applogmx@gmail.com`). Migraciones aplicadas en local y remota: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos, `0007` admin/moderación, `0008` Stripe impulsos, `0009` idempotencia Stripe.
 - **R2 `latinoyp-publico`** operativo; imágenes por `https://latinoyp.com/media/…` (opcional `MEDIA_URL` con dominio propio).
-- **Secretos del Worker:** `APP_SECRET`, `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. **Vars:** `CONTACT_EMAIL=soporte@latinoyp.com`, `ADMIN_EMAILS=applogmx@gmail.com`, `RESEND_FROM`, `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL`, `PUBLIC_GA4_ID`, `PUBLIC_ADS_ID`.
+- **Secretos del Worker:** `APP_SECRET`, `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (Stripe en modo prueba). **Vars:** `CONTACT_EMAIL=soporte@latinoyp.com`, `ADMIN_EMAILS=applogmx@gmail.com`, `RESEND_FROM`, `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL`, `PUBLIC_GA4_ID`, `PUBLIC_ADS_ID` y los 7 `STRIPE_PRICE_*`.
 
 ## Sitio público
 
 - **Dirección visual:** crema `#FBF4EA`, espresso `#1D1720`, magenta `#C41D56` / `#E22E6D`; Figtree para todo, Bricolage Grotesque solo en el logo, monoespaciada para datos. Sin escudos, placas ni migas de pan.
 - **Portada:** «¿Qué necesitas hoy?», lema «De latinos para latinos en EE. UU.», ubicación Houston 77023 por defecto, buscador, pastillas y tarjetas híbridas.
-- **Búsqueda:** ZIP + radio de 10 mi (ampliable a 25/50), sin fallback nacional; orden destacados vigentes → más recientes. Pastillas: Restaurante / comida, Taller / Autos, Construcción / Handyman, Servicios, Tiendas, A domicilio, Abierto 24/7, Previa cita.
+- **Búsqueda:** ZIP + radio de 10 mi (ampliable a 25/50), sin fallback nacional; orden destacados vigentes → impulsados vigentes (24 h) → más recientes. Pastillas: Restaurante / comida, Taller / Autos, Construcción / Handyman, Servicios, Tiendas, A domicilio, Abierto 24/7, Previa cita.
 - **Ficha:** panel espresso, contacto directo (WhatsApp con el nombre y enlace corto de la ficha en el mensaje, llamar, SMS, Cómo llegar solo con calle), fotos con lightbox, horario plegable, JSON-LD `LocalBusiness`, barra fija móvil de 5 acciones, «← Volver a resultados». URL pública corta `latinoyp.com/{slug}/`. Vista previa Open Graph 1200×630 propia por negocio y botón explícito «Compartir por WhatsApp».
 - **Alta:** 3 pasos (código de 6 dígitos → datos → publicada). Obligatorios: nombre, categoría, descripción 40–280, teléfono EE. UU. y ZIP. Logo 320 px y hasta 4 fotos de 1200 px convertidas a WebP en el navegador. «Hazte Solidario» solo aparece después de publicar.
 - **Marca:** favicon, isotipos PNG y `og.png` regenerados con la paleta vigente mediante `scripts/generar-marca.mjs`; tipografías Figtree y Bricolage Grotesque autoalojadas.
@@ -22,10 +22,10 @@ Actualizado el 26 de diciembre de 2026 tras el acceso con redirección por rol y
 ## Panel del dueño
 
 - **Shell propio (`BasePanel.astro`):** sin cabecera ni pie públicos. Barra espresso con logo → `/mi-negocio`, «Oportunidades», «Admin» (solo administradores), «Ver sitio público» (`_blank`), «Cuenta» y «Salir».
-- **Inicio (`/mi-negocio`):** resumen de cuenta (negocios, visitas, contactos y compartidos de 30 días) y listado horizontal por negocio con nombre, categoría, estado, 4 métricas de 30 días, **Calidad** (porcentaje, color, barra y tooltip de faltantes) y acciones con tooltip: **Editar**, **Ver ficha** (`_blank`), **Boost** («Muy pronto») y **Pausar/Reactivar**.
+- **Inicio (`/mi-negocio`):** resumen de cuenta (negocios, visitas, contactos y compartidos de 30 días) y listado horizontal por negocio con nombre, categoría, estado, sellos (Destacado / Impulsado / Solidario), 4 métricas de 30 días, **Calidad** (porcentaje, color, barra y tooltip de faltantes) y acciones con tooltip: **Editar**, **Ver ficha** (`_blank`, URL corta), **Boost** (aplica 1 impulso si hay saldo o lleva a comprar) y **Pausar/Reactivar**.
 - **Oportunidades (`/mi-negocio/oportunidades`):** pantalla propia con búsquedas sin resultados agregadas por las zonas de los negocios (7/30/90 días) y CTA para **Agregar negocio** o **Compartir con un negocio conocido** por WhatsApp (`_blank`).
 - **Alta desde el panel (`/mi-negocio/nuevo`):** mismo shell; al publicar regresa a `/mi-negocio/[id]?publicada=1`.
-- **Edición simple (`/mi-negocio/[id]`):** editar ficha, logo/fotos, estado, tarjeta **Boost** (Solidario, Destacado e impulsos) y **Kit para compartir**: QR descargable, «Compartir por WhatsApp», copiar enlace, historia 1080×1920 y contador de veces compartida en 30 días.
+- **Edición simple (`/mi-negocio/[id]`):** editar ficha, logo/fotos, estado, tarjeta **Boost** activa con **Solidario** (monto $3/$5/$10/$25), **Destacado** $29/mes, **Impulsos** (billetera, aplicar 1 o a todas las fichas, comprar 5/10) y **Administrar pagos y suscripciones** (Portal de Stripe); **Kit para compartir**: QR descargable, «Compartir por WhatsApp», copiar enlace, historia 1080×1920 y contador de veces compartida en 30 días.
 - **Compartir y viralidad:** URL corta por negocio, OG dinámico, historia vertical, QR SVG, botón WhatsApp de compartir y mensaje de contacto con enlace; cada acción suma a `compartidos` (migración `0006`).
 - **Mi cuenta (`/mi-negocio/cuenta`):** nombre completo, correo, teléfono de contacto, dirección personal, género (Hombre/Mujer) y contraseña opcional. Acceso por contraseña desde `/entrar` («Prefiero entrar con correo y contraseña»), con PBKDF2-SHA256 y límite por IP/correo; siguen funcionando el código de 6 dígitos y el enlace mágico.
 - **Calidad de la ficha (`src/lib/calidad.ts`):** 30% datos obligatorios + 70% recomendados (logo 10, fotos 15, dirección 8, horario 12, «Quiénes somos» 7, precio 4, web/redes 6, correo 3, atributos 2, descripción amplia 3). Niveles: **Completo** ≥80% (verde), **Mejorable** 50–79% (ámbar), **Incompleto** <50% (terracota).
@@ -48,9 +48,19 @@ Actualizado el 26 de diciembre de 2026 tras el acceso con redirección por rol y
 - **Documentación:** `DESIGN.md` y `PRODUCT.md` reescritos a la verdad actual; README y este estado sincronizados.
 - **QA visual ampliado:** 21 pantallas (públicas, legales, alta, panel, oportunidades, cuenta, 404) × 7 anchos; se corrigió el padding horizontal de las cabeceras `.caja.pagina-cabeza`.
 
+## Stripe Fase 2 (modo prueba)
+
+- **Cobros 100% USD:** `adaptive_pricing` desactivado en cada Checkout Session para que Stripe no convierta a MXN ni muestre otra divisa.
+- **Catálogo en Stripe (test):** Solidario `$3 / $5 / $10 / $25 USD/mes`, Destacado `$29 USD/mes` y paquetes de Impulsos `5 por $5 USD` / `10 por $10 USD` (pago único). Los `price_...` viven en `wrangler.jsonc`; `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` son secretos del Worker.
+- **Checkout (`GET /api/stripe/checkout`):** crea o reutiliza el cliente Stripe de la cuenta, valida monto/ficha del propietario y redirige a la pasarela. Sin sesión manda a `/entrar` conservando la URL como `next`. Devuelve al panel de la ficha con `?pago=exito` o `?pago=cancelado`.
+- **Suscripciones:** Solidario activa la insignia y el monto en la ficha; Destacado fija `destacado_hasta` al fin del periodo. Renovaciones, pago fallido, cancelación y eliminación se sincronizan por webhook (`suscripciones`, `pagos`, ficha). El Portal de Clientes de Stripe (`POST /api/stripe/portal`) permite actualizar tarjeta, ver facturas y cancelar al final del periodo.
+- **Impulsos (billetera por cuenta):** el webhook acredita 5 o 10 créditos una sola vez por sesión de Checkout (`creditos_impulsos`, `movimientos_impulsos`, índice único de referencia en migración `0009`). Se aplican desde Boost en cada fila del panel o desde la ficha (1 impulso = 24 h; si ya está impulsada suma 24 h) o a todas las fichas (1 crédito por ficha). En búsquedas y portada el orden es: Destacado vigente → Impulsado vigente → más recientes.
+- **Webhook (`POST /api/stripe/webhook`):** valida `stripe-signature` con HMAC-SHA256 y tolerancia de 5 min sobre el cuerpo crudo; idempotente por `evt_...` en `stripe_eventos`; maneja `checkout.session.completed`, `customer.subscription.created/updated/deleted`, `invoice.payment_succeeded/failed`, `charge.refunded` y `charge.dispute.created`. Un pago fallido deja la suscripción en `pago_pendiente` sin quitar beneficios hasta cancelación/vencimiento.
+- **Pruebas:** script local de 47 casos Stripe (sesiones reales en Stripe test verificadas contra su API: precios, metadata, cliente, success/cancel, portal; webhooks firmados de impulsos, suscripciones, facturas, reembolsos y disputas; idempotencia; aplicación de impulsos y orden de búsqueda) + 13 pruebas Stripe en `npm run qa` (163 totales). Para cobros reales: sustituir los 7 price IDs y los dos secretos por los de modo live.
+
 ## Pendientes (Fase 2 y 3)
 
-1. **Stripe:** activar Solidario, impulsos (5/$5, 10/$10) y Destacado $29/mes; hoy la UI muestra «Muy pronto» y no simula cobros.
+1. **Stripe live:** cambiar los 7 `STRIPE_PRICE_*`, `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` de test a live y recrear el webhook en live; definir entidad/banco de depósitos.
 2. **Medición:** definir GA4/Ads y colocar `PUBLIC_GA4_ID` / `PUBLIC_ADS_ID`; actualizar aviso de privacidad al activarla.
 3. **Recordatorio mensual SES:** conectar Cron y `enviarPorSES`/`mensajeRecordatorio` (ya existen en `src/lib/`); rotar llaves SES compartidas por chat.
 4. **Fase 3:** SuperAdmin, importación masiva, reseñas y favoritos con cuenta.

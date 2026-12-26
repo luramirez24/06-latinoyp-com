@@ -24,11 +24,12 @@ Directorio de negocios latinos en Estados Unidos, **100% en español (`es-US`)**
 | **Destacados** | **$29 USD/mes** | Bloque superior del ZIP, ciudad y área (prefijo ZIP de 3 dígitos), etiqueta «Destacado» y aviso «Pagan por aparecer aquí» |
 | **Impulsos** | 5 por **$5 USD** / 10 por **$10 USD** | 24 h de mayor visibilidad; activación manual del dueño |
 
-Los cobros con Stripe son **Fase 2**; mientras tanto la interfaz muestra «Muy pronto» sin simular pagos.
+Los cobros con Stripe están activos en **modo de prueba** y **todos los cargos se hacen en USD** (`adaptive_pricing` desactivado; sin conversión a MXN): Solidario, Destacado, Impulsos y Portal de Clientes. Al pasar a producción real solo se cambian los price IDs y las claves a modo live.
 
 ## Reglas de producto
 
-- **Búsqueda:** ZIP del visitante + radio de **10 mi** (ampliable a 25/50), sin fallback nacional; orden destacados vigentes primero y luego más recientes.
+- **Búsqueda:** ZIP del visitante + radio de **10 mi** (ampliable a 25/50), sin fallback nacional; orden destacados vigentes primero, luego fichas con impulso de 24 h vigente y después más recientes.
+- **Impulsos:** créditos por cuenta (5/$5 USD o 10/$10 USD, pago único). Se aplican manualmente desde Boost en cada ficha o a todas las fichas (1 crédito por ficha = 24 h); si la ficha ya está impulsada, el crédito suma 24 h. Los pagos y suscripciones se administran en el Portal de Stripe.
 - **Pastillas:** Restaurante / comida, Taller / Autos, Construcción / Handyman, Servicios, Tiendas, A domicilio, Abierto 24/7 y Previa cita. Se ocultan cuando no hay resultados.
 - **Ficha:** contacto directo, fotos con lightbox, horario plegable, «Cómo llegar» solo si hay calle, sin sección «Información» duplicada; sin migas de pan. URL corta `latinoyp.com/{slug}/`, OG por negocio y botón «Compartir por WhatsApp»; el mensaje de contacto incluye el enlace de la ficha.
 - **Compartir:** OG 1200×630, historia vertical 1080×1920, QR descargable y contador de compartidos en el panel (30 días).
@@ -45,10 +46,10 @@ Los cobros con Stripe son **Fase 2**; mientras tanto la interfaz muestra «Muy p
 - Astro 7 SSR + `@astrojs/cloudflare` sobre Cloudflare Workers (`latinoyp-com`), D1 `latinoyp_db`, R2 `latinoyp-publico`.
 - Correo transaccional inmediato con **Resend**; recordatorio mensual con **Amazon SES v2** reservado para Fase 2.
 - Deploy automático desde `main` vía integración Cloudflare–Git; también `npm run deploy`.
-- Migraciones aplicadas en local: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos, `0007` admin/moderación.
+- Migraciones aplicadas en local y remota: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos, `0007` admin/moderación, `0008` Stripe impulsos, `0009` idempotencia Stripe.
 
 ## Fases
 
-- **Fase 0–1:** completa y en producción (sitio público, alta, panel, cuenta, calidad, oportunidades).
-- **Fase 2:** Stripe (Solidario, Destacados, impulsos), reseñas, favoritos con cuenta, recordatorio mensual SES.
+- **Fase 0–1:** completa y en producción (sitio público, alta, panel, cuenta, calidad, oportunidades, Admin MVP).
+- **Fase 2:** Stripe **completo en modo prueba** (Solidario, Destacados, Impulsos, portal y webhook). Pendientes: reseñas, favoritos con cuenta y recordatorio mensual SES.
 - **Fase 3:** SuperAdmin, importación y crecimiento.
