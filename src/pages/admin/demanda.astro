@@ -1,0 +1,143 @@
+---
+import BaseAdmin from '../../layouts/BaseAdmin.astro';
+import Icono from '../../components/Icono.astro';
+import { TEXTO_INVITACION } from '../../data/siteConfig';
+import { entorno } from '../../lib/entorno';
+import { contarReportesPendientes, esAdminGeneral } from '../../lib/admin';
+import { usuarioDemoLocal } from '../../lib/sesion';
+
+const env = entorno();
+const db = env?.LATINOYP_DB || null;
+if (!db) return Astro.redirect('/entrar', 303);
+const usuario = await usuarioDemoLocal(db, Astro.cookies);
+if (!usuario) return Astro.redirect('/entrar', 303);
+if (!esAdminGeneral(env, usuario)) return Astro.redirect('/mi-negocio', 303);
+
+const pendientes = await contarReportesPendientes(db);
+const diasParam = Number(Astro.url.searchParams.get('dias'));
+const dias = [7, 30, 90].includes(diasParam) ? diasParam : 30;
+const desde = new Date(Date.now() - (dias - 1) * 86400000).toISOString().slice(0, 10);
+
+let consultas: Array<{ consulta: string; veces: number; ultima: string; zonas: number }> = [];
+let zonas: Array<{ zip: string; ciudad: string; estado_us: string; veces: number }> = [];
+try {
+  const c = await db
+    .prepare(
+      `SELECT consulta, SUM(conteo) AS veces, MAX(dia) AS ultima, COUNT(DISTINCT zip) AS zonas
+         FROM busquedas_sin_resultado
+        WHERE dia >= ?
+        GROUP BY consulta
+        ORDER BY veces DESC, ultima DESC
+        LIMIT 40`
+    )
+    .bind(desde)
+    .all<{ consulta: string; veces: number; ultima: string; zonas: number }>();
+  consultas = c.results;
+  const z = await db
+    .prepare(
+      `SELECT zip, ciudad, estado_us, SUM(conteo) AS veces
+         FROM busquedas_sin_resultado
+        WHERE dia >= ?
+        GROUP BY zip, ciudad, estado_us
+        ORDER BY veces DESC
+        LIMIT 12`
+    )
+    .bind(desde)
+    .all<{ zip: string; ciudad: string; estado_us: string; veces: number }>();
+  zonas = z.results;
+} catch {
+  consultas = [];
+  zonas = [];
+}
+
+const invitarUrl = `https://wa.me/?text=${encodeURIComponent(TEXTO_INVITACION)}`;
+const fechaOpor = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' }).format(d);
+};
+const total = consultas.reduce((suma, c) => suma + c.veces, 0);
+---
+
+<BaseAdmin titulo="Demanda · Admin · LatinoYP.com" activa="demanda" pendientes={pendientes}>
+  <header class="pd-cab">
+    <div>
+      <p class="pd-kicker">Administración general</p>
+      <h1 class="pagina-titulo">Demanda</h1>
+      <p class="pagina-sub">Lo que la gente busca en LatinoYP.com y no encuentra, agregado de forma anónima por consulta y zona.</p>
+    </div>
+    <div class="pd-cab__acciones">
+      <a class="boton boton--acento" href={invitarUrl} target="_blank" rel="noopener"><Icono nombre="whatsapp" tam={18} /> Invitar negocios</a>
+    </div>
+  </header>
+
+  <div class="ad-tabs ad-tabs--inicio" role="group" aria-label="Periodo">
+    <a class:list={[dias === 7 ? 'on' : '']} href="?dias=7" aria-current={dias === 7 ? 'page' : undefined}>7 días</a>
+    <a class:list={[dias === 30 ? 'on' : '']} href="?dias=30" aria-current={dias === 30 ? 'page' : undefined}>30 días</a>
+    <a class:list={[dias === 90 ? 'on' : '']} href="?dias=90" aria-current={dias === 90 ? 'page' : undefined}>90 días</a>
+  </div>
+
+  <section class="pd-resumen ad-resumen ad-resumen--tres" aria-label="Resumen de demanda">
+    <div class="pd-kpi">
+      <span>Búsquedas sin resultados</span>
+      <strong>{total.toLocaleString('en-US')}</strong>
+      <small>últimos {dias} días</small>
+    </div>
+    <div class="pd-kpi">
+      <span>Consultas distintas</span>
+      <strong>{consultas.length.toLocaleString('en-US')}</strong>
+      <small>términos buscados</small>
+    </div>
+    <div class="pd-kpi">
+      <span>Zonas con demanda</span>
+      <strong>{zonas.length.toLocaleString('en-US')}</strong>
+      <small>ZIP con búsquedas sin resultado</small>
+    </div>
+  </section>
+
+  <div class="ad-grid">
+    <section class="carta ad-bloque" aria-labelledby="t-consultas">
+      <div class="ad-bloque__cab">
+        <h2 id="t-consultas">Qué buscan y no encuentran</h2>
+        <span class="pd-meta">Últimos {dias} días</span>
+      </div>
+      {consultas.length === 0 ? (
+        <p class="campo__ayuda">Todavía no hay búsquedas sin resultados en este periodo.</p>
+      ) : (
+        <div class="ad-tabla">
+          <div class="ad-tabla__cab">
+            <span>Búsqueda</span><span>Veces</span><span>Zonas</span><span>Última</span>
+          </div>
+          {consultas.map((c) => (
+            <div class="ad-tabla__fila">
+              <strong>{c.consulta}</strong>
+              <span>{c.veces}</span>
+              <span>{c.zonas}</span>
+              <span>{fechaOpor(c.ultima)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+
+    <section class="carta ad-bloque" aria-labelledby="t-zonas">
+      <div class="ad-bloque__cab">
+        <h2 id="t-zonas">Zonas con más demanda</h2>
+      </div>
+      {zonas.length === 0 ? (
+        <p class="campo__ayuda">Sin datos por zona todavía.</p>
+      ) : (
+        <ul class="ad-mini-lista">
+          {zonas.map((z) => (
+            <li>
+              <div>
+                <p class="ad-mini-nombre">{z.zip} · {z.ciudad}, {z.estado_us}</p>
+                <p class="ad-mini-meta">{z.veces} {z.veces === 1 ? 'búsqueda' : 'búsquedas'} sin resultado</p>
+              </div>
+              <a class="boton boton--contorno boton--chico" href={`/admin/negocios?q=${encodeURIComponent(z.zip)}`}>Ver fichas</a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  </div>
+</BaseAdmin>

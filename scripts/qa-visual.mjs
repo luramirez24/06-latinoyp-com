@@ -201,6 +201,11 @@ const PAGINAS = [
   { nombre: 'panel-oportunidades', ruta: '/mi-negocio/oportunidades', sesion: true, capturas: [390, 1440] },
   { nombre: 'panel-cuenta', ruta: '/mi-negocio/cuenta', sesion: true, capturas: [390, 1440] },
   { nombre: 'panel-nuevo', ruta: '/mi-negocio/nuevo', sesion: true, capturas: [390, 1440] },
+  { nombre: 'admin-pulso', ruta: '/admin', sesion: true, capturas: [390, 1440] },
+  { nombre: 'admin-negocios', ruta: '/admin/negocios', sesion: true, capturas: [390, 1440] },
+  { nombre: 'admin-moderacion', ruta: '/admin/moderacion', sesion: true, capturas: [390, 1440] },
+  { nombre: 'admin-usuarios', ruta: '/admin/usuarios', sesion: true, capturas: [390, 1440] },
+  { nombre: 'admin-demanda', ruta: '/admin/demanda', sesion: true, capturas: [390, 1440] },
 ];
 const ANCHOS = [320, 360, 390, 430, 768, 1024, 1440];
 

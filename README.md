@@ -36,11 +36,11 @@ horaria, términos legales).
 
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
 - **Fase 1 (MVP público + alta de fichas + panel del dueño):** completa, **en producción** en
-  https://latinoyp.com (`astro check` 0/0/0, build limpio, **128 pruebas HTTP** en local, 21 pantallas ×
+  https://latinoyp.com (`astro check` 0/0/0, build limpio, **142 pruebas HTTP** en local, 26 pantallas ×
   7 anchos sin desbordes; prueba real de lanzamiento con Resend, R2 y enlace mágico superada y datos de
   prueba limpiados). Incluye panel de control con shell propio, oportunidades, Mi cuenta con contraseña
   opcional, calidad de ficha y kit para compartir con URL corta, OG, QR e historia.
-- **Infraestructura Cloudflare:** D1 `latinoyp_db` con migraciones 0001–0006 y **40,977 ZIP en remoto**
+- **Infraestructura Cloudflare:** D1 `latinoyp_db` con migraciones 0001–0007 y **40,977 ZIP en remoto**
   (0 negocios reales, 5 categorías, 1 admin `applogmx@gmail.com`); R2 `latinoyp-publico`; Worker
   `latinoyp-com` con rutas `latinoyp.com` y `www.latinoyp.com`; secretos `APP_SECRET`,
   `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` cargados. Cloudflare–Git despliega
@@ -57,7 +57,7 @@ Node 26 vive fuera del PATH de la shell; en cada terminal nueva:
 $env:Path = "C:\Users\luram\AppData\Local\hermes\tools\node-26.12.1-win32-x64;$env:Path"
 
 npm install
-npm run db:local          # aplica migrations/0001–0006 a la D1 local (.wrangler/)
+npm run db:local          # aplica migrations/0001–0007 a la D1 local (.wrangler/)
 npm run zips              # descarga GeoNames, genera .datos/zips.sql y lo carga (~40,977 ZIP)
 npm run seed:local        # 25 fichas demo con teléfonos ficticios 555-01xx (SOLO local)
 npm run dev -- --port 4326
@@ -86,7 +86,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `npm run db:local` | Aplica migraciones a la D1 local |
 | `npm run zips` | Importa ZIPs a D1 local (`node scripts/importar-zips.mjs --local`; `--remote` para producción) |
 | `npm run seed:local` | Carga los datos demo en la D1 local |
-| `npm run qa` | 128 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, límites) |
+| `npm run qa` | 142 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, límites) |
 | `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
 | `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
 | `node scripts/generar-marca.mjs` | Regenera favicon, isotipos PNG y `og.png` con Chrome headless |
@@ -104,6 +104,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `/categorias` | Índice de categorías con conteo |
 | `/[slug]` | Ficha pública con URL corta: contacto directo (WhatsApp con link de ficha en el mensaje, llamar, SMS, Cómo llegar), fotos con lightbox, horario, JSON-LD `LocalBusiness`, OG por negocio, barra fija móvil, guardar/compartir. |
 | `/og/[slug].png` · `/kit/[slug]/historia.png` · `/qr/[slug].svg` | Tarjeta Open Graph 1200×630, historia vertical 1080×1920 y QR descargable por negocio |
+| `/admin` · `/admin/negocios` · `/admin/moderacion` · `/admin/usuarios` · `/admin/demanda` | Administración general (solo rol admin o `ADMIN_EMAILS`): pulso, negocios, moderación de reportes, usuarios y demanda |
 | `/crear-ficha` → `/crear-ficha/negocio` → `/crear-ficha/listo` | Alta en 3 pasos: código de 6 dígitos al correo → formulario → publicación inmediata + confirmación |
 | `/entrar` · `/entrar/enlace` | Acceso por enlace mágico (30 min, un solo uso), código de 6 dígitos o correo + contraseña si se definió en Mi cuenta |
 | `/mi-negocio` · `/mi-negocio/oportunidades` · `/mi-negocio/nuevo` · `/mi-negocio/cuenta` · `/mi-negocio/[id]` | Panel de control con shell propio: listado horizontal con estadísticas y acciones (editar, ver ficha, boost, pausar); oportunidades en pantalla propia con CTA; alta dentro del panel; datos del administrador y contraseña opcional; edición simple + boost |
@@ -128,6 +129,9 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `POST /api/entrar/password` | Acceso opcional con correo y contraseña (PBKDF2-SHA256) si la cuenta la definió; límite por IP y correo |
 | `POST /api/cuenta` | Guarda nombre, correo, teléfono, dirección personal, género (hombre/mujer) y contraseña opcional del administrador |
 | `POST /api/salir` | Cierra sesión |
+| `POST /api/reportar` | Reporte público de una ficha (datos incorrectos, cerrado, spam, otro); anti-spam y límite por IP |
+| `POST /api/admin/negocio` | Admin: pausar, reactivar, retirar, destacar 30 días o quitar Destacado |
+| `POST /api/admin/moderacion` | Admin: resolver, descartar, reabrir, pausar o retirar la ficha desde un reporte |
 | `POST /api/negocios` | Crea ficha (sesión obligatoria; límites 6/h por IP y 8/h por usuario; publica al instante; envía bienvenida con enlace mágico) |
 | `POST /api/negocios/actualizar` | Edita la ficha propia (nunca toca estado, slug, insignias ni destacado) |
 | `POST /api/negocios/estado` | Pausa o reactiva (`activo` ↔ `pausado`; una rechazada no se auto-reactiva) |
@@ -239,16 +243,16 @@ datos de prueba. Detalle en [`docs/ESTADO.md`](docs/ESTADO.md).
 ## Estructura
 
 ```
-migrations/          0001_esquema.sql · 0002_semilla_categorias.sql · 0003_hibrido.sql · 0004_oportunidades.sql · 0005_cuenta_admin.sql · 0006_compartidos.sql
+migrations/          0001_esquema.sql · 0002_semilla_categorias.sql · 0003_hibrido.sql · 0004_oportunidades.sql · 0005_cuenta_admin.sql · 0006_compartidos.sql · 0007_admin_moderacion.sql
 scripts/             importar-zips.mjs · seed-local.mjs · qa.mjs · qa-marca.mjs · qa-visual.mjs · generar-marca.mjs
 src/data/            siteConfig.ts (marca, lema, planes)
 src/lib/             tipos · entorno · seguridad · http · sesion · geo · horario · formato · limites · antispam ·
-                     busqueda · negocios · calidad · og · resend · ses · correo · media · consulta
+                     busqueda · negocios · calidad · og · resend · ses · correo · media · consulta · admin
 src/scripts/         imagenes.ts (WebP en el navegador, fetch JSON, sello de tiempo, eventos)
 src/components/      Header · Footer · ModalUbicacion · Medicion · Icono · Chips · TarjetaNegocio ·
                      TarjetaPropina · FormularioNegocio · GestorFotos · PanelNegocio
-src/layouts/         Base.astro (sitio público) · BasePanel.astro (panel del dueño)
-src/pages/           públicas, crear-ficha/, entrar/, mi-negocio/, api/, media/, sitemap.xml.ts, robots.txt.ts, 404
+src/layouts/         Base.astro (sitio público) · BasePanel.astro (panel del dueño) · BaseAdmin.astro (admin general)
+src/pages/           públicas, crear-ficha/, entrar/, mi-negocio/, admin/, api/, media/, sitemap.xml.ts, robots.txt.ts, 404
 src/styles/          global.css (base y componentes) · hibrido.css (identidad vigente y panel)
 docs/                ESTADO.md · capturas/ (QA visual)
 DESIGN.md · PRODUCT.md   Sistema visual y verdad de producto vigentes

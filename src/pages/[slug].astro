@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icono from '../components/Icono.astro';
-import { PLANES, SITIO, urlSitio } from '../data/siteConfig';
+import { PLANES, urlSitio } from '../data/siteConfig';
 import { entorno } from '../lib/entorno';
 import { recortar, formatearUsd, precioDesde } from '../lib/formato';
 import { distanciaMi, leerUbicacionEfectiva } from '../lib/geo';
@@ -279,15 +279,34 @@ if (negocio) {
               </section>
             )}
 
-            <p class="h-f-reporte">
-              ¿Datos incorrectos o el negocio cerró?{' '}
-              <a
-                href={`mailto:${SITIO.correo}?subject=${encodeURIComponent(`Reportar ficha: ${negocio.nombre}`)}&body=${encodeURIComponent(publicUrl)}`}
-                data-email
-                data-origen="ficha"
-                data-negocio={negocio.id}
-              >Repórtalos aquí</a>.
-            </p>
+            <details class="h-f-reporte">
+              <summary>¿Datos incorrectos o el negocio cerró? <span>Repórtalo aquí</span></summary>
+              <form class="h-f-reporte-form" data-reportar={negocio.id}>
+                <div class="campo-oculto" aria-hidden="true">
+                  <label for="rep-empresa">Empresa (no llenar)</label>
+                  <input id="rep-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+                </div>
+                <input type="hidden" name="ts" value="" />
+                <div class="campo">
+                  <label class="campo__etiqueta" for="rep-motivo">Motivo</label>
+                  <select class="select" id="rep-motivo" name="motivo" required>
+                    <option value="">Selecciona…</option>
+                    <option value="datos_falsos">Datos incorrectos</option>
+                    <option value="cerrado">El negocio cerró</option>
+                    <option value="spam">Spam o engaño</option>
+                    <option value="otro">Otro</option>
+                  </select>
+                </div>
+                <div class="campo">
+                  <label class="campo__etiqueta" for="rep-detalle">Detalle (opcional)</label>
+                  <textarea class="area" id="rep-detalle" name="detalle" maxlength="500" rows="2" placeholder="Cuéntanos qué está mal para revisarlo."></textarea>
+                </div>
+                <div class="h-f-reporte-acciones">
+                  <button class="boton boton--contorno boton--chico" type="submit">Enviar reporte</button>
+                  <span class="campo__ayuda" data-reportar-aviso role="status" aria-live="polite"></span>
+                </div>
+              </form>
+            </details>
           </article>
 
           <aside class="h-f-contacto" id="contacto" aria-label="Formas de contacto">
@@ -479,6 +498,41 @@ if (negocio) {
             registrarMetrica(enlace.dataset.negocio || '', enlace.dataset.metrica || '');
           });
         });
+
+        // Reporte público de la ficha (lo revisa el admin en Moderación).
+        const formReporte = document.querySelector<HTMLFormElement>('[data-reportar]');
+        if (formReporte) {
+          const tsReporte = formReporte.querySelector<HTMLInputElement>('input[name="ts"]');
+          if (tsReporte) tsReporte.value = String(Date.now());
+          formReporte.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!formReporte.reportValidity()) return;
+            const avisoReporte = formReporte.querySelector<HTMLElement>('[data-reportar-aviso]');
+            const botonReporte = formReporte.querySelector<HTMLButtonElement>('button[type="submit"]');
+            const fd = new FormData(formReporte);
+            if (botonReporte) botonReporte.disabled = true;
+            const r = await fetch('/api/reportar', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({
+                negocio: formReporte.dataset.reportar || '',
+                motivo: String(fd.get('motivo') || ''),
+                detalle: String(fd.get('detalle') || ''),
+                empresa: String(fd.get('empresa') || ''),
+                ts: Number(fd.get('ts') || 0),
+              }),
+            }).catch(() => null);
+            const datos = r ? await r.json().catch(() => ({})) : {};
+            if (r && r.ok && datos.ok) {
+              formReporte.reset();
+              if (tsReporte) tsReporte.value = String(Date.now());
+              if (avisoReporte) avisoReporte.textContent = 'Gracias. Revisaremos el reporte.';
+              return;
+            }
+            if (botonReporte) botonReporte.disabled = false;
+            if (avisoReporte) avisoReporte.textContent = datos.error || 'No pudimos enviar el reporte. Inténtalo de nuevo.';
+          });
+        }
 
         // Galería con lightbox.
         const lightbox = document.getElementById('lightbox') as HTMLDialogElement | null;

@@ -1,0 +1,212 @@
+---
+import BaseAdmin from '../../layouts/BaseAdmin.astro';
+import Icono from '../../components/Icono.astro';
+import { entorno } from '../../lib/entorno';
+import { contarReportesPendientes, esAdminGeneral } from '../../lib/admin';
+import { usuarioDemoLocal } from '../../lib/sesion';
+
+const env = entorno();
+const db = env?.LATINOYP_DB || null;
+if (!db) return Astro.redirect('/entrar', 303);
+const usuario = await usuarioDemoLocal(db, Astro.cookies);
+if (!usuario) return Astro.redirect('/entrar', 303);
+if (!esAdminGeneral(env, usuario)) return Astro.redirect('/mi-negocio', 303);
+
+const ahora = Date.now();
+const hace7 = new Date(ahora - 7 * 86400000).toISOString();
+const dia30 = new Date(ahora - 29 * 86400000).toISOString().slice(0, 10);
+const pendientes = await contarReportesPendientes(db);
+
+const negociosRes = await db
+  .prepare(
+    `SELECT COUNT(*) AS total,
+            COALESCE(SUM(CASE WHEN estado = 'activo' THEN 1 ELSE 0 END), 0) AS activos,
+            COALESCE(SUM(CASE WHEN estado = 'pausado' THEN 1 ELSE 0 END), 0) AS pausados,
+            COALESCE(SUM(CASE WHEN estado = 'rechazado' THEN 1 ELSE 0 END), 0) AS retirados,
+            COALESCE(SUM(CASE WHEN creado >= ? THEN 1 ELSE 0 END), 0) AS nuevos
+       FROM negocios`
+  )
+  .bind(hace7)
+  .first<{ total: number; activos: number; pausados: number; retirados: number; nuevos: number }>();
+
+const usuariosRes = await db
+  .prepare(
+    `SELECT COUNT(*) AS total,
+            COALESCE(SUM(CASE WHEN rol = 'admin' THEN 1 ELSE 0 END), 0) AS admins,
+            COALESCE(SUM(CASE WHEN creado >= ? THEN 1 ELSE 0 END), 0) AS nuevos
+       FROM usuarios`
+  )
+  .bind(hace7)
+  .first<{ total: number; admins: number; nuevos: number }>();
+
+const metricasRes = await db
+  .prepare(
+    `SELECT COALESCE(SUM(vistas), 0) AS vistas,
+            COALESCE(SUM(clics_whatsapp), 0) AS wa,
+            COALESCE(SUM(clics_telefono), 0) AS tel,
+            COALESCE(SUM(clics_sms), 0) AS sms,
+            COALESCE(SUM(clics_como_llegar), 0) AS maps,
+            COALESCE(SUM(compartidos), 0) AS compartidos
+       FROM negocio_metricas WHERE dia >= ?`
+  )
+  .bind(dia30)
+  .first<{ vistas: number; wa: number; tel: number; sms: number; maps: number; compartidos: number }>();
+
+let busquedas = { total: 0, veces: 0 };
+try {
+  const b = await db
+    .prepare('SELECT COUNT(*) AS total, COALESCE(SUM(conteo), 0) AS veces FROM busquedas_sin_resultado WHERE dia >= ?')
+    .bind(dia30)
+    .first<{ total: number; veces: number }>();
+  busquedas = { total: b?.total || 0, veces: b?.veces || 0 };
+} catch {
+  /* tabla aún no disponible */
+}
+
+const ultimas = await db
+  .prepare(
+    `SELECT n.id, n.nombre, n.slug, n.ciudad, n.estado_us, n.estado, n.creado,
+            c.nombre AS categoria, u.correo AS propietario_correo
+       FROM negocios n
+       JOIN categorias c ON c.id = n.categoria_id
+       JOIN usuarios u ON u.id = n.propietario_id
+      ORDER BY n.creado DESC LIMIT 8`
+  )
+  .all<{
+    id: string;
+    nombre: string;
+    slug: string;
+    ciudad: string;
+    estado_us: string;
+    estado: string;
+    creado: string;
+    categoria: string;
+    propietario_correo: string;
+  }>();
+
+let acciones: Array<{ admin_correo: string; accion: string; entidad: string; detalle: string | null; creado: string }> = [];
+try {
+  const a = await db
+    .prepare('SELECT admin_correo, accion, entidad, detalle, creado FROM admin_acciones ORDER BY creado DESC LIMIT 6')
+    .all<{ admin_correo: string; accion: string; entidad: string; detalle: string | null; creado: string }>();
+  acciones = a.results;
+} catch {
+  /* bitácora aún no disponible */
+}
+
+const n = negociosRes || { total: 0, activos: 0, pausados: 0, retirados: 0, nuevos: 0 };
+const u = usuariosRes || { total: 0, admins: 0, nuevos: 0 };
+const m = metricasRes || { vistas: 0, wa: 0, tel: 0, sms: 0, maps: 0, compartidos: 0 };
+const contactos = m.wa + m.tel + m.sms;
+const fechaCorta = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat('es-US', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
+};
+const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pausada', rechazado: 'Retirada' };
+const stripeListo = Boolean(env?.STRIPE_SECRET_KEY);
+---
+
+<BaseAdmin titulo="Pulso · Admin · LatinoYP.com" activa="pulso" pendientes={pendientes}>
+  <header class="pd-cab">
+    <div>
+      <p class="pd-kicker">Administración general</p>
+      <h1 class="pagina-titulo">Pulso de LatinoYP</h1>
+      <p class="pagina-sub">Resumen operativo de la plataforma: negocios, usuarios, actividad y pendientes.</p>
+    </div>
+    <div class="pd-cab__acciones">
+      <a class="boton boton--acento" href="/admin/negocios"><Icono nombre="tienda" tam={18} /> Ver negocios</a>
+      <a class="boton boton--contorno" href="/admin/moderacion"><Icono nombre="escudo" tam={18} /> Moderación {pendientes > 0 ? `(${pendientes})` : ''}</a>
+    </div>
+  </header>
+
+  <section class="pd-resumen ad-resumen" aria-label="Indicadores generales">
+    <div class="pd-kpi">
+      <span>Negocios activos</span>
+      <strong>{n.activos.toLocaleString('en-US')}</strong>
+      <small>{n.total.toLocaleString('en-US')} en total · {n.nuevos} nuevos esta semana</small>
+    </div>
+    <div class="pd-kpi">
+      <span>Visitantes · 30 días</span>
+      <strong>{m.vistas.toLocaleString('en-US')}</strong>
+      <small>vistas a fichas públicas</small>
+    </div>
+    <div class="pd-kpi">
+      <span>Contactos · 30 días</span>
+      <strong>{contactos.toLocaleString('en-US')}</strong>
+      <small>WhatsApp, llamadas y SMS</small>
+    </div>
+    <div class="pd-kpi">
+      <span>Compartidos · 30 días</span>
+      <strong>{m.compartidos.toLocaleString('en-US')}</strong>
+      <small>veces que se compartieron fichas</small>
+    </div>
+  </section>
+
+  <div class="ad-grid">
+    <section class="carta ad-bloque" aria-labelledby="t-ultimas">
+      <div class="ad-bloque__cab">
+        <h2 id="t-ultimas">Últimas fichas creadas</h2>
+        <a class="enlace" href="/admin/negocios">Ver todas</a>
+      </div>
+      {ultimas.results.length === 0 ? (
+        <p class="campo__ayuda">Todavía no hay negocios registrados en producción.</p>
+      ) : (
+        <ul class="ad-mini-lista">
+          {ultimas.results.map((f) => (
+            <li>
+              <div>
+                <a class="ad-mini-nombre" href={`/admin/negocios?q=${encodeURIComponent(f.slug)}`}>{f.nombre}</a>
+                <p class="ad-mini-meta">{f.categoria} · {f.ciudad}, {f.estado_us} · {f.propietario_correo}</p>
+              </div>
+              <div class="ad-mini-der">
+                <span class:list={['pill', `pill--${f.estado}`]}>{textosEstado[f.estado] || f.estado}</span>
+                <span class="ad-mini-fecha">{fechaCorta(f.creado)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <div class="ad-col">
+      <section class="carta ad-bloque" aria-labelledby="t-pendientes">
+        <h2 id="t-pendientes">Pendientes y avisos</h2>
+        <ul class="ad-avisos">
+          <li>
+            <span><strong>Reportes de fichas</strong><small>{pendientes > 0 ? 'Requieren revisión' : 'Sin reportes pendientes'}</small></span>
+            <a class:list={['pill', pendientes > 0 ? 'pill--rechazado' : 'pill--activo']} href="/admin/moderacion">{pendientes}</a>
+          </li>
+          <li>
+            <span><strong>Búsquedas sin resultados · 30 días</strong><small>{busquedas.veces.toLocaleString('en-US')} búsquedas en {busquedas.total.toLocaleString('en-US')} {busquedas.total === 1 ? 'combinación' : 'combinaciones'} de consulta y zona</small></span>
+            <a class="enlace" href="/admin/demanda">Ver demanda</a>
+          </li>
+          <li>
+            <span><strong>Usuarios registrados</strong><small>{u.total.toLocaleString('en-US')} cuentas · {u.nuevos} nuevas esta semana · {u.admins} admin</small></span>
+            <a class="enlace" href="/admin/usuarios">Ver usuarios</a>
+          </li>
+          <li>
+            <span><strong>Stripe</strong><small>{stripeListo ? 'Claves configuradas; pagos en modo de prueba/live' : 'Pendiente de configurar; la UI muestra «Muy pronto»'}</small></span>
+            <span class:list={['etiqueta', stripeListo ? 'etiqueta--apoyo' : '']}>{stripeListo ? 'Conectado' : 'Muy pronto'}</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="carta ad-bloque" aria-labelledby="t-bitacora">
+        <h2 id="t-bitacora">Acciones recientes</h2>
+        {acciones.length === 0 ? (
+          <p class="campo__ayuda">Aún no hay acciones administrativas registradas.</p>
+        ) : (
+          <ul class="ad-bitacora">
+            {acciones.map((a) => (
+              <li>
+                <span class="ad-bitacora__accion">{a.accion}</span>
+                <span class="ad-bitacora__detalle">{[a.entidad, a.detalle].filter(Boolean).join(' · ')}</span>
+                <span class="ad-bitacora__meta">{a.admin_correo} · {fechaCorta(a.creado)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  </div>
+</BaseAdmin>

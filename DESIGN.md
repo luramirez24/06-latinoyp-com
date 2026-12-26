@@ -69,12 +69,20 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 - **Calidad de la ficha (`src/lib/calidad.ts`):** 30% datos obligatorios + 70% recomendados (logo 10, fotos 15, dirección 8, horario 12, «Quiénes somos» 7, precio 4, web/redes 6, correo 3, atributos 2, descripción amplia 3). Niveles: **Completo** ≥80% (verde), **Mejorable** 50–79% (ámbar), **Incompleto** <50% (terracota). El dashboard muestra la columna con porcentaje, color, barra y tooltip de faltantes; la edición muestra una tarjeta con enlaces directos a los campos por completar.
 - **Enlaces:** los internos del negocio permanecen en el panel; los externos (sitio público, ficha pública, WhatsApp de invitación, checkout cuando exista) abren en pestaña nueva.
 
+## Administración general (Admin)
+
+- **Shell propio (`BaseAdmin.astro`):** barra espresso con logo → `/admin`, secciones Pulso, Negocios, Moderación (con contador de pendientes), Usuarios, Demanda, Ver sitio, Mi panel y Salir.
+- **Pulso:** KPIs generales, últimas fichas, pendientes/avisos y bitácora.
+- **Negocios:** filtros por texto/estado/categoría; filas con calidad, dueño y acciones (ver, pausar/reactivar, retirar, destacar 30 días).
+- **Moderación:** reportes de fichas enviados desde la ficha pública; estados pendientes/resueltos/descartados; acciones de moderación.
+- **Usuarios y Demanda:** listado de cuentas y demanda agregada por consulta/zona con periodo 7/30/90 y CTA de invitación.
 ## Datos y migraciones
 
 - `0003_hibrido.sql`: etiquetas visibles de categorías (mismos slugs) + columna `negocios.cita_previa`.
 - `0004_oportunidades.sql`: tabla `busquedas_sin_resultado` + índices por zona/ciudad.
 - `0005_cuenta_admin.sql`: columnas `usuarios.direccion_personal`, `genero` (hombre/mujer) y `password_hash`.
 - `0006_compartidos.sql`: columna `negocio_metricas.compartidos`.
+- `0007_admin_moderacion.sql`: índices de `reportes` y bitácora `admin_acciones`.
 
 ## Pendiente (Fase 2)
 

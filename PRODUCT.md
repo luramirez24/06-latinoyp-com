@@ -34,6 +34,7 @@ Los cobros con Stripe son **Fase 2**; mientras tanto la interfaz muestra «Muy p
 - **Compartir:** OG 1200×630, historia vertical 1080×1920, QR descargable y contador de compartidos en el panel (30 días).
 - **Alta:** 3 pasos (código de 6 dígitos → datos → publicada). Obligatorios: nombre, categoría, descripción (40–280), teléfono EE. UU. y ZIP. Logo 320 px y hasta 4 fotos de 1200 px convertidas a WebP en el navegador.
 - **Panel del dueño:** shell propio sin cabecera/pie públicos; inicio con resumen (incluye compartidos), listado horizontal con estadísticas, calidad y acciones (Editar, Ver ficha, Boost, Pausar/Reactivar); Oportunidades en pantalla propia con CTA; alta dentro del panel; edición simple con Kit para compartir y Boost al lado.
+- **Administrador general (`/admin`):** solo rol admin/ADMIN_EMAILS; áreas Pulso, Negocios, Moderación (reportes públicos de fichas), Usuarios y Demanda; bitácora de acciones.
 - **Calidad de la ficha:** porcentaje con color (Completo ≥80% verde, Mejorable 50–79% ámbar, Incompleto <50% terracota) y lista de campos faltantes; se muestra en el listado y en la edición.
 - **Cuenta del administrador:** nombre completo, correo, teléfono de contacto, dirección personal, género (Hombre/Mujer) y contraseña opcional. Acceso por código de 6 dígitos, enlace mágico o correo + contraseña (PBKDF2-SHA256).
 - **Anti-spam:** honeypot, trampa de tiempo, límite por IP/correo y filtros de contenido en formularios públicos.
@@ -44,7 +45,7 @@ Los cobros con Stripe son **Fase 2**; mientras tanto la interfaz muestra «Muy p
 - Astro 7 SSR + `@astrojs/cloudflare` sobre Cloudflare Workers (`latinoyp-com`), D1 `latinoyp_db`, R2 `latinoyp-publico`.
 - Correo transaccional inmediato con **Resend**; recordatorio mensual con **Amazon SES v2** reservado para Fase 2.
 - Deploy automático desde `main` vía integración Cloudflare–Git; también `npm run deploy`.
-- Migraciones aplicadas en local: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos.
+- Migraciones aplicadas en local: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos, `0007` admin/moderación.
 
 ## Fases
 

@@ -1,0 +1,211 @@
+---
+import BaseAdmin from '../../layouts/BaseAdmin.astro';
+import Icono from '../../components/Icono.astro';
+import { entorno } from '../../lib/entorno';
+import { contarReportesPendientes, esAdminGeneral } from '../../lib/admin';
+import { calcularCalidad } from '../../lib/calidad';
+import { listarCategorias } from '../../lib/negocios';
+import { usuarioDemoLocal } from '../../lib/sesion';
+import type { Negocio } from '../../lib/tipos';
+
+const env = entorno();
+const db = env?.LATINOYP_DB || null;
+if (!db) return Astro.redirect('/entrar', 303);
+const usuario = await usuarioDemoLocal(db, Astro.cookies);
+if (!usuario) return Astro.redirect('/entrar', 303);
+if (!esAdminGeneral(env, usuario)) return Astro.redirect('/mi-negocio', 303);
+
+const pendientes = await contarReportesPendientes(db);
+const q = (Astro.url.searchParams.get('q') || '').trim().slice(0, 80);
+const estadoParam = Astro.url.searchParams.get('estado') || '';
+const estado = ['activo', 'pausado', 'rechazado'].includes(estadoParam) ? estadoParam : '';
+const catParam = Astro.url.searchParams.get('cat') || '';
+const categorias = await listarCategorias(db);
+const cat = categorias.some((c) => c.id === catParam) ? catParam : '';
+
+const where: string[] = ['1 = 1'];
+const binds: unknown[] = [];
+if (estado) {
+  where.push('n.estado = ?');
+  binds.push(estado);
+}
+if (cat) {
+  where.push('n.categoria_id = ?');
+  binds.push(cat);
+}
+if (q) {
+  const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
+  where.push(
+    "(n.nombre LIKE ? ESCAPE '\\' OR n.slug LIKE ? ESCAPE '\\' OR n.zip LIKE ? ESCAPE '\\' OR n.ciudad LIKE ? ESCAPE '\\' OR u.correo LIKE ? ESCAPE '\\')"
+  );
+  binds.push(like, like, like, like, like);
+}
+
+const res = await db
+  .prepare(
+    `SELECT n.*, c.nombre AS categoria_nombre, u.correo AS propietario_correo
+       FROM negocios n
+       JOIN categorias c ON c.id = n.categoria_id
+       JOIN usuarios u ON u.id = n.propietario_id
+      WHERE ${where.join(' AND ')}
+      ORDER BY n.creado DESC
+      LIMIT 120`
+  )
+  .bind(...binds)
+  .all<Negocio & { propietario_correo: string }>();
+
+const filas = res.results.map((n) => ({
+  n,
+  calidad: calcularCalidad(n),
+  destacado: !!n.destacado_hasta && new Date(n.destacado_hasta).getTime() > Date.now(),
+}));
+const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pausada', rechazado: 'Retirada' };
+const fechaCorta = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat('es-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
+};
+---
+
+<BaseAdmin titulo="Negocios · Admin · LatinoYP.com" activa="negocios" pendientes={pendientes}>
+  <header class="pd-cab">
+    <div>
+      <p class="pd-kicker">Administración general</p>
+      <h1 class="pagina-titulo">Negocios</h1>
+      <p class="pagina-sub">Modera, pausa, retira y destaca fichas. Los cambios se aplican de inmediato en el sitio público.</p>
+    </div>
+    <div class="pd-cab__acciones">
+      <a class="boton boton--contorno" href="/admin/moderacion"><Icono nombre="escudo" tam={18} /> Moderación {pendientes > 0 ? `(${pendientes})` : ''}</a>
+    </div>
+  </header>
+
+  <form class="carta ad-filtros" method="get" action="/admin/negocios">
+    <div class="campo">
+      <label class="campo__etiqueta" for="ad-q">Buscar</label>
+      <input class="entrada" id="ad-q" name="q" type="search" maxlength="80" placeholder="Nombre, slug, ZIP, ciudad o correo del dueño" value={q} />
+    </div>
+    <div class="campo">
+      <label class="campo__etiqueta" for="ad-estado">Estado</label>
+      <select class="select" id="ad-estado" name="estado">
+        <option value="">Todos</option>
+        <option value="activo" selected={estado === 'activo'}>Publicada</option>
+        <option value="pausado" selected={estado === 'pausado'}>Pausada</option>
+        <option value="rechazado" selected={estado === 'rechazado'}>Retirada</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label class="campo__etiqueta" for="ad-cat">Categoría</label>
+      <select class="select" id="ad-cat" name="cat">
+        <option value="">Todas</option>
+        {categorias.map((c) => <option value={c.id} selected={cat === c.id}>{c.nombre}</option>)}
+      </select>
+    </div>
+    <div class="ad-filtros__acciones">
+      <button class="boton boton--acento" type="submit"><Icono nombre="buscar" tam={16} /> Filtrar</button>
+      <a class="boton boton--contorno" href="/admin/negocios">Limpiar</a>
+    </div>
+  </form>
+
+  <p class="aviso" data-aviso-admin role="status" aria-live="polite" hidden></p>
+
+  <div class="ad-resultado-cab">
+    <p class="pd-meta">{filas.length} {filas.length === 1 ? 'negocio' : 'negocios'} mostrados</p>
+  </div>
+
+  {filas.length === 0 ? (
+    <div class="vacio" style="margin-top: 14px;">
+      <h3>No encontramos negocios con esos filtros</h3>
+      <p>Prueba con otro término de búsqueda o quita los filtros.</p>
+      <div class="vacio__acciones"><a class="boton boton--contorno" href="/admin/negocios">Limpiar filtros</a></div>
+    </div>
+  ) : (
+    <div class="ad-lista">
+      {filas.map(({ n, calidad, destacado }) => (
+        <article class="ad-fila ad-fila--negocio">
+          <div class="ad-fila__id">
+            <div class="ad-fila__titulo">
+              <h2><a href={`/${n.slug}/`} target="_blank" rel="noopener">{n.nombre}</a></h2>
+              <p class="ad-fila__meta">{n.categoria_nombre} · {n.ciudad}, {n.estado_us} {n.zip}</p>
+              <p class="ad-fila__meta">Dueño: {n.propietario_correo} · Alta: {fechaCorta(n.creado)}</p>
+            </div>
+            <div class="ad-sellos">
+              <span class:list={['pill', `pill--${n.estado}`]}>{textosEstado[n.estado] || n.estado}</span>
+              {destacado && <span class="pill pill--destacado">Destacado</span>}
+              {!!n.apoya_comunidad && <span class="pill pill--apoyo">Solidario</span>}
+            </div>
+          </div>
+
+          <div class="ad-calidad-wrap">
+            <div class:list={['ad-calidad', `ad-calidad--${calidad.nivel}`]}>
+              <span>Calidad</span>
+              <strong>{calidad.porcentaje}%</strong>
+              <small>{calidad.estado}</small>
+            </div>
+          </div>
+
+          <div class="ad-acciones">
+            <a class="boton boton--contorno boton--chico" href={`/${n.slug}/`} target="_blank" rel="noopener">
+              <Icono nombre="globo" tam={15} /> Ver ficha
+            </a>
+            {n.estado === 'activo' ? (
+              <button class="boton boton--contorno boton--chico" type="button" data-admin-accion="pausar" data-negocio-id={n.id}>
+                <Icono nombre="pausa" tam={15} /> Pausar
+              </button>
+            ) : (
+              <button class="boton boton--acento boton--chico" type="button" data-admin-accion="activar" data-negocio-id={n.id}>
+                <Icono nombre="play" tam={15} /> Reactivar
+              </button>
+            )}
+            {n.estado !== 'rechazado' && (
+              <button class="boton boton--peligro boton--chico" type="button" data-admin-accion="retirar" data-negocio-id={n.id} data-nombre={n.nombre}>
+                <Icono nombre="basura" tam={15} /> Retirar
+              </button>
+            )}
+            {destacado ? (
+              <button class="boton boton--contorno boton--chico" type="button" data-admin-accion="quitar_destacado" data-negocio-id={n.id}>
+                Quitar Destacado
+              </button>
+            ) : (
+              <button class="boton boton--contorno boton--chico" type="button" data-admin-accion="destacar" data-negocio-id={n.id}>
+                <Icono nombre="estrella" tam={15} /> Destacar 30 días
+              </button>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  )}
+
+  <script>
+    const aviso = document.querySelector<HTMLElement>('[data-aviso-admin]');
+    document.querySelectorAll<HTMLButtonElement>('[data-admin-accion]').forEach((boton) => {
+      boton.addEventListener('click', async () => {
+        const accion = boton.dataset.adminAccion || '';
+        const id = boton.dataset.negocioId || '';
+        if (!accion || !id) return;
+        if (accion === 'retirar') {
+          const ok = window.confirm(`¿Retirar la ficha de ${boton.dataset.nombre || 'este negocio'}? Dejará de ser pública.`);
+          if (!ok) return;
+        }
+        boton.disabled = true;
+        const r = await fetch('/api/admin/negocio', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ id, accion }),
+        }).catch(() => null);
+        const datos = r ? await r.json().catch(() => ({})) : {};
+        if (r && r.ok && datos.ok) {
+          window.location.reload();
+          return;
+        }
+        boton.disabled = false;
+        if (aviso) {
+          aviso.hidden = false;
+          aviso.className = 'aviso aviso--error';
+          aviso.textContent = datos.error || 'No pudimos aplicar la acción. Inténtalo de nuevo.';
+          aviso.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+</BaseAdmin>

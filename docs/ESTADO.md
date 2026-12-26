@@ -5,8 +5,8 @@ Actualizado el 24 de diciembre de 2026 tras la auditoría de cierre de Fase 1.
 ## Resumen
 
 - **Fase 0 y Fase 1 completas y en producción:** https://latinoyp.com (Worker `latinoyp-com`; `www.latinoyp.com` → 301 al apex). Cloudflare–Git despliega automáticamente desde `main`.
-- **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **128 pruebas aprobadas, 0 fallas**; QA visual en **21 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
-- **D1 remota `latinoyp_db`** (`084ff44f-6d83-4541-a9e7-0ddb20b4b86f`): 40,977 ZIP, 5 categorías, 0 negocios reales, 1 admin (`applogmx@gmail.com`). Migraciones aplicadas en local y remota: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos.
+- **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **142 pruebas aprobadas, 0 fallas**; QA visual en **26 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
+- **D1 remota `latinoyp_db`** (`084ff44f-6d83-4541-a9e7-0ddb20b4b86f`): 40,977 ZIP, 5 categorías, 0 negocios reales, 1 admin (`applogmx@gmail.com`). Migraciones aplicadas en local y remota: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos, `0007` admin/moderación.
 - **R2 `latinoyp-publico`** operativo; imágenes por `https://latinoyp.com/media/…` (opcional `MEDIA_URL` con dominio propio).
 - **Secretos del Worker:** `APP_SECRET`, `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. **Vars:** `CONTACT_EMAIL=soporte@latinoyp.com`, `ADMIN_EMAILS=applogmx@gmail.com`, `RESEND_FROM`, `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL`, `PUBLIC_GA4_ID`, `PUBLIC_ADS_ID`.
 
@@ -29,6 +29,16 @@ Actualizado el 24 de diciembre de 2026 tras la auditoría de cierre de Fase 1.
 - **Compartir y viralidad:** URL corta por negocio, OG dinámico, historia vertical, QR SVG, botón WhatsApp de compartir y mensaje de contacto con enlace; cada acción suma a `compartidos` (migración `0006`).
 - **Mi cuenta (`/mi-negocio/cuenta`):** nombre completo, correo, teléfono de contacto, dirección personal, género (Hombre/Mujer) y contraseña opcional. Acceso por contraseña desde `/entrar` («Prefiero entrar con correo y contraseña»), con PBKDF2-SHA256 y límite por IP/correo; siguen funcionando el código de 6 dígitos y el enlace mágico.
 - **Calidad de la ficha (`src/lib/calidad.ts`):** 30% datos obligatorios + 70% recomendados (logo 10, fotos 15, dirección 8, horario 12, «Quiénes somos» 7, precio 4, web/redes 6, correo 3, atributos 2, descripción amplia 3). Niveles: **Completo** ≥80% (verde), **Mejorable** 50–79% (ámbar), **Incompleto** <50% (terracota).
+
+## Administración general (Admin MVP)
+
+- **Acceso:** `/admin` solo para rol `admin` o correos en `ADMIN_EMAILS`; dueños normales son redirigidos a `/mi-negocio`. En local el dueño demo tiene rol admin para revisión.
+- **Pulso:** KPI de negocios activos/totales, vistas, contactos y compartidos de 30 días; últimas fichas, pendientes (reportes, demanda, usuarios, Stripe) y bitácora de acciones recientes.
+- **Negocios:** búsqueda y filtros por estado/categoría; ficha pública, calidad, dueño, pausar/reactivar/retirar y Destacar 30 días o quitar Destacado.
+- **Moderación:** reportes públicos enviados desde la ficha (datos incorrectos, cerrado, spam, otro); pestañas pendientes/resueltos/descartados; acciones para pausar/retirar la ficha, resolver, descartar o reabrir el reporte.
+- **Usuarios:** listado de cuentas, rol, teléfono formateado, fichas activas/totales y acceso a sus fichas.
+- **Demanda:** búsquedas sin resultados agregadas por consulta y zona (7/30/90 días), con CTA para invitar negocios por WhatsApp.
+- **Bitácora:** tabla `admin_acciones` registra cada acción administrativa; migración `0007_admin_moderacion.sql` aplicada en local y remota.
 
 ## Auditoría de cierre (24 dic 2026)
 

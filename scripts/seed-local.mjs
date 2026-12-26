@@ -217,7 +217,7 @@ const lineas = [
   '-- LatinoYP.com · datos demo SOLO para desarrollo local (teléfonos ficticios 555-01xx)',
   "DELETE FROM negocios WHERE id LIKE 'demo-%';",
   "DELETE FROM usuarios WHERE id = 'demo-dueno';",
-  "INSERT INTO usuarios (id, correo, nombre, telefono, rol, correo_verificado, creado, actualizado) VALUES ('demo-dueno', 'demo@latinoyp.com', 'María López', '+12135550100', 'dueno', 1, '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:00.000Z');",
+  "INSERT INTO usuarios (id, correo, nombre, telefono, rol, correo_verificado, creado, actualizado) VALUES ('demo-dueno', 'demo@latinoyp.com', 'María López', '+12135550100', 'admin', 1, '2026-12-01T10:00:00.000Z', '2026-12-01T10:00:00.000Z');",
   '',
 ];
 
