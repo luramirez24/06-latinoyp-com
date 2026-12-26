@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ params, request }) => {
   }
 
   try {
-    const fuentes = await fuentesOg(new URL(request.url).origin);
+    const fuentes = await fuentesOg();
     return new ImageResponse(htmlOgNegocio(negocio), {
       width: 1200,
       height: 630,

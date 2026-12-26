@@ -6,7 +6,7 @@ Actualizado el 24 de diciembre de 2026 tras la auditoría de cierre de Fase 1.
 
 - **Fase 0 y Fase 1 completas y en producción:** https://latinoyp.com (Worker `latinoyp-com`; `www.latinoyp.com` → 301 al apex). Cloudflare–Git despliega automáticamente desde `main`.
 - **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **128 pruebas aprobadas, 0 fallas**; QA visual en **21 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
-- **D1 remota `latinoyp_db`** (`084ff44f-6d83-4541-a9e7-0ddb20b4b86f`): 40,977 ZIP, 5 categorías, 0 negocios reales, 1 admin (`applogmx@gmail.com`). Migraciones aplicadas en local: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos (remoto 0001–0005; 0006 pendiente al aprobar el despliegue).
+- **D1 remota `latinoyp_db`** (`084ff44f-6d83-4541-a9e7-0ddb20b4b86f`): 40,977 ZIP, 5 categorías, 0 negocios reales, 1 admin (`applogmx@gmail.com`). Migraciones aplicadas en local y remota: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos.
 - **R2 `latinoyp-publico`** operativo; imágenes por `https://latinoyp.com/media/…` (opcional `MEDIA_URL` con dominio propio).
 - **Secretos del Worker:** `APP_SECRET`, `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. **Vars:** `CONTACT_EMAIL=soporte@latinoyp.com`, `ADMIN_EMAILS=applogmx@gmail.com`, `RESEND_FROM`, `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL`, `PUBLIC_GA4_ID`, `PUBLIC_ADS_ID`.
 

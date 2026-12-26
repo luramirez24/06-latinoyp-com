@@ -1,60 +1,30 @@
-import { loadGoogleFont } from 'workers-og';
+import { FUENTES_OG_B64 } from './og-fonts';
 import { escaparHtml } from './http';
 import { formatearUsd, recortar } from './formato';
 import type { Negocio } from './tipos';
 
 type FuenteOg = { name: string; data: ArrayBuffer; weight: 500 | 700 | 800; style: 'normal' };
 
-const ARCHIVOS: Array<{ url: string; name: string; weight: 500 | 700 | 800 }> = [
-  { url: '/fuentes/og/figtree-500.ttf', name: 'Figtree', weight: 500 },
-  { url: '/fuentes/og/figtree-700.ttf', name: 'Figtree', weight: 700 },
-  { url: '/fuentes/og/figtree-800.ttf', name: 'Figtree', weight: 800 },
-  { url: '/fuentes/og/bricolage-800.ttf', name: 'Bricolage Grotesque', weight: 800 },
-];
+const bytesDesdeBase64 = (b64: string): ArrayBuffer => {
+  const binario = atob(b64);
+  const bytes = new Uint8Array(binario.length);
+  for (let i = 0; i < binario.length; i += 1) bytes[i] = binario.charCodeAt(i);
+  return bytes.buffer;
+};
 
-const cacheFuentes = new Map<string, Promise<FuenteOg[]>>();
+let cacheFuentes: Promise<FuenteOg[]> | null = null;
 
-/** Carga las fuentes TTF una vez por isolate; si falla el origen propio, usa Google Fonts. */
-export function fuentesOg(origen: string): Promise<FuenteOg[]> {
-  const existente = cacheFuentes.get(origen);
-  if (existente) return existente;
-
-  const promesa = (async (): Promise<FuenteOg[]> => {
-    try {
-      const fuentes = await Promise.all(
-        ARCHIVOS.map(async (archivo) => {
-          const r = await fetch(`${origen}${archivo.url}`);
-          if (!r.ok) throw new Error(`Fuente ${archivo.url}: ${r.status}`);
-          return {
-            name: archivo.name,
-            data: await r.arrayBuffer(),
-            weight: archivo.weight,
-            style: 'normal' as const,
-          };
-        })
-      );
-      return fuentes;
-    } catch {
-      const [f500, f700, f800, b800] = await Promise.all([
-        loadGoogleFont({ family: 'Figtree', weight: 500 }),
-        loadGoogleFont({ family: 'Figtree', weight: 700 }),
-        loadGoogleFont({ family: 'Figtree', weight: 800 }),
-        loadGoogleFont({ family: 'Bricolage Grotesque', weight: 800 }),
-      ]);
-      return [
-        { name: 'Figtree', data: f500, weight: 500, style: 'normal' },
-        { name: 'Figtree', data: f700, weight: 700, style: 'normal' },
-        { name: 'Figtree', data: f800, weight: 800, style: 'normal' },
-        { name: 'Bricolage Grotesque', data: b800, weight: 800, style: 'normal' },
-      ];
-    }
-  })().catch((error) => {
-    cacheFuentes.delete(origen);
-    throw error;
-  });
-
-  cacheFuentes.set(origen, promesa);
-  return promesa;
+/** Decodifica las fuentes embebidas una sola vez por isolate (sin red ni subrequests). */
+export function fuentesOg(): Promise<FuenteOg[]> {
+  if (!cacheFuentes) {
+    cacheFuentes = Promise.resolve([
+      { name: 'Figtree', data: bytesDesdeBase64(FUENTES_OG_B64.figtree500), weight: 500, style: 'normal' },
+      { name: 'Figtree', data: bytesDesdeBase64(FUENTES_OG_B64.figtree700), weight: 700, style: 'normal' },
+      { name: 'Figtree', data: bytesDesdeBase64(FUENTES_OG_B64.figtree800), weight: 800, style: 'normal' },
+      { name: 'Bricolage Grotesque', data: bytesDesdeBase64(FUENTES_OG_B64.bricolage800), weight: 800, style: 'normal' },
+    ]);
+  }
+  return cacheFuentes;
 }
 
 const inicialDe = (nombre: string) => (nombre.trim().charAt(0) || 'L').toUpperCase();
