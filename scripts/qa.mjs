@@ -183,7 +183,7 @@ console.log('\n1) Portada y páginas públicas');
   revisar('Privacidad: contacto oficial soporte@latinoyp.com', privacidad.texto.includes('soporte@latinoyp.com'));
 
   const sitemap = await pedir('/sitemap.xml');
-  revisar('Sitemap incluye fichas activas', sitemap.estado === 200 && sitemap.texto.includes('/taqueria-el-buen-pastor/') && !sitemap.texto.includes('/negocio/taqueria'));
+  revisar('Sitemap incluye fichas activas', sitemap.estado === 200 && sitemap.texto.includes('/taqueria-el-buen-pastor/'));
   const robots = await pedir('/robots.txt');
   revisar('robots.txt con Sitemap y rutas privadas bloqueadas', robots.texto.includes('Sitemap:') && robots.texto.includes('Disallow: /mi-negocio'));
   const salud = await pedir('/api/salud');
@@ -305,8 +305,6 @@ let negocioSlug = '';
   revisar('QR SVG descargable por negocio', qrR.estado === 200 && (qrR.headers.get('content-type') || '').includes('image/svg+xml') && qrR.texto.includes('<svg'));
   revisar('Ficha usa OG por negocio, compartir por WhatsApp y enlace en el mensaje', fichaDemo.texto.includes('/og/taqueria-el-buen-pastor.png') && fichaDemo.texto.includes('Compartir por WhatsApp') && fichaDemo.texto.includes('ref%3Dcompartir') && fichaDemo.texto.includes(encodeURIComponent('https://latinoyp.com/taqueria-el-buen-pastor/')));
   revisar('Ficha nueva muestra distancia en millas (mismo ZIP)', ficha.texto.includes('A 0.0 millas'));
-  const legacyFicha = await pedir('/negocio/taqueria-el-buen-pastor/');
-  revisar('URL antigua /negocio/slug redirige 301 a URL corta', legacyFicha.estado === 301 && legacyFicha.ubicacion === '/taqueria-el-buen-pastor/');
 
   const busqueda = await pedir(`/buscar?q=${sufijo}&zip=77036`, { sesion: sesionDueno });
   revisar('Ficha nueva aparece en la búsqueda por texto', busqueda.texto.includes(`Taquería QA ${sufijo}`));

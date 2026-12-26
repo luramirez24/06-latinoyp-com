@@ -36,7 +36,7 @@ horaria, términos legales).
 
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
 - **Fase 1 (MVP público + alta de fichas + panel del dueño):** completa, **en producción** en
-  https://latinoyp.com (`astro check` 0/0/0, build limpio, **129 pruebas HTTP** en local, 21 pantallas ×
+  https://latinoyp.com (`astro check` 0/0/0, build limpio, **128 pruebas HTTP** en local, 21 pantallas ×
   7 anchos sin desbordes; prueba real de lanzamiento con Resend, R2 y enlace mágico superada y datos de
   prueba limpiados). Incluye panel de control con shell propio, oportunidades, Mi cuenta con contraseña
   opcional, calidad de ficha y kit para compartir con URL corta, OG, QR e historia.
@@ -86,7 +86,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `npm run db:local` | Aplica migraciones a la D1 local |
 | `npm run zips` | Importa ZIPs a D1 local (`node scripts/importar-zips.mjs --local`; `--remote` para producción) |
 | `npm run seed:local` | Carga los datos demo en la D1 local |
-| `npm run qa` | 129 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, límites) |
+| `npm run qa` | 128 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, límites) |
 | `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
 | `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
 | `node scripts/generar-marca.mjs` | Regenera favicon, isotipos PNG y `og.png` con Chrome headless |
@@ -102,7 +102,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `/buscar` | Resultados con `q`, `zip`, `radio` (10/25/50 mi), `espanol`, `veinticuatro`, `domicilio`, `cita`, `cat`, `pagina`; orden destacados vigentes → más recientes |
 | `/categoria/[slug]` | Landings de las 5 categorías: `comida-antojitos`, `talleres-mecanica`, `construccion-handyman`, `servicios`, `tiendas` |
 | `/categorias` | Índice de categorías con conteo |
-| `/[slug]` | Ficha pública con URL corta: contacto directo (WhatsApp con link de ficha en el mensaje, llamar, SMS, Cómo llegar), fotos con lightbox, horario, JSON-LD `LocalBusiness`, OG por negocio, barra fija móvil, guardar/compartir. La ruta antigua `/negocio/[slug]` redirige 301 a `/[slug]/` |
+| `/[slug]` | Ficha pública con URL corta: contacto directo (WhatsApp con link de ficha en el mensaje, llamar, SMS, Cómo llegar), fotos con lightbox, horario, JSON-LD `LocalBusiness`, OG por negocio, barra fija móvil, guardar/compartir. |
 | `/og/[slug].png` · `/kit/[slug]/historia.png` · `/qr/[slug].svg` | Tarjeta Open Graph 1200×630, historia vertical 1080×1920 y QR descargable por negocio |
 | `/crear-ficha` → `/crear-ficha/negocio` → `/crear-ficha/listo` | Alta en 3 pasos: código de 6 dígitos al correo → formulario → publicación inmediata + confirmación |
 | `/entrar` · `/entrar/enlace` | Acceso por enlace mágico (30 min, un solo uso), código de 6 dígitos o correo + contraseña si se definió en Mi cuenta |

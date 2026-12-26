@@ -30,7 +30,7 @@ Los cobros con Stripe son **Fase 2**; mientras tanto la interfaz muestra «Muy p
 
 - **Búsqueda:** ZIP del visitante + radio de **10 mi** (ampliable a 25/50), sin fallback nacional; orden destacados vigentes primero y luego más recientes.
 - **Pastillas:** Restaurante / comida, Taller / Autos, Construcción / Handyman, Servicios, Tiendas, A domicilio, Abierto 24/7 y Previa cita. Se ocultan cuando no hay resultados.
-- **Ficha:** contacto directo, fotos con lightbox, horario plegable, «Cómo llegar» solo si hay calle, sin sección «Información» duplicada; sin migas de pan. URL corta `latinoyp.com/{slug}/` (la antigua `/negocio/{slug}/` redirige 301), OG por negocio y botón «Compartir por WhatsApp»; el mensaje de contacto incluye el enlace de la ficha.
+- **Ficha:** contacto directo, fotos con lightbox, horario plegable, «Cómo llegar» solo si hay calle, sin sección «Información» duplicada; sin migas de pan. URL corta `latinoyp.com/{slug}/`, OG por negocio y botón «Compartir por WhatsApp»; el mensaje de contacto incluye el enlace de la ficha.
 - **Compartir:** OG 1200×630, historia vertical 1080×1920, QR descargable y contador de compartidos en el panel (30 días).
 - **Alta:** 3 pasos (código de 6 dígitos → datos → publicada). Obligatorios: nombre, categoría, descripción (40–280), teléfono EE. UU. y ZIP. Logo 320 px y hasta 4 fotos de 1200 px convertidas a WebP en el navegador.
 - **Panel del dueño:** shell propio sin cabecera/pie públicos; inicio con resumen (incluye compartidos), listado horizontal con estadísticas, calidad y acciones (Editar, Ver ficha, Boost, Pausar/Reactivar); Oportunidades en pantalla propia con CTA; alta dentro del panel; edición simple con Kit para compartir y Boost al lado.

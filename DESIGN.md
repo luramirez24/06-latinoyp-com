@@ -45,7 +45,7 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 - Panel espresso con nombre, logo si existe, categoría + precio, dirección, estado y distancia (`0.8 mi`).
 - Sellos: Destacado · Pagan por aparecer aquí, Solidario (insignia) y atributos.
 - Cuerpo: descripción, horario plegable (`<details>`, hoy resaltado), «Quiénes somos», fotos (hasta 4, lightbox) y reporte por correo. **Sin sección «Información»** que repita dirección/teléfono.
-- Dirección pública corta: `latinoyp.com/{slug}/` (la ruta antigua `/negocio/{slug}/` redirige 301). Vista previa Open Graph 1200×630 propia por negocio y botón «Compartir por WhatsApp».
+- Dirección pública corta: `latinoyp.com/{slug}/`. Vista previa Open Graph 1200×630 propia por negocio y botón «Compartir por WhatsApp».
 - Escritorio: tarjeta «Contacto» sticky con los atributos al inicio, WhatsApp (el mensaje incluye el nombre y el enlace de la ficha), Llamar, Enviar SMS (y «Cómo llegar» solo si hay calle), Guardar/Compartir por WhatsApp/redes.
 - Móvil: barra fija inferior con Guardar · WhatsApp · Llamar · Cómo llegar · Compartir (se adapta si falta calle).
 

@@ -1,5 +1,0 @@
----
-const { slug = '' } = Astro.params;
-const destino = `/${encodeURIComponent(slug)}/${Astro.url.search}`;
-return Astro.redirect(destino, 301);
----
