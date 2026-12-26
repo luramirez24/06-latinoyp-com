@@ -117,10 +117,38 @@ function capturar(html, salida, ancho, alto, transparente = true) {
   console.log(`ok ${salida} (${ancho}×${alto})`);
 }
 
+const isotipoSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64" role="img" aria-label="LatinoYP.com"><rect width="64" height="64" rx="15" fill="#1d1720"/>${PIN.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>\n`;
+const simboloSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64" role="img" aria-label="LatinoYP.com">${PIN.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>\n`;
+
+const simboloHtml = (size) => `<!doctype html><html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+  .pin{width:${size}px;height:${size}px;background:${PIN_URI} center/contain no-repeat}
+</style></head><body><div class="pin"></div></body></html>`;
+
+const logoHtml = `<!doctype html><html><head><meta charset="utf-8"><style>
+  @font-face{font-family:'Bricolage';src:url('${bricolage}') format('woff2');font-weight:400 800;font-display:block}
+  html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+  .logo{display:flex;align-items:center;gap:18px;width:640px;height:140px;padding:18px 24px;box-sizing:border-box}
+  .icono{width:92px;height:92px;border-radius:24px;background:${PIN_URI} center/72% no-repeat, radial-gradient(120% 120% at 20% 12%, #30222f 0%, #1d1720 58%, #120e15 100%);flex:none}
+  .wordmark{font-family:'Bricolage',sans-serif;font-weight:800;font-size:62px;letter-spacing:-.05em;line-height:1;color:#1d1720;white-space:nowrap}
+  .wordmark .com{font-weight:700;font-size:.66em;letter-spacing:-.02em;color:#c41d56;margin-left:2px}
+  .wordmark .dot{color:#e22e6d}
+</style></head><body><div class="logo"><div class="icono"></div><div class="wordmark">LatinoYP<span class="com"><span class="dot">.</span>com</span></div></div></body></html>`;
+
+writeFileSync(join(PUBLIC, 'marca', 'isotipo.svg'), isotipoSvg, 'utf8');
+writeFileSync(join(PUBLIC, 'marca', 'isotipo-simbolo.svg'), simboloSvg, 'utf8');
+console.log('ok isotipo.svg');
+console.log('ok isotipo-simbolo.svg');
+
 writeFileSync(join(PUBLIC, 'favicon.svg'), favicon, 'utf8');
 console.log('ok favicon.svg');
 
+capturar(iconoHtml(1024), 'isotipo-1024.png', 1024, 1024);
 capturar(iconoHtml(512), 'isotipo-512.png', 512, 512);
+capturar(iconoHtml(300), 'isotipo-300.png', 300, 300);
+capturar(iconoHtml(200), 'isotipo-200.png', 200, 200);
 capturar(iconoHtml(180), 'isotipo-180.png', 180, 180);
 capturar(iconoHtml(32), 'isotipo-32.png', 32, 32);
+capturar(simboloHtml(512), 'isotipo-simbolo-512.png', 512, 512);
+capturar(logoHtml, 'logotipo.png', 640, 140, true);
 capturar(ogHtml, 'og.png', 1200, 630, false);
