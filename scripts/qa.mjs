@@ -154,7 +154,7 @@ console.log('\n1) Portada y páginas públicas');
   const cat404 = await pedir('/categoria/no-existe/');
   revisar('Categoría inexistente responde 404', cat404.estado === 404, String(cat404.estado));
 
-  const ficha = await pedir('/negocio/taqueria-el-buen-pastor/');
+  const ficha = await pedir('/taqueria-el-buen-pastor/');
   revisar('Ficha pública responde 200', ficha.estado === 200);
   higiene(ficha.texto, 'ficha de negocio');
   higiene(tacos.texto, 'resultados de búsqueda');
@@ -167,7 +167,7 @@ console.log('\n1) Portada y páginas públicas');
   revisar('Ficha con «Cómo llegar» a Google Maps', ficha.texto.includes('google.com/maps/dir/'));
   revisar('Ficha con barra fija móvil de 5 acciones y vuelta a resultados', ficha.texto.includes('h-barra') && ficha.texto.includes('Volver a resultados') && ficha.texto.includes('Previa cita') === false);
 
-  const ficha404 = await pedir('/negocio/no-existe-xyz/');
+  const ficha404 = await pedir('/no-existe-xyz/');
   revisar('Ficha inexistente responde 404', ficha404.estado === 404, String(ficha404.estado));
 
   for (const ruta of ['/categorias/', '/crear-ficha/', '/entrar/', '/para-negocios/', '/apoya/', '/terminos/', '/aviso-de-privacidad/', '/politica-de-reembolsos/']) {
@@ -183,7 +183,7 @@ console.log('\n1) Portada y páginas públicas');
   revisar('Privacidad: contacto oficial soporte@latinoyp.com', privacidad.texto.includes('soporte@latinoyp.com'));
 
   const sitemap = await pedir('/sitemap.xml');
-  revisar('Sitemap incluye fichas activas', sitemap.estado === 200 && sitemap.texto.includes('/negocio/taqueria-el-buen-pastor/'));
+  revisar('Sitemap incluye fichas activas', sitemap.estado === 200 && sitemap.texto.includes('/taqueria-el-buen-pastor/') && !sitemap.texto.includes('/negocio/taqueria'));
   const robots = await pedir('/robots.txt');
   revisar('robots.txt con Sitemap y rutas privadas bloqueadas', robots.texto.includes('Sitemap:') && robots.texto.includes('Disallow: /mi-negocio'));
   const salud = await pedir('/api/salud');
@@ -291,11 +291,22 @@ let negocioSlug = '';
 
   // El dueño elige su ZIP (Houston 77036) para ver distancias en su ficha.
   await pedir('/api/ubicacion', { metodo: 'POST', sesion: sesionDueno, json: { zip: '77036' } });
-  const ficha = await pedir(`/negocio/${negocioSlug}/`, { sesion: sesionDueno });
+  const ficha = await pedir(`/${negocioSlug}/`, { sesion: sesionDueno });
   revisar('Ficha nueva visible con precio y atributos', ficha.estado === 200 && ficha.texto.includes(`Taquería QA ${sufijo}`) && ficha.texto.includes('Desde $25') && ficha.texto.includes('A domicilio') && ficha.texto.includes('Previa cita'));
-  const fichaDemo = await pedir('/negocio/taqueria-el-buen-pastor/');
+  const fichaDemo = await pedir('/taqueria-el-buen-pastor/');
   revisar('Ficha normaliza enlaces sociales y web', fichaDemo.texto.includes('href="https://instagram.com/taqueriaelbuenpastor"') && ficha.texto.includes('href="https://miqa.com/"'));
+  const ogR = await fetch(BASE + '/og/taqueria-el-buen-pastor.png');
+  const ogBuf = await ogR.arrayBuffer();
+  revisar('OG por negocio genera PNG', ogR.status === 200 && (ogR.headers.get('content-type') || '').startsWith('image/png') && ogBuf.byteLength > 15000);
+  const historiaR = await fetch(BASE + '/kit/taqueria-el-buen-pastor/historia.png');
+  const historiaBuf = await historiaR.arrayBuffer();
+  revisar('Historia vertical 1080×1920 por negocio', historiaR.status === 200 && (historiaR.headers.get('content-type') || '').startsWith('image/png') && historiaBuf.byteLength > 20000);
+  const qrR = await pedir('/qr/taqueria-el-buen-pastor.svg');
+  revisar('QR SVG descargable por negocio', qrR.estado === 200 && (qrR.headers.get('content-type') || '').includes('image/svg+xml') && qrR.texto.includes('<svg'));
+  revisar('Ficha usa OG por negocio, compartir por WhatsApp y enlace en el mensaje', fichaDemo.texto.includes('/og/taqueria-el-buen-pastor.png') && fichaDemo.texto.includes('Compartir por WhatsApp') && fichaDemo.texto.includes('ref%3Dcompartir') && fichaDemo.texto.includes(encodeURIComponent('https://latinoyp.com/taqueria-el-buen-pastor/')));
   revisar('Ficha nueva muestra distancia en millas (mismo ZIP)', ficha.texto.includes('A 0.0 millas'));
+  const legacyFicha = await pedir('/negocio/taqueria-el-buen-pastor/');
+  revisar('URL antigua /negocio/slug redirige 301 a URL corta', legacyFicha.estado === 301 && legacyFicha.ubicacion === '/taqueria-el-buen-pastor/');
 
   const busqueda = await pedir(`/buscar?q=${sufijo}&zip=77036`, { sesion: sesionDueno });
   revisar('Ficha nueva aparece en la búsqueda por texto', busqueda.texto.includes(`Taquería QA ${sufijo}`));
@@ -312,7 +323,7 @@ let negocioSlug = '';
     json: { ...base, id: negocioId, nombre: `Taquería QA ${sufijo} Actualizada`, ts: sello },
   });
   revisar('Edición de ficha → 200', editar.estado === 200 && editar.datos?.ok === true);
-  const fichaEditada = await pedir(`/negocio/${negocioSlug}/`);
+  const fichaEditada = await pedir(`/${negocioSlug}/`);
   revisar('Cambios visibles en la ficha', fichaEditada.texto.includes(`Taquería QA ${sufijo} Actualizada`));
 
   const sinDueno = await pedir('/api/negocios/actualizar', { metodo: 'POST', json: { ...base, id: negocioId, ts: sello } });
@@ -320,9 +331,9 @@ let negocioSlug = '';
 
   const pausar = await pedir('/api/negocios/estado', { metodo: 'POST', sesion: sesionDueno, json: { id: negocioId, estado: 'pausado' } });
   revisar('Pausar ficha → 200', pausar.estado === 200 && pausar.datos?.ok === true);
-  revisar('Ficha pausada no es pública (404)', (await pedir(`/negocio/${negocioSlug}/`)).estado === 404);
+  revisar('Ficha pausada no es pública (404)', (await pedir(`/${negocioSlug}/`)).estado === 404);
   const activar = await pedir('/api/negocios/estado', { metodo: 'POST', sesion: sesionDueno, json: { id: negocioId, estado: 'activo' } });
-  revisar('Reactivar ficha → 200 y visible', activar.estado === 200 && (await pedir(`/negocio/${negocioSlug}/`)).estado === 200);
+  revisar('Reactivar ficha → 200 y visible', activar.estado === 200 && (await pedir(`/${negocioSlug}/`)).estado === 200);
 
   // Logo: PNG 1×1 válido (68 bytes) en R2 local.
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=', 'base64');
@@ -349,10 +360,13 @@ let negocioSlug = '';
 
   const metrica = await pedir('/api/metrica', { metodo: 'POST', json: { negocio: negocioId, tipo: 'whatsapp' } });
   revisar('Métrica de clic registra sin error (204)', metrica.estado === 204);
+  const metricaCompartir = await pedir('/api/metrica', { metodo: 'POST', json: { negocio: negocioId, tipo: 'compartir' } });
+  revisar('Métrica de compartir registra sin error (204)', metricaCompartir.estado === 204);
 
   const panel = await pedir('/mi-negocio', { sesion: sesionDueno });
   revisar('Panel del dueño carga su ficha', panel.estado === 200 && panel.texto.includes(`Taquería QA ${sufijo} Actualizada`) && panel.texto.includes('Estadísticas de los últimos 30 días'));
   revisar('Panel de control con shell propio y acciones superiores', panel.texto.includes('class="pbar"') && panel.texto.includes('Ver sitio público') && panel.texto.includes('Salir') && panel.texto.includes('Oportunidades') && !panel.texto.includes('<footer') && !panel.texto.includes('class="h-cab"'));
+  revisar('Panel muestra KPI de compartidos', panel.texto.includes('Compartidos · 30 días'));
   revisar('Listado con acciones Editar, Ver ficha, Boost y Pausar con tooltip', panel.texto.includes('Editar') && panel.texto.includes('Ver ficha') && panel.texto.includes('Boost') && panel.texto.includes('Pausar') && panel.texto.includes('Muy pronto') && panel.texto.includes('data-tip='));
   revisar('Columna de calidad con porcentaje, color y campos faltantes', panel.texto.includes('pd-fila__calidad') && panel.texto.includes('62%') && panel.texto.includes('Mejorable') && panel.texto.includes('pd-calidad--medio') && panel.texto.includes('Faltan: Logo, Fotos'));
   revisar('Oportunidades ya no vive al final del inicio del panel', !panel.texto.includes('Lo que buscan en tu zona y no encuentran'));
@@ -366,7 +380,7 @@ let negocioSlug = '';
   revisar('Oportunidades cambia el periodo con ?dias=', panel7.texto.includes('últimos 7 días'));
   higiene(panel.texto, 'panel del dueño');
   const panelId = await pedir(`/mi-negocio/${negocioId}`, { sesion: sesionDueno });
-  revisar('Edición simple con datos, calidad y boost en la misma página', panelId.estado === 200 && panelId.texto.includes('Editar ficha') && panelId.texto.includes('id="boost"') && panelId.texto.includes('Calidad de tu ficha') && panelId.texto.includes('Tu ficha se puede mejorar') && panelId.texto.includes('Mis negocios') && !panelId.texto.includes('Tu posición hoy') && !panelId.texto.includes('Lo que buscan en tu zona'));
+  revisar('Edición simple con datos, calidad, boost y kit para compartir', panelId.estado === 200 && panelId.texto.includes('Editar ficha') && panelId.texto.includes('id="boost"') && panelId.texto.includes('Calidad de tu ficha') && panelId.texto.includes('Tu ficha se puede mejorar') && panelId.texto.includes('Comparte tu ficha') && panelId.texto.includes('1</strong> vez compartida') && panelId.texto.includes(`/kit/${negocioSlug}/historia.png`) && panelId.texto.includes(`/qr/${negocioSlug}.svg`) && panelId.texto.includes('Mis negocios') && !panelId.texto.includes('Tu posición hoy') && !panelId.texto.includes('Lo que buscan en tu zona'));
 
   const cuenta = await pedir('/mi-negocio/cuenta', { sesion: sesionDueno });
   revisar('Mi cuenta: datos del administrador con género Hombre/Mujer', cuenta.estado === 200 && cuenta.texto.includes('Datos del administrador') && cuenta.texto.includes('Dirección personal') && cuenta.texto.includes('value="hombre"') && cuenta.texto.includes('value="mujer"') && cuenta.texto.includes('class="pbar"') && !cuenta.texto.includes('<footer'));

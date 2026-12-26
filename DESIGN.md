@@ -45,7 +45,8 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 - Panel espresso con nombre, logo si existe, categoría + precio, dirección, estado y distancia (`0.8 mi`).
 - Sellos: Destacado · Pagan por aparecer aquí, Solidario (insignia) y atributos.
 - Cuerpo: descripción, horario plegable (`<details>`, hoy resaltado), «Quiénes somos», fotos (hasta 4, lightbox) y reporte por correo. **Sin sección «Información»** que repita dirección/teléfono.
-- Escritorio: tarjeta «Contacto» sticky con los atributos al inicio, WhatsApp, Llamar, Enviar SMS (y «Cómo llegar» solo si hay calle), Guardar/Compartir y redes.
+- Dirección pública corta: `latinoyp.com/{slug}/` (la ruta antigua `/negocio/{slug}/` redirige 301). Vista previa Open Graph 1200×630 propia por negocio y botón «Compartir por WhatsApp».
+- Escritorio: tarjeta «Contacto» sticky con los atributos al inicio, WhatsApp (el mensaje incluye el nombre y el enlace de la ficha), Llamar, Enviar SMS (y «Cómo llegar» solo si hay calle), Guardar/Compartir por WhatsApp/redes.
 - Móvil: barra fija inferior con Guardar · WhatsApp · Llamar · Cómo llegar · Compartir (se adapta si falta calle).
 
 ## Alta y «Hazte Solidario»
@@ -59,10 +60,11 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 ## Panel de control del dueño
 
 - **Shell propio (`BasePanel.astro`):** sin cabecera ni pie públicos. Barra espresso con logo → `/mi-negocio`, «Oportunidades», «Ver sitio público» (`_blank`), «Cuenta» y «Salir».
-- **Inicio (`/mi-negocio`):** resumen de cuenta (negocios, visitas y contactos de 30 días) y listado horizontal por negocio con nombre, categoría, estado, 4 métricas (Vistas, WhatsApp, Llamadas, SMS), **Calidad** y acciones con tooltip: **Editar**, **Ver ficha** (`_blank`), **Boost** («Muy pronto») y **Pausar/Reactivar**.
+- **Inicio (`/mi-negocio`):** resumen de cuenta (negocios, visitas, contactos y compartidos de 30 días) y listado horizontal por negocio con nombre, categoría, estado, 4 métricas (Vistas, WhatsApp, Llamadas, SMS), **Calidad** y acciones con tooltip: **Editar**, **Ver ficha** (`_blank`), **Boost** («Muy pronto») y **Pausar/Reactivar**.
 - **Oportunidades (`/mi-negocio/oportunidades`):** pantalla propia con búsquedas sin resultados agregadas por las zonas de los negocios (7/30/90 días) y CTA para **Agregar negocio** o **Compartir con un negocio conocido** por WhatsApp (`_blank`).
 - **Alta desde el panel (`/mi-negocio/nuevo`):** mismo shell; al publicar regresa a `/mi-negocio/[id]?publicada=1`.
-- **Edición simple (`/mi-negocio/[id]`):** solo editar ficha, logo/fotos, estado y la tarjeta **Boost** (Solidario, Destacado e impulsos) al lado; sin estadísticas, posición, oportunidades ni cuenta duplicadas.
+- **Edición simple (`/mi-negocio/[id]`):** editar ficha, logo/fotos, estado, tarjeta **Boost** (Solidario, Destacado e impulsos) y **Kit para compartir** (QR descargable, «Compartir por WhatsApp», copiar enlace, historia 1080×1920 y contador de veces compartida en 30 días).
+- **Compartir:** OG dinámico por negocio, historia vertical 1080×1920, QR SVG, URL corta y métrica `compartidos`; los enlaces externos abren en pestaña nueva.
 - **Mi cuenta (`/mi-negocio/cuenta`):** nombre completo, correo, teléfono de contacto, dirección personal, género (Hombre/Mujer) y contraseña opcional. El acceso con contraseña se hace desde `/entrar` («Prefiero entrar con correo y contraseña»); el código de 6 dígitos y el enlace mágico siguen disponibles.
 - **Calidad de la ficha (`src/lib/calidad.ts`):** 30% datos obligatorios + 70% recomendados (logo 10, fotos 15, dirección 8, horario 12, «Quiénes somos» 7, precio 4, web/redes 6, correo 3, atributos 2, descripción amplia 3). Niveles: **Completo** ≥80% (verde), **Mejorable** 50–79% (ámbar), **Incompleto** <50% (terracota). El dashboard muestra la columna con porcentaje, color, barra y tooltip de faltantes; la edición muestra una tarjeta con enlaces directos a los campos por completar.
 - **Enlaces:** los internos del negocio permanecen en el panel; los externos (sitio público, ficha pública, WhatsApp de invitación, checkout cuando exista) abren en pestaña nueva.
@@ -72,6 +74,7 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 - `0003_hibrido.sql`: etiquetas visibles de categorías (mismos slugs) + columna `negocios.cita_previa`.
 - `0004_oportunidades.sql`: tabla `busquedas_sin_resultado` + índices por zona/ciudad.
 - `0005_cuenta_admin.sql`: columnas `usuarios.direccion_personal`, `genero` (hombre/mujer) y `password_hash`.
+- `0006_compartidos.sql`: columna `negocio_metricas.compartidos`.
 
 ## Pendiente (Fase 2)
 

@@ -184,7 +184,7 @@ const PAGINAS = [
   { nombre: 'buscar-vacio', ruta: '/buscar?q=zzzqqq', sesion: false, capturas: [390, 1440] },
   { nombre: 'categorias', ruta: '/categorias/', sesion: false, capturas: [390, 1440] },
   { nombre: 'categoria', ruta: '/categoria/comida-antojitos/', sesion: false, capturas: [390, 1440] },
-  { nombre: 'ficha', ruta: '/negocio/taqueria-el-buen-pastor/', sesion: true, capturas: [320, 390, 1440] },
+  { nombre: 'ficha', ruta: '/taqueria-el-buen-pastor/', sesion: true, capturas: [320, 390, 1440] },
   { nombre: 'favoritos', ruta: '/favoritos/', sesion: false, capturas: [390, 1440] },
   { nombre: 'crear-ficha', ruta: '/crear-ficha/', sesion: false, capturas: [390] },
   { nombre: 'alta-negocio', ruta: '/crear-ficha/negocio', sesion: true, capturas: [390, 1440] },

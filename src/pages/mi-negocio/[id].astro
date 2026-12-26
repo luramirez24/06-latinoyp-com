@@ -2,7 +2,7 @@
 import BasePanel from '../../layouts/BasePanel.astro';
 import PanelNegocio from '../../components/PanelNegocio.astro';
 import { entorno } from '../../lib/entorno';
-import { listarCategorias, negocioDePropietario } from '../../lib/negocios';
+import { listarCategorias, negocioDePropietario, resumenMetricas } from '../../lib/negocios';
 import { usuarioDemoLocal } from '../../lib/sesion';
 
 const env = entorno();
@@ -19,6 +19,7 @@ if (!negocio) {
 }
 
 const categorias = negocio ? await listarCategorias(db) : [];
+const metricas = negocio ? await resumenMetricas(db, negocio.id, negocio.zona_horaria, 30) : null;
 const publicada = Astro.url.searchParams.get('publicada') === '1';
 ---
 
@@ -27,7 +28,7 @@ const publicada = Astro.url.searchParams.get('publicada') === '1';
   descripcion="Edita tu ficha de negocio desde el panel de LatinoYP.com."
 >
   {negocio ? (
-    <PanelNegocio negocio={negocio} categorias={categorias} publicada={publicada} />
+    <PanelNegocio negocio={negocio} categorias={categorias} publicada={publicada} compartidos={metricas?.compartidos || 0} />
   ) : (
     <section class="pagina-cabeza">
       <h1 class="pagina-titulo">No encontramos esa ficha en tu cuenta</h1>

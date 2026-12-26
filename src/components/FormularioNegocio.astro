@@ -229,7 +229,7 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
     {esAlta ? (
       <span class="campo__ayuda">Gratis y sin tarjeta de crédito. Tu ficha se publica al instante.</span>
     ) : (
-      <a class="enlace" href={`/negocio/${n?.slug}/`} target="_blank" rel="noopener">Ver mi ficha pública</a>
+      <a class="enlace" href={`/${n?.slug}/`} target="_blank" rel="noopener">Ver mi ficha pública</a>
     )}
   </div>
 </form>

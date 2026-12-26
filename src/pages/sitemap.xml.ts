@@ -37,7 +37,7 @@ export const GET: APIRoute = async () => {
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...estaticas.map((r) => url(r, hoy, r === '/' ? '1.0' : '0.5')),
     ...categorias.map((c) => url(`/categoria/${c.id}/`, hoy, '0.8')),
-    ...negocios.map((n) => url(`/negocio/${n.slug}/`, n.actualizado, '0.7')),
+    ...negocios.map((n) => url(`/${n.slug}/`, n.actualizado, '0.7')),
     '</urlset>',
     '',
   ].join('\n');

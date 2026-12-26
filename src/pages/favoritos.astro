@@ -81,7 +81,7 @@ import Base from '../layouts/Base.astro';
     if (vacio) vacio.hidden = true;
 
     for (const item of items) {
-      const href = `/negocio/${item.slug}/`;
+      const href = `/${item.slug}/`;
       const card = crear('article', 'tarjeta');
 
       const media = crear('a', 'tarjeta__media');

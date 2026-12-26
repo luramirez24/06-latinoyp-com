@@ -14,7 +14,7 @@ const { negocio: n, enDestacados = false } = Astro.props;
 
 const estado = estadoHorario(parsearHorario(n.horario), !!n.abierto_24h, n.zona_horaria);
 const precio = precioDesde(n.precio_desde);
-const href = `/negocio/${n.slug}/`;
+const href = `/${n.slug}/`;
 const vigente = !!n.destacado_hasta && new Date(n.destacado_hasta).getTime() > Date.now();
 const esDestacado = enDestacados || vigente;
 const numMillas = n.distancia_mi != null && Number.isFinite(n.distancia_mi)

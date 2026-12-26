@@ -5,7 +5,7 @@ import { limitar } from '../../lib/limites';
 import { registrarClic } from '../../lib/negocios';
 import { hashIp } from '../../lib/sesion';
 
-const TIPOS = new Set(['whatsapp', 'telefono', 'sms', 'como_llegar']);
+const TIPOS = new Set(['whatsapp', 'telefono', 'sms', 'como_llegar', 'compartir']);
 
 /**
  * Registro ligero de clics de contacto (sendBeacon desde la ficha).

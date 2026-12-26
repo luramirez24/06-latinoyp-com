@@ -1255,3 +1255,26 @@ body.panel-body main.panel-main {
 }
 .pe-calidad__lista a:hover { background: rgb(255 255 255 / 0.88); }
 .pe-calidad__marca { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+
+/* Resumen del panel: 4 KPIs (2×2 en móvil, 4 columnas en escritorio) */
+.pd-resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pd-kpi { border-left: 0; border-top: 1px solid rgb(251 244 234 / 0.14); }
+.pd-kpi:nth-child(even) { border-left: 1px solid rgb(251 244 234 / 0.14); }
+.pd-kpi:nth-child(-n + 2) { border-top: 0; }
+@media (min-width: 640px) {
+  .pd-resumen { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pd-kpi { border-top: 0; border-left: 1px solid rgb(251 244 234 / 0.14); }
+  .pd-kpi:first-child { border-left: 0; }
+}
+
+/* Kit para compartir del dueño */
+.pe-compartir__qr { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.pe-compartir__qr-img { width: 104px; height: 104px; flex: none; padding: 6px; border: 1px solid var(--linea); border-radius: 14px; background: #fffdf9; }
+.pe-compartir__qr-txt { min-width: 0; }
+.pe-compartir__metric { font-size: 0.86rem; color: var(--tinta-2); margin-bottom: 4px; }
+.pe-compartir__metric strong { font-family: var(--mono); font-size: 1.2rem; font-weight: 700; letter-spacing: -0.03em; color: var(--tinta); }
+.pe-compartir__acciones { display: grid; gap: 6px; margin-top: 12px; }
+.pe-compartir__acciones .boton { width: 100%; min-height: 44px; padding: 8px 10px; white-space: normal; }
+@media (min-width: 960px) {
+  .pe-side { position: static; }
+}

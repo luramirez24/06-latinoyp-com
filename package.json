@@ -17,7 +17,9 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.10",
-    "astro": "7.4.14"
+    "astro": "7.4.14",
+    "qrcode-generator": "^2.0.4",
+    "workers-og": "^0.0.27"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

@@ -45,9 +45,10 @@ const CAMPOS = `n.*, c.nombre AS categoria_nombre`;
 const JOIN = `FROM negocios n JOIN categorias c ON c.id = n.categoria_id`;
 
 const RESERVADOS = new Set([
-  'buscar', 'categoria', 'negocio', 'negocios', 'crear-ficha', 'entrar', 'salir', 'mi-negocio',
+  'buscar', 'categoria', 'categorias', 'negocio', 'negocios', 'crear-ficha', 'entrar', 'salir', 'mi-negocio',
   'favoritos', 'admin', 'api', 'media', 'terminos', 'aviso-de-privacidad', 'politica-de-reembolsos',
   'para-negocios', 'apoya', 'sitemap.xml', 'robots.txt', '404', 'inicio', 'assets', 'fuentes', 'marca',
+  'qr', 'kit', 'og',
 ]);
 
 /* ------------------------------------------------------------------ */
@@ -520,6 +521,7 @@ const COLUMNA_CLIC: Record<string, string> = {
   telefono: 'clics_telefono',
   sms: 'clics_sms',
   como_llegar: 'clics_como_llegar',
+  compartir: 'compartidos',
 };
 
 export async function registrarVista(db: D1, negocio: Pick<Negocio, 'id' | 'zona_horaria'>) {
@@ -557,6 +559,7 @@ type MetricasResumen = {
   clics_telefono: number;
   clics_sms: number;
   clics_como_llegar: number;
+  compartidos: number;
 };
 
 export async function resumenMetricas(db: D1, negocioId: string, zona: string, dias = 30): Promise<MetricasResumen> {
@@ -567,7 +570,8 @@ export async function resumenMetricas(db: D1, negocioId: string, zona: string, d
               COALESCE(SUM(clics_whatsapp), 0) AS clics_whatsapp,
               COALESCE(SUM(clics_telefono), 0) AS clics_telefono,
               COALESCE(SUM(clics_sms), 0) AS clics_sms,
-              COALESCE(SUM(clics_como_llegar), 0) AS clics_como_llegar
+              COALESCE(SUM(clics_como_llegar), 0) AS clics_como_llegar,
+              COALESCE(SUM(compartidos), 0) AS compartidos
          FROM negocio_metricas WHERE negocio_id = ? AND dia >= ?`
     )
     .bind(negocioId, desde)
@@ -578,6 +582,7 @@ export async function resumenMetricas(db: D1, negocioId: string, zona: string, d
     clics_telefono: fila?.clics_telefono || 0,
     clics_sms: fila?.clics_sms || 0,
     clics_como_llegar: fila?.clics_como_llegar || 0,
+    compartidos: fila?.compartidos || 0,
   };
 }
 
