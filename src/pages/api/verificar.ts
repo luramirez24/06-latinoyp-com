@@ -5,6 +5,7 @@ import { ipDe, json, leerJson, texto } from '../../lib/http';
 import { limitar } from '../../lib/limites';
 import { correoValido, hmacHex, iguales, normalizarCorreo } from '../../lib/seguridad';
 import { crearSesion, esCorreoAdmin, hashIp } from '../../lib/sesion';
+import { destinoTrasEntrar } from '../../lib/redireccion';
 import type { Usuario } from '../../lib/tipos';
 
 type Cuerpo = {
@@ -14,6 +15,7 @@ type Cuerpo = {
   nombre?: string;
   empresa?: string;
   ts?: number | string;
+  next?: string;
 };
 
 const MAX_INTENTOS = 5;
@@ -102,6 +104,6 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
 
   return json({
     ok: true,
-    siguiente: proposito === 'alta' ? '/crear-ficha/negocio' : '/mi-negocio',
+    siguiente: proposito === 'alta' ? '/crear-ficha/negocio' : destinoTrasEntrar(env, usuario, cuerpo.next),
   });
 };

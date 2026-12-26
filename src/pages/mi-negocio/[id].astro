@@ -4,13 +4,15 @@ import PanelNegocio from '../../components/PanelNegocio.astro';
 import { entorno } from '../../lib/entorno';
 import { listarCategorias, negocioDePropietario, resumenMetricas } from '../../lib/negocios';
 import { usuarioDemoLocal } from '../../lib/sesion';
+import { urlEntrar } from '../../lib/redireccion';
 
 const env = entorno();
 const db = env?.LATINOYP_DB || null;
-if (!db) return Astro.redirect('/entrar', 303);
+const volver = urlEntrar(Astro.url.pathname + Astro.url.search);
+if (!db) return Astro.redirect(volver, 303);
 
 const usuario = await usuarioDemoLocal(db, Astro.cookies);
-if (!usuario) return Astro.redirect('/entrar', 303);
+if (!usuario) return Astro.redirect(volver, 303);
 
 const { id = '' } = Astro.params;
 const negocio = await negocioDePropietario(db, id, usuario.id);

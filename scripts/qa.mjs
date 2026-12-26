@@ -464,6 +464,34 @@ console.log('\n5) Enlace mágico y sesión');
   revisar('Sin sesión, /mi-negocio en local entra como dueño demo', despues.estado === 200 && despues.texto.includes('Mis negocios'));
   const anonimo = await pedir('/api/negocios/actualizar', { metodo: 'POST', json: { id: negocioId } });
   revisar('API de edición sin sesión → 401', anonimo.estado === 401);
+
+  // Acceso de administrador: el enlace mágico respeta `next` y /entrar manda a /admin por defecto.
+  const enlaceAdmin = await pedir('/api/entrar/enlace', {
+    metodo: 'POST',
+    json: { correo: 'demo@latinoyp.com', empresa: '', ts: sello, next: '/admin/negocios?estado=activo' },
+  });
+  const urlAdmin = String(enlaceAdmin.datos?.devEnlace || '');
+  revisar('Enlace mágico admin conserva next', enlaceAdmin.estado === 200 && urlAdmin.includes('next=%2Fadmin%2Fnegocios%3Festado%3Dactivo'));
+  const tokenAdmin = new URL(urlAdmin).searchParams.get('token') || '';
+  const paginaAdmin = await pedir(`/entrar/enlace?token=${tokenAdmin}&next=%2Fadmin%2Fnegocios%3Festado%3Dactivo`);
+  revisar('Página de enlace admin conserva next', paginaAdmin.estado === 200 && paginaAdmin.texto.includes('name="next" value="/admin/negocios?estado=activo"'));
+  const sesionAdminMagica = new Sesion();
+  const entrarAdmin = await pedir('/api/entrar/magia', {
+    metodo: 'POST',
+    form: { token: tokenAdmin, next: '/admin/negocios?estado=activo', empresa: '' },
+    sesion: sesionAdminMagica,
+  });
+  revisar('Enlace mágico admin con next → /admin/negocios?estado=activo', entrarAdmin.estado === 303 && entrarAdmin.ubicacion === '/admin/negocios?estado=activo');
+  const adminConSesion = await pedir('/admin/negocios?estado=activo', { sesion: sesionAdminMagica });
+  revisar('Sesión mágica admin entra directo a Negocios', adminConSesion.estado === 200 && adminConSesion.texto.includes('Negocios'));
+  const entrarAdminOtraVez = await pedir('/entrar', { sesion: sesionAdminMagica });
+  revisar('/entrar con sesión admin → /admin', entrarAdminOtraVez.estado === 303 && entrarAdminOtraVez.ubicacion === '/admin');
+  const entrarAdminNext = await pedir('/entrar?next=%2Fadmin%2Fusuarios', { sesion: sesionAdminMagica });
+  revisar('/entrar admin respeta next interno', entrarAdminNext.estado === 303 && entrarAdminNext.ubicacion === '/admin/usuarios');
+  const entrarAdminExterno = await pedir('/entrar?next=//evil.com', { sesion: sesionAdminMagica });
+  revisar('/entrar admin ignora next externo', entrarAdminExterno.estado === 303 && entrarAdminExterno.ubicacion === '/admin');
+  const paginaAdminAnon = await pedir('/entrar?next=%2Fadmin%2Fmoderacion');
+  revisar('Página /entrar con next de admin muestra encabezado de administración', paginaAdminAnon.estado === 200 && paginaAdminAnon.texto.includes('Entra a Administración general') && paginaAdminAnon.texto.includes('name="next" value="/admin/moderacion"'));
 }
 
 console.log('\n6) Límite de códigos por correo');

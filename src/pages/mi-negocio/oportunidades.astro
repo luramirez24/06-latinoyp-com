@@ -5,14 +5,16 @@ import { TEXTO_INVITACION } from '../../data/siteConfig';
 import { entorno } from '../../lib/entorno';
 import { negociosDePropietario, oportunidadesDeZona, type Oportunidad } from '../../lib/negocios';
 import { usuarioDemoLocal } from '../../lib/sesion';
+import { urlEntrar } from '../../lib/redireccion';
 import type { Negocio } from '../../lib/tipos';
 
 const env = entorno();
 const db = env?.LATINOYP_DB || null;
-if (!db) return Astro.redirect('/entrar', 303);
+const volver = urlEntrar(Astro.url.pathname + Astro.url.search);
+if (!db) return Astro.redirect(volver, 303);
 
 const usuario = await usuarioDemoLocal(db, Astro.cookies);
-if (!usuario) return Astro.redirect('/entrar', 303);
+if (!usuario) return Astro.redirect(volver, 303);
 
 const diasParam = Number(Astro.url.searchParams.get('dias'));
 const dias = [7, 30, 90].includes(diasParam) ? diasParam : 30;

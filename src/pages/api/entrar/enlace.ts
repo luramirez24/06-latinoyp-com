@@ -7,8 +7,9 @@ import { ipDe, json, leerJson, texto } from '../../../lib/http';
 import { limitar } from '../../../lib/limites';
 import { aleatorio, correoValido, hmacHex, normalizarCorreo } from '../../../lib/seguridad';
 import { hashIp } from '../../../lib/sesion';
+import { rutaInternaSegura } from '../../../lib/redireccion';
 
-type Cuerpo = { correo?: string; empresa?: string; ts?: number | string };
+type Cuerpo = { correo?: string; empresa?: string; ts?: number | string; next?: string };
 
 /**
  * Solicita un enlace mágico de un solo uso para entrar al panel (30 minutos).
@@ -60,7 +61,8 @@ export const POST: APIRoute = async ({ request }) => {
     .bind(id, correo, hash, expira, ahora.toISOString(), ipHash)
     .run();
 
-  const enlace = `${urlSitio(env)}/entrar/enlace?token=${token}`;
+  const siguiente = rutaInternaSegura(cuerpo.next);
+  const enlace = `${urlSitio(env)}/entrar/enlace?token=${token}${siguiente ? `&next=${encodeURIComponent(siguiente)}` : ''}`;
   const resultado = await enviarTransaccional(env, db, {
     tipo: 'magico',
     para: correo,

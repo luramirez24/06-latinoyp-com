@@ -6,14 +6,16 @@ import { SITIO } from '../../data/siteConfig';
 import { entorno } from '../../lib/entorno';
 import { obtenerNegocioPorSlug } from '../../lib/negocios';
 import { usuarioActual } from '../../lib/sesion';
+import { urlEntrar } from '../../lib/redireccion';
 import type { Negocio } from '../../lib/tipos';
 
 const env = entorno();
 const db = env?.LATINOYP_DB || null;
-if (!db) return Astro.redirect('/entrar', 303);
+const volver = urlEntrar(Astro.url.pathname + Astro.url.search);
+if (!db) return Astro.redirect(volver, 303);
 
 const usuario = await usuarioActual(db, Astro.cookies).catch(() => null);
-if (!usuario) return Astro.redirect('/entrar', 303);
+if (!usuario) return Astro.redirect(volver, 303);
 
 const slug = (Astro.url.searchParams.get('n') || '').trim();
 let negocio: Negocio | null = null;

@@ -106,7 +106,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `/og/[slug].png` · `/kit/[slug]/historia.png` · `/qr/[slug].svg` | Tarjeta Open Graph 1200×630, historia vertical 1080×1920 y QR descargable por negocio |
 | `/admin` · `/admin/negocios` · `/admin/moderacion` · `/admin/usuarios` · `/admin/demanda` | Administración general (solo rol admin o `ADMIN_EMAILS`): pulso, negocios, moderación de reportes, usuarios y demanda |
 | `/crear-ficha` → `/crear-ficha/negocio` → `/crear-ficha/listo` | Alta en 3 pasos: código de 6 dígitos al correo → formulario → publicación inmediata + confirmación |
-| `/entrar` · `/entrar/enlace` | Acceso por enlace mágico (30 min, un solo uso), código de 6 dígitos o correo + contraseña si se definió en Mi cuenta |
+| `/entrar` · `/entrar/enlace` | Acceso por enlace mágico (30 min, un solo uso), código de 6 dígitos o correo + contraseña si se definió en Mi cuenta. Conserva `next` (también dentro del enlace del correo) y, sin `next`, manda a administradores a `/admin` y a dueños a `/mi-negocio`; con sesión activa redirige al destino que corresponde |
 | `/mi-negocio` · `/mi-negocio/oportunidades` · `/mi-negocio/nuevo` · `/mi-negocio/cuenta` · `/mi-negocio/[id]` | Panel de control con shell propio: listado horizontal con estadísticas y acciones (editar, ver ficha, boost, pausar); oportunidades en pantalla propia con CTA; alta dentro del panel; datos del administrador y contraseña opcional; edición simple + boost |
 | `/favoritos` | Guardados en `localStorage` del dispositivo |
 | `/para-negocios` · `/apoya` | Planes ($0 / Solidario desde $3 / Destacados $29) y transparencia del apoyo voluntario |
@@ -123,10 +123,10 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `GET /api/geo/cerca?lat=&lon=` | ZIP más cercano a la geolocalización del navegador (caja + haversine) |
 | `POST /api/ubicacion` | Guarda `{zip}` o `{lat, lon}` en la cookie `lyp_ubi` (180 días) |
 | `POST /api/codigo` | Envía código de 6 dígitos (Resend). Propósitos: `alta`, `entrar`. Honeypot + trampa de tiempo + límites (20/h IP, 5/15 min correo) |
-| `POST /api/verificar` | Verifica código (máx. 5 intentos), crea sesión; `siguiente` = `/crear-ficha/negocio` o `/mi-negocio` |
-| `POST /api/entrar/enlace` | Envía enlace mágico (Resend). Respuesta genérica; límites 15/h IP, 4/15 min correo |
-| `POST /api/entrar/magia` | Consume el token (form POST desde botón; un solo uso) → sesión → `/mi-negocio` |
-| `POST /api/entrar/password` | Acceso opcional con correo y contraseña (PBKDF2-SHA256) si la cuenta la definió; límite por IP y correo |
+| `POST /api/verificar` | Verifica código (máx. 5 intentos), crea sesión; `siguiente` = `/crear-ficha/negocio` (alta) o `next` seguro / `/admin` para admin / `/mi-negocio` para dueño |
+| `POST /api/entrar/enlace` | Envía enlace mágico (Resend) conservando `next` seguro en el enlace. Respuesta genérica; límites 15/h IP, 4/15 min correo |
+| `POST /api/entrar/magia` | Consume el token (form POST desde botón; un solo uso) → sesión → `next` seguro / `/admin` (admin) / `/mi-negocio` (dueño) |
+| `POST /api/entrar/password` | Acceso opcional con correo y contraseña (PBKDF2-SHA256) si la cuenta la definió; devuelve `siguiente` con la misma regla de `next`/rol; límite por IP y correo |
 | `POST /api/cuenta` | Guarda nombre, correo, teléfono, dirección personal, género (hombre/mujer) y contraseña opcional del administrador |
 | `POST /api/salir` | Cierra sesión |
 | `POST /api/reportar` | Reporte público de una ficha (datos incorrectos, cerrado, spam, otro); anti-spam y límite por IP |

@@ -1,11 +1,11 @@
 # Estado del proyecto · LatinoYP.com
 
-Actualizado el 24 de diciembre de 2026 tras la auditoría de cierre de Fase 1.
+Actualizado el 26 de diciembre de 2026 tras el acceso con redirección por rol y Admin MVP.
 
 ## Resumen
 
 - **Fase 0 y Fase 1 completas y en producción:** https://latinoyp.com (Worker `latinoyp-com`; `www.latinoyp.com` → 301 al apex). Cloudflare–Git despliega automáticamente desde `main`.
-- **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **142 pruebas aprobadas, 0 fallas**; QA visual en **26 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
+- **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **150 pruebas aprobadas, 0 fallas**; QA visual en **27 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
 - **D1 remota `latinoyp_db`** (`084ff44f-6d83-4541-a9e7-0ddb20b4b86f`): 40,977 ZIP, 5 categorías, 0 negocios reales, 1 admin (`applogmx@gmail.com`). Migraciones aplicadas en local y remota: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos, `0007` admin/moderación.
 - **R2 `latinoyp-publico`** operativo; imágenes por `https://latinoyp.com/media/…` (opcional `MEDIA_URL` con dominio propio).
 - **Secretos del Worker:** `APP_SECRET`, `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. **Vars:** `CONTACT_EMAIL=soporte@latinoyp.com`, `ADMIN_EMAILS=applogmx@gmail.com`, `RESEND_FROM`, `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL`, `PUBLIC_GA4_ID`, `PUBLIC_ADS_ID`.
@@ -21,7 +21,7 @@ Actualizado el 24 de diciembre de 2026 tras la auditoría de cierre de Fase 1.
 
 ## Panel del dueño
 
-- **Shell propio (`BasePanel.astro`):** sin cabecera ni pie públicos. Barra espresso con logo → `/mi-negocio`, «Oportunidades», «Ver sitio público» (`_blank`), «Cuenta» y «Salir».
+- **Shell propio (`BasePanel.astro`):** sin cabecera ni pie públicos. Barra espresso con logo → `/mi-negocio`, «Oportunidades», «Admin» (solo administradores), «Ver sitio público» (`_blank`), «Cuenta» y «Salir».
 - **Inicio (`/mi-negocio`):** resumen de cuenta (negocios, visitas, contactos y compartidos de 30 días) y listado horizontal por negocio con nombre, categoría, estado, 4 métricas de 30 días, **Calidad** (porcentaje, color, barra y tooltip de faltantes) y acciones con tooltip: **Editar**, **Ver ficha** (`_blank`), **Boost** («Muy pronto») y **Pausar/Reactivar**.
 - **Oportunidades (`/mi-negocio/oportunidades`):** pantalla propia con búsquedas sin resultados agregadas por las zonas de los negocios (7/30/90 días) y CTA para **Agregar negocio** o **Compartir con un negocio conocido** por WhatsApp (`_blank`).
 - **Alta desde el panel (`/mi-negocio/nuevo`):** mismo shell; al publicar regresa a `/mi-negocio/[id]?publicada=1`.
@@ -32,7 +32,7 @@ Actualizado el 24 de diciembre de 2026 tras la auditoría de cierre de Fase 1.
 
 ## Administración general (Admin MVP)
 
-- **Acceso:** `/admin` solo para rol `admin` o correos en `ADMIN_EMAILS`; dueños normales son redirigidos a `/mi-negocio`. En local el dueño demo tiene rol admin para revisión.
+- **Acceso:** `/admin` solo para rol `admin` o correos en `ADMIN_EMAILS`; sin sesión redirige a `/entrar?next=/admin…` y regresa a la pantalla pedida tras entrar; dueños normales son redirigidos a `/mi-negocio`. Al iniciar sesión, el administrador va directo a `/admin` (sin pasar por `/mi-negocio`), tanto con enlace mágico como con código o contraseña; visitar `/entrar` con sesión admin ya activa redirige a `/admin`. El panel del dueño muestra el botón «Admin» solo a administradores. En local el dueño demo tiene rol admin para revisión.
 - **Pulso:** KPI de negocios activos/totales, vistas, contactos y compartidos de 30 días; últimas fichas, pendientes (reportes, demanda, usuarios, Stripe) y bitácora de acciones recientes.
 - **Negocios:** búsqueda y filtros por estado/categoría; ficha pública, calidad, dueño, pausar/reactivar/retirar y Destacar 30 días o quitar Destacado.
 - **Moderación:** reportes públicos enviados desde la ficha (datos incorrectos, cerrado, spam, otro); pestañas pendientes/resueltos/descartados; acciones para pausar/retirar la ficha, resolver, descartar o reabrir el reporte.

@@ -3,6 +3,9 @@ import '../styles/global.css';
 import '../styles/hibrido.css';
 import Icono from '../components/Icono.astro';
 import { SITIO } from '../data/siteConfig';
+import { entorno } from '../lib/entorno';
+import { esAdminGeneral } from '../lib/admin';
+import { usuarioDemoLocal } from '../lib/sesion';
 
 interface Props {
   titulo?: string;
@@ -15,6 +18,11 @@ const {
   descripcion = 'Panel de control para administrar tus negocios en LatinoYP.com.',
   activa,
 } = Astro.props;
+
+const envPanel = entorno();
+const dbPanel = envPanel?.LATINOYP_DB || null;
+const usuarioPanel = dbPanel ? await usuarioDemoLocal(dbPanel, Astro.cookies).catch(() => null) : null;
+const mostrarAdmin = esAdminGeneral(envPanel, usuarioPanel);
 ---
 
 <!doctype html>
@@ -51,6 +59,11 @@ const {
           >
             <Icono nombre="bombilla" tam={17} /> Oportunidades
           </a>
+          {mostrarAdmin && (
+            <a class="pbar-link" href="/admin" title="Ir a Administración general">
+              <Icono nombre="escudo" tam={17} /> Admin
+            </a>
+          )}
           <a class="pbar-link" href="/" target="_blank" rel="noopener">
             <Icono nombre="globo" tam={17} /> Ver sitio público
           </a>

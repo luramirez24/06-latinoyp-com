@@ -6,13 +6,15 @@ import { urlMedia } from '../../lib/media';
 import { calcularCalidad } from '../../lib/calidad';
 import { resumenMetricas, negociosDePropietario } from '../../lib/negocios';
 import { usuarioDemoLocal } from '../../lib/sesion';
+import { urlEntrar } from '../../lib/redireccion';
 
 const env = entorno();
 const db = env?.LATINOYP_DB || null;
-if (!db) return Astro.redirect('/entrar', 303);
+const volver = urlEntrar(Astro.url.pathname + Astro.url.search);
+if (!db) return Astro.redirect(volver, 303);
 
 const usuario = await usuarioDemoLocal(db, Astro.cookies);
-if (!usuario) return Astro.redirect('/entrar', 303);
+if (!usuario) return Astro.redirect(volver, 303);
 
 const negocios = await negociosDePropietario(db, usuario.id);
 const filas = await Promise.all(

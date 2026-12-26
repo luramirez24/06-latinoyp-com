@@ -5,6 +5,7 @@ import { ipDe, json, leerJson, texto } from '../../../lib/http';
 import { limitar } from '../../../lib/limites';
 import { correoValido, hmacHex, normalizarCorreo, verificarPassword } from '../../../lib/seguridad';
 import { crearSesion, hashIp } from '../../../lib/sesion';
+import { destinoTrasEntrar } from '../../../lib/redireccion';
 import type { Usuario } from '../../../lib/tipos';
 
 type Cuerpo = {
@@ -12,6 +13,7 @@ type Cuerpo = {
   password?: string;
   empresa?: string;
   ts?: number | string;
+  next?: string;
 };
 
 /** Acceso opcional con correo y contraseña (solo si la cuenta definió una en Mi cuenta). */
@@ -62,5 +64,5 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
   }
 
   await crearSesion(db, cookies, usuario.id, url.protocol === 'https:');
-  return json({ ok: true, siguiente: '/mi-negocio' });
+  return json({ ok: true, siguiente: destinoTrasEntrar(env, usuario, cuerpo.next) });
 };

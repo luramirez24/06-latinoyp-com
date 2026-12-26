@@ -1,9 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icono from '../../components/Icono.astro';
+import { rutaInternaSegura, urlEntrar } from '../../lib/redireccion';
 
 const token = (Astro.url.searchParams.get('token') || '').trim();
 const valido = /^[a-f0-9]{64}$/i.test(token);
+const next = rutaInternaSegura(Astro.url.searchParams.get('next'));
+const urlNuevo = urlEntrar(next);
 ---
 
 <Base titulo="Entrar a mi panel · LatinoYP.com" descripcion="Confirma tu entrada al panel de LatinoYP.com." noindex={true}>
@@ -18,6 +21,7 @@ const valido = /^[a-f0-9]{64}$/i.test(token);
             </p>
             <form method="post" action="/api/entrar/magia">
               <input type="hidden" name="token" value={token} />
+              <input type="hidden" name="next" value={next ?? ''} />
               <div class="campo-oculto" aria-hidden="true">
                 <label for="m-empresa">Empresa (no llenar)</label>
                 <input id="m-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
@@ -25,7 +29,7 @@ const valido = /^[a-f0-9]{64}$/i.test(token);
               <button class="boton boton--acento boton--ancho" type="submit"><Icono nombre="candado" tam={18} /> Entrar a mi panel</button>
             </form>
             <p class="campo__ayuda" style="margin-top: 14px;">
-              ¿El enlace ya no sirve? <a class="enlace" href="/entrar">Pide uno nuevo aquí</a>.
+              ¿El enlace ya no sirve? <a class="enlace" href={urlNuevo}>Pide uno nuevo aquí</a>.
             </p>
           </>
         ) : (
@@ -34,7 +38,7 @@ const valido = /^[a-f0-9]{64}$/i.test(token);
             <p class="pagina-sub" style="margin-bottom: 16px;">
               El enlace está incompleto o ya venció. Pide uno nuevo desde la página de entrada.
             </p>
-            <a class="boton boton--acento" href="/entrar">Ir a entrar</a>
+            <a class="boton boton--acento" href={urlNuevo}>Ir a entrar</a>
           </>
         )}
       </div>

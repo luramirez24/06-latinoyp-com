@@ -5,12 +5,14 @@ import { TEXTO_INVITACION } from '../../data/siteConfig';
 import { entorno } from '../../lib/entorno';
 import { contarReportesPendientes, esAdminGeneral } from '../../lib/admin';
 import { usuarioDemoLocal } from '../../lib/sesion';
+import { urlEntrar } from '../../lib/redireccion';
 
 const env = entorno();
 const db = env?.LATINOYP_DB || null;
-if (!db) return Astro.redirect('/entrar', 303);
+const volver = urlEntrar(Astro.url.pathname + Astro.url.search);
+if (!db) return Astro.redirect(volver, 303);
 const usuario = await usuarioDemoLocal(db, Astro.cookies);
-if (!usuario) return Astro.redirect('/entrar', 303);
+if (!usuario) return Astro.redirect(volver, 303);
 if (!esAdminGeneral(env, usuario)) return Astro.redirect('/mi-negocio', 303);
 
 const pendientes = await contarReportesPendientes(db);
