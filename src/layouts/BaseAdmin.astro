@@ -7,7 +7,7 @@ import { SITIO } from '../data/siteConfig';
 interface Props {
   titulo?: string;
   descripcion?: string;
-  activa?: 'pulso' | 'negocios' | 'moderacion' | 'usuarios' | 'demanda';
+  activa?: 'pulso' | 'negocios' | 'moderacion' | 'usuarios' | 'demanda' | 'cuenta';
   pendientes?: number;
 }
 
@@ -69,8 +69,14 @@ const enlaces = [
           </a>
         </nav>
 
-        <a class="pbar-link pbar-cuenta" href="/mi-negocio" title="Ir a mi panel de dueño" aria-label="Ir a mi panel de dueño">
-          <Icono nombre="usuario" tam={17} /> <span class="pbar-cuenta-txt">Mi panel</span>
+        <a
+          class:list={['pbar-link pbar-cuenta', activa === 'cuenta' ? 'pbar-link--activo' : '']}
+          href="/admin/cuenta"
+          title="Mi cuenta de administrador"
+          aria-label="Mi cuenta de administrador"
+          aria-current={activa === 'cuenta' ? 'page' : undefined}
+        >
+          <Icono nombre="usuario" tam={17} /> <span class="pbar-cuenta-txt">Cuenta</span>
         </a>
 
         <form class="pbar-salir" method="post" action="/api/salir">

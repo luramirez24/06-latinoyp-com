@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { esHoneypot, esTrampaTiempo } from '../../../lib/antispam';
+import { esAdminGeneral } from '../../../lib/admin';
 import { entorno } from '../../../lib/entorno';
 import { buscarZip } from '../../../lib/geo';
 import { json, leerJson, texto } from '../../../lib/http';
@@ -19,6 +20,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
   const usuario = await usuarioActual(db, cookies);
   if (!usuario) return json({ ok: false, error: 'Tu sesión expiró. Vuelve a entrar.' }, 401);
+  if (esAdminGeneral(env, usuario)) {
+    return json({ ok: false, error: 'La cuenta de administración no publica ni modifica fichas de dueño.' }, 403);
+  }
 
   const cuerpo = await leerJson<Record<string, unknown>>(request);
   if (!cuerpo) return json({ ok: false, error: 'Solicitud inválida.' }, 400);

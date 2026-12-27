@@ -38,7 +38,25 @@ export function inicioPorRol(env: Entorno | null, usuario: UsuarioMinimo): strin
  * si no viene, manda a los administradores a /admin y a los dueños a /mi-negocio.
  */
 export function destinoTrasEntrar(env: Entorno | null, usuario: UsuarioMinimo, next?: unknown): string {
-  return rutaInternaSegura(next) || inicioPorRol(env, usuario);
+  const ruta = rutaInternaSegura(next);
+  if (ruta) {
+    if (esAdminUsuario(env, usuario)) {
+      // La cuenta administradora no usa el panel de dueño (/mi-negocio): su cuenta vive en /admin/cuenta.
+      const esPanelDueno = ruta === '/mi-negocio' || ruta.startsWith('/mi-negocio/') || ruta.startsWith('/mi-negocio?');
+      if (esPanelDueno) {
+        const esCuenta =
+          ruta === '/mi-negocio/cuenta' ||
+          ruta.startsWith('/mi-negocio/cuenta?') ||
+          ruta.startsWith('/mi-negocio/cuenta#');
+        return esCuenta ? '/admin/cuenta' : '/admin';
+      }
+      return ruta;
+    }
+    // Un dueño normal no tiene acceso a Administración general.
+    if (ruta === '/admin' || ruta.startsWith('/admin/') || ruta.startsWith('/admin?')) return '/mi-negocio';
+    return ruta;
+  }
+  return inicioPorRol(env, usuario);
 }
 
 /** URL de /entrar conservando la ruta de origen y, si aplica, un código de error. */

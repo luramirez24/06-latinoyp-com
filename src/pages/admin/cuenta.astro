@@ -1,0 +1,37 @@
+---
+import BaseAdmin from '../../layouts/BaseAdmin.astro';
+import CuentaContenido from '../../components/CuentaContenido.astro';
+import { contarReportesPendientes, esAdminGeneral } from '../../lib/admin';
+import { entorno } from '../../lib/entorno';
+import { usuarioDemoLocal } from '../../lib/sesion';
+import { urlEntrar } from '../../lib/redireccion';
+
+const env = entorno();
+const db = env?.LATINOYP_DB || null;
+const volver = urlEntrar(Astro.url.pathname + Astro.url.search);
+if (!db) return Astro.redirect(volver, 303);
+
+const usuario = await usuarioDemoLocal(db, Astro.cookies);
+if (!usuario) return Astro.redirect(volver, 303);
+if (!esAdminGeneral(env, usuario)) return Astro.redirect('/mi-negocio', 303);
+
+const pendientes = await contarReportesPendientes(db);
+const guardado = Astro.url.searchParams.get('guardado') === '1';
+const passwordGuardado = Astro.url.searchParams.get('password') === '1';
+---
+
+<BaseAdmin
+  titulo="Mi cuenta · Administración · LatinoYP.com"
+  descripcion="Datos personales y contraseña de la cuenta administradora de LatinoYP.com."
+  activa="cuenta"
+  pendientes={pendientes}
+>
+  <CuentaContenido
+    usuario={usuario}
+    guardado={guardado}
+    passwordGuardado={passwordGuardado}
+    baseUrl="/admin/cuenta"
+    volverHref="/admin"
+    volverTexto="Volver al pulso"
+  />
+</BaseAdmin>

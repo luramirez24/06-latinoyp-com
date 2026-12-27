@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { esHoneypot, esTrampaTiempo } from '../../../lib/antispam';
 import { enviarTransaccional, mensajeBienvenida } from '../../../lib/correo';
 import { urlSitio } from '../../../data/siteConfig';
+import { esAdminGeneral } from '../../../lib/admin';
 import { entorno, secretoApp } from '../../../lib/entorno';
 import { buscarZip } from '../../../lib/geo';
 import { ipDe, json, leerJson, texto } from '../../../lib/http';
@@ -25,6 +26,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
   const usuario = await usuarioActual(db, cookies);
   if (!usuario) return json({ ok: false, error: 'Tu sesión expiró. Vuelve a verificar tu correo.' }, 401);
+  if (esAdminGeneral(env, usuario)) {
+    return json({ ok: false, error: 'La cuenta de administración no publica ni modifica fichas de dueño.' }, 403);
+  }
 
   const cuerpo = await leerJson<Record<string, unknown>>(request);
   if (!cuerpo) return json({ ok: false, error: 'Solicitud inválida.' }, 400);

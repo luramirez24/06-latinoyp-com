@@ -206,6 +206,7 @@ const PAGINAS = [
   { nombre: 'admin-moderacion', ruta: '/admin/moderacion', sesion: true, capturas: [390, 1440] },
   { nombre: 'admin-usuarios', ruta: '/admin/usuarios', sesion: true, capturas: [390, 1440] },
   { nombre: 'admin-demanda', ruta: '/admin/demanda', sesion: true, capturas: [390, 1440] },
+  { nombre: 'admin-cuenta', ruta: '/admin/cuenta', sesion: true, capturas: [390, 1440] },
 ];
 const ANCHOS = [320, 360, 390, 430, 768, 1024, 1440];
 

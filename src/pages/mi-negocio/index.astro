@@ -6,6 +6,7 @@ import { urlMedia } from '../../lib/media';
 import { calcularCalidad } from '../../lib/calidad';
 import { resumenMetricas, negociosDePropietario } from '../../lib/negocios';
 import { saldoImpulsos } from '../../lib/impulsos';
+import { esAdminGeneral } from '../../lib/admin';
 import { usuarioDemoLocal } from '../../lib/sesion';
 import { urlEntrar } from '../../lib/redireccion';
 
@@ -16,6 +17,7 @@ if (!db) return Astro.redirect(volver, 303);
 
 const usuario = await usuarioDemoLocal(db, Astro.cookies);
 if (!usuario) return Astro.redirect(volver, 303);
+if (!import.meta.env.DEV && esAdminGeneral(env, usuario)) return Astro.redirect('/admin', 303);
 
 const stripeActivo = Boolean(env?.STRIPE_SECRET_KEY);
 const saldo = await saldoImpulsos(db, usuario.id);

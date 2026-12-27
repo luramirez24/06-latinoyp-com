@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { esAdminGeneral } from '../../../lib/admin';
 import { entorno } from '../../../lib/entorno';
 import { json } from '../../../lib/http';
 import { limitar } from '../../../lib/limites';
@@ -17,6 +18,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
   const usuario = await usuarioActual(db, cookies);
   if (!usuario) return json({ ok: false, error: 'Tu sesión expiró. Vuelve a entrar.' }, 401);
+  if (esAdminGeneral(env, usuario)) {
+    return json({ ok: false, error: 'La cuenta de administración no publica ni modifica fichas de dueño.' }, 403);
+  }
 
   const permitido = await limitar(db, `u:${usuario.id}`, 'media', 40, 60);
   if (!permitido) return json({ ok: false, error: 'Demasiadas subidas seguidas. Espera unos minutos.' }, 429);

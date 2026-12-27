@@ -3,6 +3,7 @@ import BasePanel from '../../layouts/BasePanel.astro';
 import PanelNegocio from '../../components/PanelNegocio.astro';
 import { entorno } from '../../lib/entorno';
 import { listarCategorias, negocioDePropietario, negociosDePropietario, resumenMetricas } from '../../lib/negocios';
+import { esAdminGeneral } from '../../lib/admin';
 import { saldoImpulsos as obtenerSaldoImpulsos } from '../../lib/impulsos';
 import { usuarioDemoLocal } from '../../lib/sesion';
 import { urlEntrar } from '../../lib/redireccion';
@@ -14,6 +15,7 @@ if (!db) return Astro.redirect(volver, 303);
 
 const usuario = await usuarioDemoLocal(db, Astro.cookies);
 if (!usuario) return Astro.redirect(volver, 303);
+if (!import.meta.env.DEV && esAdminGeneral(env, usuario)) return Astro.redirect('/admin', 303);
 
 const { id = '' } = Astro.params;
 const negocio = await negocioDePropietario(db, id, usuario.id);

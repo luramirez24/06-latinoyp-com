@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { esAdminGeneral } from '../../../../lib/admin';
 import { entorno } from '../../../../lib/entorno';
 import { json, leerJson, texto } from '../../../../lib/http';
 import { eliminarArchivo } from '../../../../lib/media';
@@ -13,6 +14,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
   const usuario = await usuarioActual(db, cookies);
   if (!usuario) return json({ ok: false, error: 'Tu sesión expiró. Vuelve a entrar.' }, 401);
+  if (esAdminGeneral(env, usuario)) {
+    return json({ ok: false, error: 'La cuenta de administración no publica ni modifica fichas de dueño.' }, 403);
+  }
 
   const cuerpo = await leerJson<{ id?: string; clave?: string }>(request);
   const id = texto(cuerpo?.id, 60);
