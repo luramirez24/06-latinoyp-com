@@ -219,12 +219,17 @@ Cada evento se empuja a `dataLayer` como `{ event: '<nombre>', pagina, ...parame
 
 En GTM Dashboards → variables: crear Data Layer Variables `pagina`, `origen`, `servicio`, `negocio`,
 `formulario`, `plan`, `zip`, `proposito`; usar la variable integrada `{{Event}}` para el nombre del
-evento. Crear una etiqueta **Google (GA4)** con el ID de medición y un trigger *Initialization / All
-Pages*; una etiqueta **GA4 Event** con nombre `{{Event}}` y los parámetros de arriba, disparada por
-un trigger *Custom Event* con el nombre del evento (o una expresión regular con todos los eventos).
-Para Google Ads, crear las etiquetas de conversión con los eventos clave (`whatsapp_click`,
-`form_submit`, `checkout_iniciado`). El contenedor por sí solo no mide hasta configurar esas etiquetas.
-Al activar la medición se actualizó el aviso de privacidad (cookies `_ga`, `_ga_*`, `_gcl_au`).
+evento. La propiedad GA4 **`G-9DCHJQ383N`** ya está conectada dentro de `GTM-P443GR8Z` y se verificó
+en producción el envío de `page_view`. Para medir **clics en la donación Solidario**, crear en GTM:
+variable `plan` (Data Layer Variable v2 → `plan`), trigger *Custom Event* `checkout_iniciado` con
+condición `plan` igual a `solidario`, y una etiqueta **GA4 Event** con Measurement ID
+`G-9DCHJQ383N`, nombre de evento `donacion_click` (o `checkout_iniciado`) y parámetros `plan`,
+`negocio` y `pagina`. El sitio ya empuja `checkout_iniciado` con `plan=solidario` al hacer clic en
+Solidario desde `/apoya`, `/para-negocios`, el panel y la pantalla de ficha publicada. Para Google Ads,
+crear las etiquetas de conversión con los eventos clave (`whatsapp_click`, `form_submit`,
+`checkout_iniciado`/`donacion_click`). El contenedor por sí solo no mide eventos personalizados hasta
+crear esas etiquetas. Al activar la medición se actualizó el aviso de privacidad (cookies `_ga`,
+`_ga_*`, `_gcl_au`).
 
 ## Variables y secretos
 
