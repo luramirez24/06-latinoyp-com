@@ -36,7 +36,7 @@ horaria, términos legales).
 
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
 - **Fase 1 (MVP público + alta de fichas + panel del dueño + Admin MVP):** completa, **en producción** en
-  https://latinoyp.com (`astro check` 0/0/0, build limpio, **163 pruebas HTTP** en local, 27 pantallas ×
+  https://latinoyp.com (`astro check` 0/0/0, build limpio, **172 pruebas HTTP** en local, 27 pantallas ×
   7 anchos sin desbordes; Resend, R2, enlace mágico y Stripe live verificados). Incluye panel de control
   con shell propio, oportunidades, Mi cuenta con contraseña opcional, calidad de ficha, kit para compartir
   con URL corta/OG/QR/historia y administración general (`/admin`) con moderación de reportes.
@@ -88,7 +88,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `npm run db:local` | Aplica migraciones a la D1 local |
 | `npm run zips` | Importa ZIPs a D1 local (`node scripts/importar-zips.mjs --local`; `--remote` para producción) |
 | `npm run seed:local` | Carga los datos demo en la D1 local |
-| `npm run qa` | 163 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites) |
+| `npm run qa` | 172 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites) |
 | `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
 | `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
 | `node scripts/generar-marca.mjs` | Regenera favicon, isotipos PNG y `og.png` con Chrome headless |
@@ -108,7 +108,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `/og/[slug].png` · `/kit/[slug]/historia.png` · `/qr/[slug].svg` | Tarjeta Open Graph 1200×630, historia vertical 1080×1920 y QR descargable por negocio |
 | `/admin` · `/admin/negocios` · `/admin/moderacion` · `/admin/usuarios` · `/admin/demanda` | Administración general (solo rol admin o `ADMIN_EMAILS`): pulso, negocios, moderación de reportes, usuarios y demanda |
 | `/crear-ficha` → `/crear-ficha/negocio` → `/crear-ficha/listo` | Alta en 3 pasos: código de 6 dígitos al correo → formulario → publicación inmediata + confirmación |
-| `/entrar` · `/entrar/enlace` | Acceso por enlace mágico (30 min, un solo uso), código de 6 dígitos o correo + contraseña si se definió en Mi cuenta. Conserva `next` (también dentro del enlace del correo) y, sin `next`, manda a administradores a `/admin` y a dueños a `/mi-negocio`; con sesión activa redirige al destino que corresponde |
+| `/entrar` · `/entrar/enlace` | Acceso en dos pasos: primero solo el correo; si no existe, lleva a `/crear-ficha/?correo=…&nueva=1` con el correo prefiltrado; si existe, muestra las 3 opciones (enlace mágico, código de 6 dígitos o contraseña si ya se definió) sin volver a pedir el correo. Conserva `next` (también dentro del enlace del correo) y, sin `next`, manda a administradores a `/admin` y a dueños a `/mi-negocio`; con sesión activa redirige al destino que corresponde |
 | `/mi-negocio` · `/mi-negocio/oportunidades` · `/mi-negocio/nuevo` · `/mi-negocio/cuenta` · `/mi-negocio/[id]` | Panel de control con shell propio: listado horizontal con estadísticas, sello Impulsado y acciones (editar, ver ficha en URL corta, Boost funcional, pausar); oportunidades en pantalla propia; alta dentro del panel; cuenta y contraseña opcional; Boost con Solidario, Destacado e Impulsos (billetera, compra, aplicar a una o todas las fichas y portal de pagos) |
 | `/favoritos` | Guardados en `localStorage` del dispositivo |
 | `/para-negocios` · `/apoya` | Planes ($0 / Solidario desde $3 / Destacados $29) y transparencia del apoyo voluntario |
@@ -124,6 +124,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `GET /api/geo/zip?zip=` | Valida el ZIP contra `zips` → ciudad, estado, zona horaria |
 | `GET /api/geo/cerca?lat=&lon=` | ZIP más cercano a la geolocalización del navegador (caja + haversine) |
 | `POST /api/ubicacion` | Guarda `{zip}` o `{lat, lon}` en la cookie `lyp_ubi` (180 días) |
+| `POST /api/entrar/identificar` | Paso 1 de `/entrar`: valida el correo (honeypot, trampa de tiempo y límites por IP/correo) y responde `existe:false` o `existe:true` + `tiene_password` para mostrar las opciones sin volver a pedir el correo |
 | `POST /api/codigo` | Envía código de 6 dígitos (Resend). Propósitos: `alta`, `entrar`. Honeypot + trampa de tiempo + límites (20/h IP, 5/15 min correo) |
 | `POST /api/verificar` | Verifica código (máx. 5 intentos), crea sesión; `siguiente` = `/crear-ficha/negocio` (alta) o `next` seguro / `/admin` para admin / `/mi-negocio` para dueño |
 | `POST /api/entrar/enlace` | Envía enlace mágico (Resend) conservando `next` seguro en el enlace. Respuesta genérica; límites 15/h IP, 4/15 min correo |

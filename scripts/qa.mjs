@@ -445,6 +445,24 @@ let negocioSlug = '';
 
 console.log('\n5) Enlace mágico y sesión');
 {
+  const entrarPagina = await pedir('/entrar');
+  revisar('/entrar pide un solo correo y ofrece los 3 métodos', entrarPagina.estado === 200 && (entrarPagina.texto.match(/type="email"/g) || []).length === 1 && entrarPagina.texto.includes('id="form-identificar"') && entrarPagina.texto.includes('data-metodo="enlace"') && entrarPagina.texto.includes('data-metodo="codigo"') && entrarPagina.texto.includes('data-metodo="password"') && entrarPagina.texto.includes('id="paso-acceso"'));
+  const identNoExiste = await pedir('/api/entrar/identificar', { metodo: 'POST', json: { correo: `qa.nadie.${sufijo}@latinoyp.com`, empresa: '', ts: sello } });
+  revisar('Identificar correo inexistente → existe:false (crear cuenta)', identNoExiste.estado === 200 && identNoExiste.datos?.ok === true && identNoExiste.datos?.existe === false);
+  const identExiste = await pedir('/api/entrar/identificar', { metodo: 'POST', json: { correo: correoNuevo, empresa: '', ts: sello } });
+  revisar('Identificar correo existente con contraseña → existe:true y tiene_password:true', identExiste.estado === 200 && identExiste.datos?.ok === true && identExiste.datos?.existe === true && identExiste.datos?.tiene_password === true);
+  const identDemo = await pedir('/api/entrar/identificar', { metodo: 'POST', json: { correo: 'demo@latinoyp.com', empresa: '', ts: sello } });
+  revisar('Identificar cuenta sin contraseña → existe:true y tiene_password:false', identDemo.estado === 200 && identDemo.datos?.existe === true && identDemo.datos?.tiene_password === false);
+  const identHoneypot = await pedir('/api/entrar/identificar', { metodo: 'POST', json: { correo: correoNuevo, empresa: 'bot', ts: sello } });
+  revisar('Identificar honeypot no revela existencia', identHoneypot.estado === 200 && identHoneypot.datos?.ok === true && identHoneypot.datos?.existe === undefined);
+  const identRapido = await pedir('/api/entrar/identificar', { metodo: 'POST', json: { correo: correoNuevo, empresa: '', ts: Date.now() } });
+  revisar('Identificar trampa de tiempo no revela existencia', identRapido.estado === 200 && identRapido.datos?.ok === true && identRapido.datos?.existe === undefined);
+  const identInvalido = await pedir('/api/entrar/identificar', { metodo: 'POST', json: { correo: 'no-es-correo', empresa: '', ts: sello } });
+  revisar('Identificar correo inválido → 422', identInvalido.estado === 422);
+  const altaPrefill = await pedir(`/crear-ficha/?correo=${encodeURIComponent(correoNuevo)}&nueva=1`);
+  revisar('/crear-ficha prefiltra el correo y avisa que la cuenta no existe', altaPrefill.estado === 200 && altaPrefill.texto.includes(`value="${correoNuevo}"`) && altaPrefill.texto.includes('No encontramos una cuenta con ese correo'));
+  higiene(entrarPagina.texto, 'entrar (paso correo)');
+
   const enlace = await pedir('/api/entrar/enlace', { metodo: 'POST', json: { correo: correoNuevo, empresa: '', ts: sello } });
   const url = String(enlace.datos?.devEnlace || '');
   revisar('Solicitar enlace mágico (modo dev)', enlace.estado === 200 && url.includes('/entrar/enlace?token='), url ? 'con enlace' : '');

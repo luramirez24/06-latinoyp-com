@@ -1,11 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { entorno } from '../../lib/entorno';
+import { normalizarCorreo, correoValido } from '../../lib/seguridad';
 import { usuarioActual } from '../../lib/sesion';
 
 const db = entorno()?.LATINOYP_DB || null;
 const usuario = db ? await usuarioActual(db, Astro.cookies).catch(() => null) : null;
 if (usuario) return Astro.redirect('/crear-ficha/negocio', 303);
+
+const correoParam = normalizarCorreo((Astro.url.searchParams.get('correo') || '').slice(0, 120));
+const correoInicial = correoValido(correoParam) ? correoParam : '';
+const desdeEntrar = Astro.url.searchParams.get('nueva') === '1';
 ---
 
 <Base
@@ -28,6 +33,11 @@ if (usuario) return Astro.redirect('/crear-ficha/negocio', 303);
   <section class="bloque">
     <div class="caja" style="max-width:720px;margin-inline:auto;">
       <div class="carta">
+        {desdeEntrar && (
+          <p class="aviso aviso--info" role="status">
+            <strong>No encontramos una cuenta con ese correo.</strong> Crea tu cuenta aquí; te enviaremos un código para verificarlo y publicar tu negocio.
+          </p>
+        )}
         <div class="aviso" data-aviso role="status" aria-live="polite"></div>
 
         <form class="formulario" id="form-codigo" data-paso="1" method="post" action="/api/codigo">
@@ -64,6 +74,7 @@ if (usuario) return Astro.redirect('/crear-ficha/negocio', 303);
               required
               maxlength="120"
               placeholder="tucorreo@ejemplo.com"
+              value={correoInicial}
             />
             <p class="campo__ayuda">Te enviamos un código de 6 dígitos; si no lo ves, revisa spam o promociones. Si ya tienes una ficha con este correo, la nueva se suma a tu cuenta.</p>
           </div>

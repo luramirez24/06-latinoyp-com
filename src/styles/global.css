@@ -345,6 +345,63 @@ p {
   font-size: 0.78rem;
 }
 
+.entrar-cuenta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--papel);
+}
+
+.entrar-cuenta strong {
+  overflow-wrap: anywhere;
+}
+
+.entrar-opciones {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 14px;
+}
+
+.entrar-opcion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--linea-fuerte);
+  border-radius: 14px;
+  background: var(--papel);
+  text-align: left;
+  cursor: pointer;
+}
+
+.entrar-opcion:hover,
+.entrar-opcion[aria-pressed='true'] {
+  border-color: var(--acento);
+  background: var(--acento-suave);
+}
+
+.entrar-opcion strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  color: var(--tinta);
+}
+
+.entrar-opcion span {
+  font-size: 0.86rem;
+  color: var(--tinta-2);
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

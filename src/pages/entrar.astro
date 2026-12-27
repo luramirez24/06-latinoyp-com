@@ -26,8 +26,8 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
         <h1 class="pagina-titulo" style="font-size: clamp(1.8rem, 4.4vw, 2.3rem);">{vaAAdmin ? 'Entra a Administración general' : 'Entra a tu panel'}</h1>
         <p class="pagina-sub" style="margin-bottom: 16px;">
           {vaAAdmin
-            ? 'Inicia sesión con tu correo de administrador. Al entrar te llevamos directo a Administración general.'
-            : 'Entra con un enlace mágico o un código de 6 dígitos a tu correo. Si definiste una contraseña en Mi cuenta, también puedes usarla.'}
+            ? 'Escribe tu correo de administrador. Después eliges cómo entrar y te llevamos directo a Administración general.'
+            : 'Escribe tu correo una sola vez. Si ya tienes cuenta, eliges cómo entrar; si no, te llevamos a crear tu cuenta.'}
         </p>
 
         {import.meta.env.DEV && (
@@ -42,51 +42,65 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
 
         {error === 'enlace' && (
           <div class="aviso aviso--error" role="alert" style="margin-bottom: 12px;">
-            El enlace ya se usó o venció. Pide uno nuevo aquí abajo.
+            El enlace ya se usó o venció. Escribe tu correo para pedir uno nuevo o elegir otra forma de entrar.
           </div>
         )}
         <div class="aviso" data-aviso role="status" aria-live="polite"></div>
         <div class="aviso aviso--dev" id="l-dev" hidden></div>
 
-        <form class="formulario" id="form-enlace" method="post" action="/api/entrar/enlace" style="margin-top: 12px;">
+        <form class="formulario" id="form-identificar" method="post" action="/api/entrar/identificar" style="margin-top: 12px;">
           <div class="campo-oculto" aria-hidden="true">
-            <label for="l-empresa">Empresa (no llenar)</label>
-            <input id="l-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+            <label for="e-empresa">Empresa (no llenar)</label>
+            <input id="e-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
           </div>
           <input type="hidden" name="ts" value="" />
           <input type="hidden" name="next" value={next ?? ''} />
 
           <div class="campo">
-            <label class="campo__etiqueta" for="l-correo">Tu correo</label>
-            <input class="entrada" id="l-correo" name="correo" type="email" autocomplete="email" required maxlength="120" placeholder="tucorreo@ejemplo.com" />
+            <label class="campo__etiqueta" for="e-correo">Tu correo</label>
+            <input class="entrada" id="e-correo" name="correo" type="email" autocomplete="email" required maxlength="120" placeholder="tucorreo@ejemplo.com" />
           </div>
 
           <div class="formulario__acciones">
-            <button class="boton boton--acento" type="submit"><Icono nombre="sobre" tam={18} /> Enviarme un enlace mágico</button>
-            <span class="campo__ayuda">Vence en 30 minutos y se usa una sola vez.</span>
+            <button class="boton boton--acento boton--ancho" type="submit">Continuar</button>
           </div>
         </form>
 
-        <details class="desplegable" style="margin-top: 16px;">
-          <summary>Prefiero usar un código de 6 dígitos</summary>
-          <div class="desplegable__cuerpo">
-            <form class="formulario" id="form-codigo-login" method="post" action="/api/codigo">
-              <div class="campo-oculto" aria-hidden="true">
-                <label for="lc-empresa">Empresa (no llenar)</label>
-                <input id="lc-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
-              </div>
-              <input type="hidden" name="ts" value="" />
-              <input type="hidden" name="next" value={next ?? ''} />
-              <div class="campo">
-                <label class="campo__etiqueta" for="lc-correo">Tu correo</label>
-                <input class="entrada" id="lc-correo" name="correo" type="email" autocomplete="email" required maxlength="120" placeholder="tucorreo@ejemplo.com" />
-              </div>
-              <div class="formulario__acciones">
-                <button class="boton boton--primario" type="submit">Enviar código</button>
-              </div>
-            </form>
+        <div id="paso-acceso" hidden>
+          <div class="entrar-cuenta">
+            <span>
+              <span class="campo__ayuda" style="display: block;">Entrando con</span>
+              <strong data-correo-cuenta></strong>
+            </span>
+            <button type="button" class="boton boton--fantasma boton--chico" data-cambiar-correo>Usar otro correo</button>
+          </div>
 
-            <form class="formulario" id="form-verificar-login" method="post" action="/api/verificar" hidden>
+          <p class="campo__ayuda" style="margin-bottom: 10px;">
+            Elige cómo quieres entrar. Ya no necesitas escribir tu correo otra vez.
+          </p>
+
+          <div class="entrar-opciones" role="group" aria-label="Método de acceso">
+            <button type="button" class="entrar-opcion" data-metodo="enlace" aria-pressed="false">
+              <strong><Icono nombre="sobre" tam={18} /> Enlace mágico</strong>
+              <span>Te enviamos un enlace a tu correo para entrar en un clic.</span>
+            </button>
+            <button type="button" class="entrar-opcion" data-metodo="codigo" aria-pressed="false">
+              <strong><Icono nombre="sms" tam={18} /> Código de 6 dígitos</strong>
+              <span>Te enviamos un código de 6 dígitos por correo.</span>
+            </button>
+            <button type="button" class="entrar-opcion" data-metodo="password" aria-pressed="false">
+              <strong><Icono nombre="candado" tam={18} /> Contraseña</strong>
+              <span>Si ya definiste una contraseña en Mi cuenta.</span>
+            </button>
+          </div>
+
+          <div id="panel-enlace" hidden>
+            <p class="aviso" data-estado-enlace role="status" aria-live="polite"></p>
+            <p class="campo__ayuda" style="margin-top: 8px;">El enlace vence en 30 minutos y se usa una sola vez.</p>
+          </div>
+
+          <div id="panel-codigo" hidden>
+            <form class="formulario" id="form-verificar-login" method="post" action="/api/verificar">
               <p class="campo__ayuda" data-destino-login></p>
               <div class="campo-oculto" aria-hidden="true">
                 <label for="lv-empresa">Empresa (no llenar)</label>
@@ -100,14 +114,15 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
               </div>
               <div class="formulario__acciones">
                 <button class="boton boton--primario" type="submit">Entrar</button>
+                <button class="boton boton--fantasma" type="button" data-reenviar-codigo>Enviar código de nuevo</button>
               </div>
             </form>
           </div>
-        </details>
 
-        <details class="desplegable" style="margin-top: 12px;">
-          <summary>Prefiero entrar con correo y contraseña</summary>
-          <div class="desplegable__cuerpo">
+          <div id="panel-password" hidden>
+            <div class="aviso aviso--info" data-sin-password hidden>
+              Esta cuenta todavía no tiene contraseña definida. Entra con <strong>enlace mágico</strong> o <strong>código de 6 dígitos</strong>; después puedes crearla en <strong>Mi cuenta → Contraseña</strong>.
+            </div>
             <form class="formulario" id="form-password-login" method="post" action="/api/entrar/password">
               <div class="campo-oculto" aria-hidden="true">
                 <label for="lp-empresa">Empresa (no llenar)</label>
@@ -116,20 +131,15 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
               <input type="hidden" name="ts" value="" />
               <input type="hidden" name="next" value={next ?? ''} />
               <div class="campo">
-                <label class="campo__etiqueta" for="lp-correo">Tu correo</label>
-                <input class="entrada" id="lp-correo" name="correo" type="email" autocomplete="email" required maxlength="120" placeholder="tucorreo@ejemplo.com" />
-              </div>
-              <div class="campo">
                 <label class="campo__etiqueta" for="lp-password">Contraseña</label>
                 <input class="entrada" id="lp-password" name="password" type="password" autocomplete="current-password" required maxlength="100" placeholder="Tu contraseña" />
-                <p class="campo__ayuda">Solo si definiste una contraseña en Mi cuenta. Si no, usa el código o el enlace mágico.</p>
               </div>
               <div class="formulario__acciones">
                 <button class="boton boton--primario" type="submit">Entrar con contraseña</button>
               </div>
             </form>
           </div>
-        </details>
+        </div>
 
         <p class="campo__ayuda" style="margin-top: 16px;">
           ¿Todavía no tienes ficha? <a class="enlace" href="/crear-ficha">Agrega tu negocio gratis</a>.
@@ -142,18 +152,30 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
 <script>
   import { enviarJson, marcarCarga } from '../scripts/imagenes';
 
-  const formEnlace = document.getElementById('form-enlace') as HTMLFormElement | null;
-  const formCodigo = document.getElementById('form-codigo-login') as HTMLFormElement | null;
+  const formIdentificar = document.getElementById('form-identificar') as HTMLFormElement | null;
   const formVerificar = document.getElementById('form-verificar-login') as HTMLFormElement | null;
   const formPassword = document.getElementById('form-password-login') as HTMLFormElement | null;
+  const pasoAcceso = document.getElementById('paso-acceso');
   const aviso = document.querySelector<HTMLElement>('[data-aviso]');
   const dev = document.getElementById('l-dev');
+  const cuentaCorreo = document.querySelector<HTMLElement>('[data-correo-cuenta]');
   const destinoLogin = document.querySelector<HTMLElement>('[data-destino-login]');
   const codigoInput = document.getElementById('l-codigo') as HTMLInputElement | null;
+  const passwordInput = document.getElementById('lp-password') as HTMLInputElement | null;
+  const correoInput = document.getElementById('e-correo') as HTMLInputElement | null;
+  const opciones = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-metodo]'));
+  const panelEnlace = document.getElementById('panel-enlace');
+  const panelCodigo = document.getElementById('panel-codigo');
+  const panelPassword = document.getElementById('panel-password');
+  const estadoEnlace = document.querySelector<HTMLElement>('[data-estado-enlace]');
+  const avisoSinPassword = document.querySelector<HTMLElement>('[data-sin-password]');
+  const nextValor = formIdentificar?.querySelector<HTMLInputElement>('input[name="next"]')?.value || '';
 
-  [formEnlace, formCodigo, formVerificar, formPassword].forEach((f) => f && marcarCarga(f));
+  [formIdentificar, formVerificar, formPassword].forEach((f) => f && marcarCarga(f));
 
   let correoLogin = '';
+  let tienePassword = false;
+  let envioEnCurso = false;
 
   function decir(texto: string, tipo: 'ok' | 'error' | 'info') {
     if (!aviso) return;
@@ -174,55 +196,46 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
     }
   }
 
-  formEnlace?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!formEnlace.reportValidity()) return;
-    const fd = new FormData(formEnlace);
-    const correo = String(fd.get('correo') || '').trim().toLowerCase();
-    const boton = formEnlace.querySelector<HTMLButtonElement>('button[type="submit"]');
-    if (boton) boton.disabled = true;
+  function ocultarPaneles() {
+    [panelEnlace, panelCodigo, panelPassword].forEach((panel) => {
+      if (panel) panel.hidden = true;
+    });
+    opciones.forEach((boton) => boton.setAttribute('aria-pressed', 'false'));
+  }
+
+  function volverAlCorreo() {
+    correoLogin = '';
+    tienePassword = false;
+    ocultarPaneles();
+    if (pasoAcceso) pasoAcceso.hidden = true;
+    if (formIdentificar) {
+      formIdentificar.hidden = false;
+      marcarCarga(formIdentificar);
+    }
+    if (codigoInput) codigoInput.value = '';
+    if (passwordInput) passwordInput.value = '';
     decir('', 'info');
     mostrarDev('');
+    correoInput?.focus();
+  }
 
-    const { estado, datos } = await enviarJson<Record<string, any>>('/api/entrar/enlace', {
-      correo,
-      empresa: String(fd.get('empresa') || ''),
-      ts: Number(fd.get('ts') || 0),
-      next: String(fd.get('next') || ''),
-    });
-    if (boton) boton.disabled = false;
-
-    if (estado === 200 && datos.ok) {
-      decir('Si tu correo está registrado, te enviamos un enlace para entrar. Revisa tu bandeja y spam.', 'ok');
-      if (datos.devEnlace) mostrarDev('Modo local (sin proveedor de correo):', String(datos.devEnlace));
-      return;
-    }
-    decir(datos.error || 'No pudimos enviar el enlace. Inténtalo de nuevo en unos minutos.', 'error');
-  });
-
-  formCodigo?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!formCodigo.reportValidity()) return;
-    const fd = new FormData(formCodigo);
-    correoLogin = String(fd.get('correo') || '').trim().toLowerCase();
-    decir('', 'info');
+  async function enviarCodigo() {
+    if (!correoLogin || envioEnCurso) return;
+    envioEnCurso = true;
+    if (codigoInput) codigoInput.value = '';
+    if (destinoLogin) destinoLogin.textContent = `Enviando código a ${correoLogin}…`;
     mostrarDev('');
 
     const { estado, datos } = await enviarJson<Record<string, any>>('/api/codigo', {
       correo: correoLogin,
       proposito: 'entrar',
-      empresa: String(fd.get('empresa') || ''),
-      ts: Number(fd.get('ts') || 0),
+      empresa: '',
+      ts: Date.now() - 5000,
     });
+    envioEnCurso = false;
 
     if (estado === 200 && datos.ok) {
-      if (formVerificar) {
-        formVerificar.hidden = false;
-        marcarCarga(formVerificar);
-      }
-      if (destinoLogin) {
-        destinoLogin.textContent = `Si tu correo está registrado, enviamos un código de 6 dígitos a ${correoLogin}. Vence en 10 minutos.`;
-      }
+      if (destinoLogin) destinoLogin.textContent = `Enviamos un código de 6 dígitos a ${correoLogin}. Vence en 10 minutos.`;
       if (datos.devCodigo) {
         mostrarDev(`Modo local (sin proveedor de correo): tu código es ${datos.devCodigo}`);
         if (codigoInput) codigoInput.value = String(datos.devCodigo);
@@ -231,7 +244,108 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
       codigoInput?.focus();
       return;
     }
+    if (destinoLogin) destinoLogin.textContent = '';
     decir(datos.error || 'No pudimos enviar el código. Inténtalo de nuevo.', 'error');
+  }
+
+  async function activarMetodo(metodo: string) {
+    if (!correoLogin || envioEnCurso) return;
+    ocultarPaneles();
+    const boton = opciones.find((b) => b.dataset.metodo === metodo);
+    boton?.setAttribute('aria-pressed', 'true');
+    decir('', 'info');
+    mostrarDev('');
+
+    if (metodo === 'enlace') {
+      if (panelEnlace) panelEnlace.hidden = false;
+      if (estadoEnlace) {
+        estadoEnlace.className = 'aviso aviso--info';
+        estadoEnlace.textContent = 'Enviando enlace mágico…';
+      }
+      envioEnCurso = true;
+      const { estado, datos } = await enviarJson<Record<string, any>>('/api/entrar/enlace', {
+        correo: correoLogin,
+        empresa: '',
+        ts: Date.now() - 5000,
+        next: nextValor,
+      });
+      envioEnCurso = false;
+      if (estado === 200 && datos.ok) {
+        if (estadoEnlace) {
+          estadoEnlace.className = 'aviso aviso--ok';
+          estadoEnlace.textContent = `Te enviamos un enlace mágico a ${correoLogin}. Revisa tu bandeja y spam.`;
+        }
+        if (datos.devEnlace) mostrarDev('Modo local (sin proveedor de correo):', String(datos.devEnlace));
+      } else if (estadoEnlace) {
+        estadoEnlace.className = 'aviso aviso--error';
+        estadoEnlace.textContent = datos.error || 'No pudimos enviar el enlace. Inténtalo de nuevo en unos minutos.';
+      }
+      return;
+    }
+
+    if (metodo === 'codigo') {
+      if (panelCodigo) panelCodigo.hidden = false;
+      await enviarCodigo();
+      return;
+    }
+
+    if (metodo === 'password') {
+      if (panelPassword) panelPassword.hidden = false;
+      if (avisoSinPassword) avisoSinPassword.hidden = tienePassword;
+      if (formPassword) formPassword.hidden = !tienePassword;
+      if (tienePassword) passwordInput?.focus();
+    }
+  }
+
+  formIdentificar?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!formIdentificar.reportValidity()) return;
+    const fd = new FormData(formIdentificar);
+    const correo = String(fd.get('correo') || '').trim().toLowerCase();
+    const boton = formIdentificar.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (boton) boton.disabled = true;
+    decir('', 'info');
+    mostrarDev('');
+
+    const { estado, datos } = await enviarJson<Record<string, any>>('/api/entrar/identificar', {
+      correo,
+      empresa: String(fd.get('empresa') || ''),
+      ts: Number(fd.get('ts') || 0),
+    });
+    if (boton) boton.disabled = false;
+
+    if (estado === 200 && datos.ok && datos.existe === false) {
+      decir('No encontramos una cuenta con ese correo. Te llevamos a crear tu cuenta…', 'info');
+      window.location.href = `/crear-ficha/?correo=${encodeURIComponent(correo)}&nueva=1`;
+      return;
+    }
+    if (estado === 200 && datos.ok && datos.existe === true) {
+      correoLogin = correo;
+      tienePassword = datos.tiene_password === true;
+      if (cuentaCorreo) cuentaCorreo.textContent = correoLogin;
+      formIdentificar.hidden = true;
+      if (pasoAcceso) pasoAcceso.hidden = false;
+      ocultarPaneles();
+      opciones[0]?.focus();
+      return;
+    }
+    if (estado === 200 && datos.ok) {
+      decir('Espera un momento e inténtalo de nuevo.', 'info');
+      return;
+    }
+    decir(datos.error || 'No pudimos continuar. Inténtalo de nuevo.', 'error');
+  });
+
+  opciones.forEach((boton) => {
+    boton.addEventListener('click', () => {
+      void activarMetodo(boton.dataset.metodo || '');
+    });
+  });
+
+  document.querySelector<HTMLButtonElement>('[data-cambiar-correo]')?.addEventListener('click', volverAlCorreo);
+
+  document.querySelector<HTMLButtonElement>('[data-reenviar-codigo]')?.addEventListener('click', () => {
+    void enviarCodigo();
   });
 
   codigoInput?.addEventListener('input', () => {
@@ -250,8 +364,8 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
       codigo: String(fd.get('codigo') || ''),
       proposito: 'entrar',
       empresa: String(fd.get('empresa') || ''),
-      ts: Number(fd.get('ts') || 0),
-      next: String(fd.get('next') || ''),
+      ts: Date.now() - 5000,
+      next: nextValor,
     });
 
     if (estado === 200 && datos.ok) {
@@ -265,18 +379,18 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
 
   formPassword?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!formPassword.reportValidity()) return;
+    if (!formPassword.reportValidity() || !correoLogin) return;
     const fd = new FormData(formPassword);
     const boton = formPassword.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (boton) boton.disabled = true;
     decir('', 'info');
 
     const { estado, datos } = await enviarJson<Record<string, any>>('/api/entrar/password', {
-      correo: String(fd.get('correo') || '').trim().toLowerCase(),
+      correo: correoLogin,
       password: String(fd.get('password') || ''),
       empresa: String(fd.get('empresa') || ''),
-      ts: Number(fd.get('ts') || 0),
-      next: String(fd.get('next') || ''),
+      ts: Date.now() - 5000,
+      next: nextValor,
     });
 
     if (estado === 200 && datos.ok) {
