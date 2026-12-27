@@ -24,7 +24,7 @@ Directorio de negocios latinos en Estados Unidos, **100% en español (`es-US`)**
 | **Destacados** | **$29 USD/mes** | Bloque superior del ZIP, ciudad y área (prefijo ZIP de 3 dígitos), etiqueta «Destacado» y aviso «Pagan por aparecer aquí» |
 | **Impulsos** | 5 por **$5 USD** / 10 por **$10 USD** | 24 h de mayor visibilidad; activación manual del dueño |
 
-Los cobros con Stripe están activos en **modo de prueba** y **todos los cargos se hacen en USD** (`adaptive_pricing` desactivado; sin conversión a MXN): Solidario, Destacado, Impulsos y Portal de Clientes. Al pasar a producción real solo se cambian los price IDs y las claves a modo live.
+Los cobros con Stripe están activos en **modo LIVE (producción)** y **todos los cargos se hacen en USD** (`adaptive_pricing` desactivado; sin conversión a MXN): Solidario, Destacado, Impulsos y Portal de Clientes.
 
 ## Reglas de producto
 
@@ -51,5 +51,5 @@ Los cobros con Stripe están activos en **modo de prueba** y **todos los cargos 
 ## Fases
 
 - **Fase 0–1:** completa y en producción (sitio público, alta, panel, cuenta, calidad, oportunidades, Admin MVP).
-- **Fase 2:** Stripe **completo en modo prueba** (Solidario, Destacados, Impulsos, portal y webhook). Pendientes: reseñas, favoritos con cuenta y recordatorio mensual SES.
+- **Fase 2:** Stripe **completo en modo LIVE** (Solidario, Destacados, Impulsos, portal y webhook). Pendientes: reseñas, favoritos con cuenta y recordatorio mensual SES.
 - **Fase 3:** SuperAdmin, importación y crecimiento.

@@ -84,7 +84,7 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 - `0006_compartidos.sql`: columna `negocio_metricas.compartidos`.
 - `0007_admin_moderacion.sql`: índices de `reportes` y bitácora `admin_acciones`.
 
-## Stripe (Fase 2, modo prueba)
+## Stripe (Fase 2, modo LIVE)
 
 - Stripe activo con Solidario ($3/$5/$10/$25 USD/mes), Destacado ($29 USD/mes), Impulsos (5/$5 y 10/$10 USD, pago único) y Portal de Clientes. Todo en USD con `adaptive_pricing` desactivado.
 - El panel muestra billetera de impulsos, botón para aplicar 1 impulso de 24 h a la ficha o a todas las fichas, compra de paquetes y gestión de suscripciones en el portal. El listado del panel marca las fichas con sello «Impulsado».

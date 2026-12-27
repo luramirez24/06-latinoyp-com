@@ -28,7 +28,7 @@ horaria, términos legales).
 | Imágenes | Cloudflare R2 `latinoyp-publico` (binding `MEDIA_R2`); en local se sirven por `/media/…` |
 | Correo inmediato | **Resend** · `LatinoYP <notificaciones@tuwebeconomica.com>` · código de 6 dígitos, enlace mágico y bienvenida |
 | Recordatorio mensual | **Amazon SES v2** (`us-east-2`) · `LatinoYP <hola@latinoyp.com>` · solo el Cron del día 1 (Fase 2) |
-| Cobros | **Stripe** (modo de prueba): Solidario $3/$5/$10/$25 USD/mes, Destacado $29 USD/mes e Impulsos 5/$5 y 10/$10 USD (pago único, créditos por cuenta). **Todo en USD** (`adaptive_pricing` desactivado) |
+| Cobros | **Stripe** (**modo LIVE**): Solidario $3/$5/$10/$25 USD/mes, Destacado $29 USD/mes e Impulsos 5/$5 y 10/$10 USD (pago único, créditos por cuenta). **Todo en USD** (`adaptive_pricing` desactivado) |
 | Tipografía | `Figtree` (texto y titulares) + `Bricolage Grotesque` (solo la marca LatinoYP.com), autoalojadas en `public/fuentes/` (OFL) |
 | ZIPs | GeoNames (CC BY 4.0) + `tz-lookup` en script de importación; sin APIs de pago |
 
@@ -37,17 +37,17 @@ horaria, términos legales).
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
 - **Fase 1 (MVP público + alta de fichas + panel del dueño + Admin MVP):** completa, **en producción** en
   https://latinoyp.com (`astro check` 0/0/0, build limpio, **163 pruebas HTTP** en local, 27 pantallas ×
-  7 anchos sin desbordes; Resend, R2, enlace mágico y Stripe test verificados). Incluye panel de control
+  7 anchos sin desbordes; Resend, R2, enlace mágico y Stripe live verificados). Incluye panel de control
   con shell propio, oportunidades, Mi cuenta con contraseña opcional, calidad de ficha, kit para compartir
   con URL corta/OG/QR/historia y administración general (`/admin`) con moderación de reportes.
 - **Infraestructura Cloudflare:** D1 `latinoyp_db` con migraciones 0001–0009 y **40,977 ZIP en remoto**
   (0 negocios reales, 5 categorías, 1 admin `applogmx@gmail.com`); R2 `latinoyp-publico`; Worker
   `latinoyp-com` con rutas `latinoyp.com` y `www.latinoyp.com`; secretos `APP_SECRET`,
   `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `STRIPE_SECRET_KEY` y
-  `STRIPE_WEBHOOK_SECRET` cargados. Cloudflare–Git despliega automáticamente desde `main`.
-- **Fase 2 (Stripe):** **completa en modo de prueba** (Solidario, Destacado, Portal de pagos, billetera de
-  Impulsos 24 h y webhook firmado/idempotente). Pendientes de Fase 2: reseñas, favoritos con cuenta y
-  recordatorio mensual SES; al pasar a cobros reales, sustituir price IDs/secrets de test por los de live.
+  `STRIPE_WEBHOOK_SECRET` cargados en **modo LIVE**. Cloudflare–Git despliega automáticamente desde `main`.
+- **Fase 2 (Stripe):** **completa y en modo LIVE** (Solidario, Destacado, Portal de pagos, billetera de
+  Impulsos 24 h y webhook firmado/idempotente) con productos, precios, webhook y secretos reales cargados
+  en el Worker. Pendientes de Fase 2: reseñas, favoritos con cuenta y recordatorio mensual SES.
 - **Fase 3 (SuperAdmin, importación, crecimiento):** pendiente. Detalle y pendientes recomendados en
   [`docs/ESTADO.md`](docs/ESTADO.md).
 
@@ -88,7 +88,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `npm run db:local` | Aplica migraciones a la D1 local |
 | `npm run zips` | Importa ZIPs a D1 local (`node scripts/importar-zips.mjs --local`; `--remote` para producción) |
 | `npm run seed:local` | Carga los datos demo en la D1 local |
-| `npm run qa` | 142 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, límites) |
+| `npm run qa` | 163 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites) |
 | `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
 | `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
 | `node scripts/generar-marca.mjs` | Regenera favicon, isotipos PNG y `og.png` con Chrome headless |
@@ -213,7 +213,7 @@ Al activarla, actualizar el aviso de privacidad (ya contempla la sección de ana
 | `APP_SECRET` | Firma códigos, tokens de enlace mágico y hashes de IP (32+ bytes aleatorios) |
 | `RESEND_API_KEY` | Correo transaccional inmediato (Fase 1) |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Recordatorio mensual por SES v2 (Fase 2). Usuario IAM con solo `ses:SendEmail` en `us-east-2` |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe Fase 2 (actualmente claves de **modo prueba**; sin `STRIPE_SECRET_KEY` el sitio oculta los botones de cobro) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe Fase 2 en **modo LIVE** (sin `STRIPE_SECRET_KEY` el sitio oculta los botones de cobro) |
 
 **Variables** (`wrangler.jsonc`, `keep_vars: true`): `SITE_URL`, `RESEND_FROM`, `CONTACT_EMAIL`
 (`soporte@latinoyp.com`), `ADMIN_EMAILS` (`applogmx@gmail.com`; separar con coma para agregar más
@@ -221,7 +221,7 @@ correos que obtienen rol `admin`), `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REG
 (vacío: las imágenes se sirven por `/media/…`; opcional `https://media.latinoyp.com`), `PUBLIC_GA4_ID`,
 `PUBLIC_ADS_ID`, `STRIPE_PRICE_SOLIDARIO_3`, `STRIPE_PRICE_SOLIDARIO_5`, `STRIPE_PRICE_SOLIDARIO_10`,
 `STRIPE_PRICE_SOLIDARIO_25`, `STRIPE_PRICE_DESTACADO`, `STRIPE_PRICE_IMPULSOS_5`,
-`STRIPE_PRICE_IMPULSOS_10` (price IDs de modo prueba; cambiar a live al cobrar de verdad).
+`STRIPE_PRICE_IMPULSOS_10` (price IDs **live** en USD). En local, `.dev.vars` puede sobrescribirlos con los de prueba.
 
 ## Despliegue en Cloudflare Workers
 

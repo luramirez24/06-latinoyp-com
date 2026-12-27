@@ -1,6 +1,6 @@
 # Estado del proyecto · LatinoYP.com
 
-Actualizado el 26 de diciembre de 2026 tras Stripe Fase 2 (modo prueba), acceso con redirección por rol y Admin MVP.
+Actualizado el 26 de diciembre de 2026 tras pasar Stripe Fase 2 a modo LIVE (producción), acceso con redirección por rol y Admin MVP.
 
 ## Resumen
 
@@ -8,7 +8,7 @@ Actualizado el 26 de diciembre de 2026 tras Stripe Fase 2 (modo prueba), acceso 
 - **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **163 pruebas aprobadas, 0 fallas**; QA visual en **27 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
 - **D1 remota `latinoyp_db`** (`084ff44f-6d83-4541-a9e7-0ddb20b4b86f`): 40,977 ZIP, 5 categorías, 0 negocios reales, 1 admin (`applogmx@gmail.com`). Migraciones aplicadas en local y remota: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos, `0007` admin/moderación, `0008` Stripe impulsos, `0009` idempotencia Stripe.
 - **R2 `latinoyp-publico`** operativo; imágenes por `https://latinoyp.com/media/…` (opcional `MEDIA_URL` con dominio propio).
-- **Secretos del Worker:** `APP_SECRET`, `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (Stripe en modo prueba). **Vars:** `CONTACT_EMAIL=soporte@latinoyp.com`, `ADMIN_EMAILS=applogmx@gmail.com`, `RESEND_FROM`, `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL`, `PUBLIC_GA4_ID`, `PUBLIC_ADS_ID` y los 7 `STRIPE_PRICE_*`.
+- **Secretos del Worker:** `APP_SECRET`, `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (Stripe en **modo LIVE**). **Vars:** `CONTACT_EMAIL=soporte@latinoyp.com`, `ADMIN_EMAILS=applogmx@gmail.com`, `RESEND_FROM`, `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL`, `PUBLIC_GA4_ID`, `PUBLIC_ADS_ID` y los 7 `STRIPE_PRICE_*`.
 
 ## Sitio público
 
@@ -48,10 +48,10 @@ Actualizado el 26 de diciembre de 2026 tras Stripe Fase 2 (modo prueba), acceso 
 - **Documentación:** `DESIGN.md` y `PRODUCT.md` reescritos a la verdad actual; README y este estado sincronizados.
 - **QA visual ampliado:** 21 pantallas (públicas, legales, alta, panel, oportunidades, cuenta, 404) × 7 anchos; se corrigió el padding horizontal de las cabeceras `.caja.pagina-cabeza`.
 
-## Stripe Fase 2 (modo prueba)
+## Stripe Fase 2 (modo LIVE)
 
 - **Cobros 100% USD:** `adaptive_pricing` desactivado en cada Checkout Session para que Stripe no convierta a MXN ni muestre otra divisa.
-- **Catálogo en Stripe (test):** Solidario `$3 / $5 / $10 / $25 USD/mes`, Destacado `$29 USD/mes` y paquetes de Impulsos `5 por $5 USD` / `10 por $10 USD` (pago único). Los `price_...` viven en `wrangler.jsonc`; `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` son secretos del Worker.
+- **Catálogo en Stripe LIVE (productos y precios reales):** Solidario `$3 / $5 / $10 / $25 USD/mes`, Destacado `$29 USD/mes` y paquetes de Impulsos `5 por $5 USD` / `10 por $10 USD` (pago único). Los `price_...` live viven en `wrangler.jsonc`; `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` son secretos del Worker. Webhook live `we_1Ur53LJJTZFIGqPWnnnXnj2D` apuntando a `https://latinoyp.com/api/stripe/webhook` con los 8 eventos; portal live configurado (`bpc_1Ur4tSJJTZFIGqPW10MukzuZ`).
 - **Checkout (`GET /api/stripe/checkout`):** crea o reutiliza el cliente Stripe de la cuenta, valida monto/ficha del propietario y redirige a la pasarela. Sin sesión manda a `/entrar` conservando la URL como `next`. Devuelve al panel de la ficha con `?pago=exito` o `?pago=cancelado`.
 - **Suscripciones:** Solidario activa la insignia y el monto en la ficha; Destacado fija `destacado_hasta` al fin del periodo. Renovaciones, pago fallido, cancelación y eliminación se sincronizan por webhook (`suscripciones`, `pagos`, ficha). El Portal de Clientes de Stripe (`POST /api/stripe/portal`) permite actualizar tarjeta, ver facturas y cancelar al final del periodo.
 - **Impulsos (billetera por cuenta):** el webhook acredita 5 o 10 créditos una sola vez por sesión de Checkout (`creditos_impulsos`, `movimientos_impulsos`, índice único de referencia en migración `0009`). Se aplican desde Boost en cada fila del panel o desde la ficha (1 impulso = 24 h; si ya está impulsada suma 24 h) o a todas las fichas (1 crédito por ficha). En búsquedas y portada el orden es: Destacado vigente → Impulsado vigente → más recientes.
@@ -60,7 +60,7 @@ Actualizado el 26 de diciembre de 2026 tras Stripe Fase 2 (modo prueba), acceso 
 
 ## Pendientes (Fase 2 y 3)
 
-1. **Stripe live:** cambiar los 7 `STRIPE_PRICE_*`, `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` de test a live y recrear el webhook en live; definir entidad/banco de depósitos.
+1. **Stripe operación live:** monitorear Dashboard (pagos, disputas, reembolsos) y definir entidad/banco de depósitos (cuenta Stripe MX; hoy depósitos habilitados). El modo prueba queda solo para desarrollo local en `.dev.vars`.
 2. **Medición:** definir GA4/Ads y colocar `PUBLIC_GA4_ID` / `PUBLIC_ADS_ID`; actualizar aviso de privacidad al activarla.
 3. **Recordatorio mensual SES:** conectar Cron y `enviarPorSES`/`mensajeRecordatorio` (ya existen en `src/lib/`); rotar llaves SES compartidas por chat.
 4. **Fase 3:** SuperAdmin, importación masiva, reseñas y favoritos con cuenta.
