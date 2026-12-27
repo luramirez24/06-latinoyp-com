@@ -22,9 +22,14 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   if (!id || !ACCIONES.has(accion)) return json({ ok: false, error: 'Solicitud inválida.' }, 400);
 
   const reporte = await db
-    .prepare('SELECT id, negocio_id, motivo, estado FROM reportes WHERE id = ?')
+    .prepare(
+      `SELECT r.id, r.negocio_id, r.motivo, r.estado, n.nombre AS negocio_nombre
+         FROM reportes r
+         LEFT JOIN negocios n ON n.id = r.negocio_id
+        WHERE r.id = ?`
+    )
     .bind(id)
-    .first<{ id: string; negocio_id: string; motivo: string; estado: string }>();
+    .first<{ id: string; negocio_id: string; motivo: string; estado: string; negocio_nombre: string | null }>();
   if (!reporte) return json({ ok: false, error: 'No encontramos ese reporte.' }, 404);
 
   const ahora = new Date().toISOString();
@@ -51,6 +56,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       .run();
   }
 
-  await registrarAccionAdmin(db, admin, `moderacion:${accion}`, 'reporte', id, `${reporte.motivo} · ${reporte.negocio_id}`);
+  const motivoTexto = reporte.motivo.replace(/_/g, ' ');
+  const detalleLog = `${reporte.negocio_nombre || reporte.negocio_id} · ${motivoTexto}`;
+  await registrarAccionAdmin(db, admin, `moderacion:${accion}`, 'reporte', id, detalleLog);
   return json({ ok: true });
 };

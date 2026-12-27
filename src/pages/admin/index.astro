@@ -106,12 +106,43 @@ const fechaCorta = (iso: string) => {
 };
 const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pausada', rechazado: 'Retirada' };
 const stripeListo = Boolean(env?.STRIPE_SECRET_KEY);
+const stripeLive = /^(sk|rk)_live_/.test(env?.STRIPE_SECRET_KEY || '');
+const plural = (valor: number, uno: string, varios: string) =>
+  `${valor.toLocaleString('en-US')} ${valor === 1 ? uno : varios}`;
+const ACCIONES_ADMIN: Record<string, string> = {
+  'negocio:activar': 'Ficha reactivada',
+  'negocio:pausar': 'Ficha pausada',
+  'negocio:retirar': 'Ficha retirada',
+  'negocio:destacar': 'Destacado 30 días',
+  'negocio:quitar_destacado': 'Destacado retirado',
+  'moderacion:resolver': 'Reporte resuelto',
+  'moderacion:descartar': 'Reporte descartado',
+  'moderacion:reabrir': 'Reporte reabierto',
+  'moderacion:pausar': 'Ficha pausada desde reporte',
+  'moderacion:retirar': 'Ficha retirada desde reporte',
+};
+const MOTIVOS_REPORTE: Record<string, string> = {
+  datos_falsos: 'Datos incorrectos',
+  cerrado: 'Negocio cerrado',
+  spam: 'Spam',
+  ofensivo: 'Contenido ofensivo',
+  derechos: 'Derechos de autor',
+  otro: 'Otro motivo',
+};
+const etiquetaAccion = (accion: string) => ACCIONES_ADMIN[accion] || accion.replace(/[:_]/g, ' ');
+const detalleAccion = (entidad: string, detalle: string | null) => {
+  if (!detalle) return entidad === 'reporte' ? 'Reporte' : '';
+  if (entidad !== 'reporte') return detalle;
+  const partes = detalle.split(' · ');
+  const motivo = MOTIVOS_REPORTE[partes[0]] || partes[0];
+  const resto = partes.slice(1).filter((parte) => parte && !/^[0-9a-f-]{20,}$/i.test(parte));
+  return [motivo, ...resto].filter(Boolean).join(' · ');
+};
 ---
 
 <BaseAdmin titulo="Pulso · Admin · LatinoYP.com" activa="pulso" pendientes={pendientes}>
   <header class="pd-cab">
     <div>
-      <p class="pd-kicker">Administración general</p>
       <h1 class="pagina-titulo">Pulso de LatinoYP</h1>
       <p class="pagina-sub">Resumen operativo de la plataforma: negocios, usuarios, actividad y pendientes.</p>
     </div>
@@ -125,12 +156,12 @@ const stripeListo = Boolean(env?.STRIPE_SECRET_KEY);
     <div class="pd-kpi">
       <span>Negocios activos</span>
       <strong>{n.activos.toLocaleString('en-US')}</strong>
-      <small>{n.total.toLocaleString('en-US')} en total · {n.nuevos} nuevos esta semana</small>
+      <small>{n.total.toLocaleString('en-US')} en total · {n.nuevos === 1 ? '1 nuevo' : `${n.nuevos} nuevos`} esta semana</small>
     </div>
     <div class="pd-kpi">
-      <span>Visitantes · 30 días</span>
+      <span>Vistas de fichas · 30 días</span>
       <strong>{m.vistas.toLocaleString('en-US')}</strong>
-      <small>vistas a fichas públicas</small>
+      <small>aperturas de fichas públicas</small>
     </div>
     <div class="pd-kpi">
       <span>Contactos · 30 días</span>
@@ -151,7 +182,17 @@ const stripeListo = Boolean(env?.STRIPE_SECRET_KEY);
         <a class="enlace" href="/admin/negocios">Ver todas</a>
       </div>
       {ultimas.results.length === 0 ? (
-        <p class="campo__ayuda">Todavía no hay negocios registrados en producción.</p>
+        <div class="ad-vacio">
+          <span class="ad-vacio__icono" aria-hidden="true"><Icono nombre="tienda" tam={20} /></span>
+          <div>
+            <p><strong>Aún no hay fichas publicadas.</strong></p>
+            <p class="campo__ayuda">Cuando un dueño publique su negocio desde <code>/crear-ficha/</code>, aparecerá aquí y en Negocios.</p>
+            <div class="ad-vacio__acciones">
+              <a class="boton boton--acento boton--chico" href="/crear-ficha/" target="_blank" rel="noopener"><Icono nombre="mas" tam={15} /> Abrir alta de negocios</a>
+              <a class="boton boton--contorno boton--chico" href="/admin/usuarios">Ver usuarios</a>
+            </div>
+          </div>
+        </div>
       ) : (
         <ul class="ad-mini-lista">
           {ultimas.results.map((f) => (
@@ -179,15 +220,15 @@ const stripeListo = Boolean(env?.STRIPE_SECRET_KEY);
             <a class:list={['pill', pendientes > 0 ? 'pill--rechazado' : 'pill--activo']} href="/admin/moderacion">{pendientes}</a>
           </li>
           <li>
-            <span><strong>Búsquedas sin resultados · 30 días</strong><small>{busquedas.veces.toLocaleString('en-US')} búsquedas en {busquedas.total.toLocaleString('en-US')} {busquedas.total === 1 ? 'combinación' : 'combinaciones'} de consulta y zona</small></span>
+            <span><strong>Búsquedas sin resultados · 30 días</strong><small>{plural(busquedas.veces, 'búsqueda', 'búsquedas')} en {plural(busquedas.total, 'combinación', 'combinaciones')} de consulta y zona</small></span>
             <a class="enlace" href="/admin/demanda">Ver demanda</a>
           </li>
           <li>
-            <span><strong>Usuarios registrados</strong><small>{u.total.toLocaleString('en-US')} cuentas · {u.nuevos} nuevas esta semana · {u.admins} admin</small></span>
+            <span><strong>Usuarios registrados</strong><small>{plural(u.total, 'cuenta', 'cuentas')} · {u.nuevos === 1 ? '1 nueva' : `${u.nuevos} nuevas`} esta semana · {u.admins === 1 ? '1 admin' : `${u.admins} admins`}</small></span>
             <a class="enlace" href="/admin/usuarios">Ver usuarios</a>
           </li>
           <li>
-            <span><strong>Stripe</strong><small>{stripeListo ? 'Claves configuradas; pagos en modo de prueba/live' : 'Pendiente de configurar; la UI muestra «Muy pronto»'}</small></span>
+            <span><strong>Stripe</strong><small>{stripeListo ? (stripeLive ? 'Pagos en línea activos (Stripe Live)' : 'Claves configuradas; pagos en modo de prueba') : 'Pendiente de configurar; la UI muestra «Muy pronto»'}</small></span>
             <span class:list={['etiqueta', stripeListo ? 'etiqueta--apoyo' : '']}>{stripeListo ? 'Conectado' : 'Muy pronto'}</span>
           </li>
         </ul>
@@ -196,13 +237,13 @@ const stripeListo = Boolean(env?.STRIPE_SECRET_KEY);
       <section class="carta ad-bloque" aria-labelledby="t-bitacora">
         <h2 id="t-bitacora">Acciones recientes</h2>
         {acciones.length === 0 ? (
-          <p class="campo__ayuda">Aún no hay acciones administrativas registradas.</p>
+          <p class="campo__ayuda">Las pausas, retiros, destacados y resoluciones de reportes quedarán registradas aquí.</p>
         ) : (
           <ul class="ad-bitacora">
             {acciones.map((a) => (
               <li>
-                <span class="ad-bitacora__accion">{a.accion}</span>
-                <span class="ad-bitacora__detalle">{[a.entidad, a.detalle].filter(Boolean).join(' · ')}</span>
+                <span class="ad-bitacora__accion">{etiquetaAccion(a.accion)}</span>
+                <span class="ad-bitacora__detalle">{detalleAccion(a.entidad, a.detalle) || a.entidad}</span>
                 <span class="ad-bitacora__meta">{a.admin_correo} · {fechaCorta(a.creado)}</span>
               </li>
             ))}

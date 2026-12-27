@@ -43,6 +43,10 @@ if (q) {
   binds.push(like, like, like, like, like);
 }
 
+const totalGeneralRes = await db.prepare('SELECT COUNT(*) AS total FROM negocios').first<{ total: number }>();
+const totalGeneral = totalGeneralRes?.total || 0;
+const hayFiltros = Boolean(q || estado || cat);
+
 const res = await db
   .prepare(
     `SELECT n.*, c.nombre AS categoria_nombre, u.correo AS propietario_correo
@@ -71,7 +75,6 @@ const fechaCorta = (iso: string) => {
 <BaseAdmin titulo="Negocios · Admin · LatinoYP.com" activa="negocios" pendientes={pendientes}>
   <header class="pd-cab">
     <div>
-      <p class="pd-kicker">Administración general</p>
       <h1 class="pagina-titulo">Negocios</h1>
       <p class="pagina-sub">Modera, pausa, retira y destaca fichas. Los cambios se aplican de inmediato en el sitio público.</p>
     </div>
@@ -83,7 +86,7 @@ const fechaCorta = (iso: string) => {
   <form class="carta ad-filtros" method="get" action="/admin/negocios">
     <div class="campo">
       <label class="campo__etiqueta" for="ad-q">Buscar</label>
-      <input class="entrada" id="ad-q" name="q" type="search" maxlength="80" placeholder="Nombre, slug, ZIP, ciudad o correo del dueño" value={q} />
+      <input class="entrada" id="ad-q" name="q" type="search" maxlength="80" placeholder="Nombre, ciudad, ZIP o correo" value={q} />
     </div>
     <div class="campo">
       <label class="campo__etiqueta" for="ad-estado">Estado</label>
@@ -109,11 +112,20 @@ const fechaCorta = (iso: string) => {
 
   <p class="aviso" data-aviso-admin role="status" aria-live="polite" hidden></p>
 
-  <div class="ad-resultado-cab">
-    <p class="pd-meta">{filas.length} {filas.length === 1 ? 'negocio' : 'negocios'} mostrados</p>
-  </div>
+  <p class="ad-conteo" role="status">
+    {filas.length} {filas.length === 1 ? 'negocio' : 'negocios'}{hayFiltros ? ' con estos filtros' : ''}
+  </p>
 
-  {filas.length === 0 ? (
+  {totalGeneral === 0 ? (
+    <div class="vacio" style="margin-top: 14px;">
+      <h3>Aún no hay fichas publicadas</h3>
+      <p>Cuando un dueño publique su negocio desde <code>/crear-ficha/</code>, aparecerá aquí para revisarlo, pausarlo o destacarlo.</p>
+      <div class="vacio__acciones">
+        <a class="boton boton--acento" href="/crear-ficha/" target="_blank" rel="noopener">Abrir alta de negocios</a>
+        <a class="boton boton--contorno" href="/admin/demanda">Ver demanda</a>
+      </div>
+    </div>
+  ) : filas.length === 0 ? (
     <div class="vacio" style="margin-top: 14px;">
       <h3>No encontramos negocios con esos filtros</h3>
       <p>Prueba con otro término de búsqueda o quita los filtros.</p>

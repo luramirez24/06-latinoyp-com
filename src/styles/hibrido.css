@@ -1157,7 +1157,7 @@ body.panel-body main.panel-main {
 .cuenta-info { min-width: 0; align-self: start; }
 .cuenta-info h2 { margin-bottom: 8px; }
 .cuenta-info .campo__ayuda + .campo__ayuda { margin-top: 10px; }
-.cuenta-seccion { min-width: 0; }
+.cuenta-seccion { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .cuenta-seccion + .cuenta-seccion {
   margin-top: 22px;
   padding-top: 20px;
@@ -1336,6 +1336,24 @@ a.ad-mini-nombre:hover { color: var(--acento); }
 .ad-filtros__acciones { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; }
 .ad-filtros__acciones .boton { min-height: 44px; }
 .ad-resultado-cab { margin: 14px 0 8px; }
+.ad-conteo { margin: 14px 0 8px; font: 600 0.82rem/1.3 var(--texto); color: var(--tinta-2); }
+.ad-vacio { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; padding: 4px 0; }
+.ad-vacio__icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--acento-suave);
+  color: var(--acento-oscuro);
+}
+.ad-vacio > div { flex: 1 1 220px; min-width: 0; }
+.ad-vacio p { margin: 0; font-size: 0.88rem; line-height: 1.45; color: var(--tinta-2); }
+.ad-vacio p strong { color: var(--tinta); }
+.ad-vacio p + p { margin-top: 3px; }
+.ad-vacio code { font-family: var(--mono); font-size: 0.8em; color: var(--tinta-2); }
+.ad-vacio__acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .ad-lista { display: grid; gap: 10px; margin-top: 8px; }
 .ad-fila {
   display: grid;
@@ -1348,6 +1366,8 @@ a.ad-mini-nombre:hover { color: var(--acento); }
   min-width: 0;
 }
 .ad-fila__id { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; min-width: 0; }
+.ad-fila--negocio .ad-fila__id { flex-direction: column; align-items: flex-start; gap: 7px; }
+.ad-fila--negocio .ad-fila__titulo { width: 100%; }
 .ad-fila__titulo { min-width: 0; }
 .ad-fila__titulo h2 { font: 700 1rem/1.25 var(--display); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .ad-fila__titulo h2 a { color: var(--tinta); text-decoration: none; }
@@ -1384,11 +1404,13 @@ a.ad-mini-nombre:hover { color: var(--acento); }
   text-decoration: none;
 }
 .ad-tabs a.on { background: var(--tinta); border-color: var(--tinta); color: #fbf4ea; }
+.ad-tabs a:hover { border-color: var(--tinta); color: var(--tinta); }
+.ad-tabs a.on:hover { border-color: var(--tinta); color: #fbf4ea; }
 .ad-reporte .ad-reporte__cab { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; }
 .ad-reporte__motivo { margin-bottom: 3px; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--acento); }
 .ad-reporte h2 { font: 700 1.05rem/1.2 var(--display); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .ad-reporte h2 a { color: var(--tinta); text-decoration: none; }
-.ad-reporte__detalle { margin-top: 8px; padding: 10px 12px; border-left: 3px solid var(--linea-fuerte); background: var(--fondo); border-radius: 0 10px 10px 0; font-size: 0.86rem; line-height: 1.45; color: var(--tinta-2); overflow-wrap: anywhere; }
+.ad-reporte__detalle { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--linea); background: var(--fondo); border-radius: 12px; font-size: 0.86rem; line-height: 1.45; color: var(--tinta-2); overflow-wrap: anywhere; }
 .ad-tabla { display: grid; }
 .ad-tabla__cab, .ad-tabla__fila { display: grid; grid-template-columns: minmax(0, 1fr) 56px 54px 74px; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--linea); }
 .ad-tabla__cab { border-top: 0; padding-top: 0; font-family: var(--mono); font-size: 0.64rem; color: var(--suave); text-transform: uppercase; letter-spacing: 0.02em; }
@@ -1419,6 +1441,9 @@ a.ad-mini-nombre:hover { color: var(--acento); }
 .admin-body .pbar-in { gap: 6px 10px; }
 .admin-body .pbar-link { padding: 0 10px; font-size: 0.78rem; gap: 4px; }
 .admin-body .pbar-cuenta-txt { display: none; }
+@media (min-width: 380px) {
+  .admin-body .pbar-cuenta-txt { display: inline; }
+}
 @media (min-width: 720px) {
   .admin-body .pbar-cuenta-txt { display: inline; }
 }

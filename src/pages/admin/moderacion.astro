@@ -71,12 +71,17 @@ const fechaHora = (iso: string) => {
 };
 const estadosReporte: Record<string, string> = { nuevo: 'Pendiente', atendido: 'Resuelto', descartado: 'Descartado' };
 const estadosNegocio: Record<string, string> = { activo: 'Publicada', pausado: 'Pausada', rechazado: 'Retirada' };
+const vacios: Record<string, string> = {
+  nuevo: 'No hay reportes pendientes',
+  atendido: 'No hay reportes resueltos',
+  descartado: 'No hay reportes descartados',
+  todos: 'Todavía no hay reportes',
+};
 ---
 
 <BaseAdmin titulo="Moderación · Admin · LatinoYP.com" activa="moderacion" pendientes={pendientes}>
   <header class="pd-cab">
     <div>
-      <p class="pd-kicker">Administración general</p>
       <h1 class="pagina-titulo">Moderación</h1>
       <p class="pagina-sub">Reportes enviados por visitantes sobre fichas con datos incorrectos, negocios cerrados o posible spam.</p>
     </div>
@@ -96,7 +101,7 @@ const estadosNegocio: Record<string, string> = { activo: 'Publicada', pausado: '
 
   {reportes.length === 0 ? (
     <div class="vacio" style="margin-top: 16px;">
-      <h3>No hay reportes {estado === 'todos' ? '' : estado + 's'}</h3>
+      <h3>{vacios[estado] || 'No hay reportes'}</h3>
       <p>Cuando un visitante reporte una ficha desde su página pública, aparecerá aquí para revisión.</p>
     </div>
   ) : (

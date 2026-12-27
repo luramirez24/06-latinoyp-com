@@ -71,11 +71,11 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 
 ## Administración general (Admin)
 
-- **Shell propio (`BaseAdmin.astro`):** barra espresso con logo → `/admin`, secciones Pulso, Negocios, Moderación (con contador de pendientes), Usuarios, Demanda, Ver sitio, Mi panel y Salir.
-- **Pulso:** KPIs generales, últimas fichas, pendientes/avisos y bitácora.
-- **Negocios:** filtros por texto/estado/categoría; filas con calidad, dueño y acciones (ver, pausar/reactivar, retirar, destacar 30 días).
-- **Moderación:** reportes de fichas enviados desde la ficha pública; estados pendientes/resueltos/descartados; acciones de moderación.
-- **Usuarios y Demanda:** listado de cuentas y demanda agregada por consulta/zona con periodo 7/30/90 y CTA de invitación.
+- **Shell propio (`BaseAdmin.astro`):** barra espresso con logo → `/admin`, secciones Pulso, Negocios, Moderación (con contador de pendientes), Usuarios, Demanda, Ver sitio, Cuenta (`/admin/cuenta`) y Salir. Sin etiquetas eyebrow sobre los títulos; «Cuenta» muestra su texto desde 380 px.
+- **Pulso:** KPIs generales (el KPI de vistas dice «Vistas de fichas», no «Visitantes»), últimas fichas con estado vacío útil cuando aún no hay publicaciones, pendientes/avisos con pluralización correcta y estado de Stripe según modo live/prueba, y bitácora con etiquetas legibles («Ficha pausada», «Reporte resuelto») en lugar de códigos `negocio:pausar`.
+- **Negocios:** filtros por texto/estado/categoría; estados vacíos distintos para «aún no hay fichas» y «sin resultados con estos filtros»; filas con título, meta, sellos alineados a la izquierda, calidad, dueño y acciones (ver, pausar/reactivar, retirar, destacar 30 días).
+- **Moderación:** reportes de fichas enviados desde la ficha pública; estados pendientes/resueltos/descartados con títulos correctos; detalle del reporte en tarjeta completa (sin barra lateral); acciones de moderación.
+- **Usuarios y Demanda:** listado de cuentas con conteos en singular/plural («1 activa», «1 en total»), búsqueda y estado vacío con «Limpiar búsqueda»; demanda agregada por consulta/zona con periodo 7/30/90 y CTA de invitación.
 ## Datos y migraciones
 
 - `0003_hibrido.sql`: etiquetas visibles de categorías (mismos slugs) + columna `negocios.cita_previa`.

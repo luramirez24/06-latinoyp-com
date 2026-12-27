@@ -55,7 +55,7 @@ try {
 const invitarUrl = `https://wa.me/?text=${encodeURIComponent(TEXTO_INVITACION)}`;
 const fechaOpor = (iso: string) => {
   const d = new Date(`${iso}T12:00:00Z`);
-  return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' }).format(d);
+  return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat('es-US', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
 };
 const total = consultas.reduce((suma, c) => suma + c.veces, 0);
 ---
@@ -63,7 +63,6 @@ const total = consultas.reduce((suma, c) => suma + c.veces, 0);
 <BaseAdmin titulo="Demanda · Admin · LatinoYP.com" activa="demanda" pendientes={pendientes}>
   <header class="pd-cab">
     <div>
-      <p class="pd-kicker">Administración general</p>
       <h1 class="pagina-titulo">Demanda</h1>
       <p class="pagina-sub">Lo que la gente busca en LatinoYP.com y no encuentra, agregado de forma anónima por consulta y zona.</p>
     </div>

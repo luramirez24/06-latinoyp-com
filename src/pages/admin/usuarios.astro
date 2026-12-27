@@ -53,7 +53,6 @@ const fechaCorta = (iso: string) => {
 <BaseAdmin titulo="Usuarios · Admin · LatinoYP.com" activa="usuarios" pendientes={pendientes}>
   <header class="pd-cab">
     <div>
-      <p class="pd-kicker">Administración general</p>
       <h1 class="pagina-titulo">Usuarios</h1>
       <p class="pagina-sub">Cuentas de dueños y administradores registradas en LatinoYP.com.</p>
     </div>
@@ -70,12 +69,13 @@ const fechaCorta = (iso: string) => {
     </div>
   </form>
 
-  <p class="ad-resultado-cab pd-meta">{res.results.length} {res.results.length === 1 ? 'usuario' : 'usuarios'}</p>
+  <p class="ad-conteo" role="status">{res.results.length} {res.results.length === 1 ? 'usuario' : 'usuarios'}{q ? ' con ese criterio' : ''}</p>
 
   {res.results.length === 0 ? (
     <div class="vacio" style="margin-top: 14px;">
       <h3>No encontramos usuarios</h3>
       <p>Prueba con otro correo o nombre.</p>
+      {q && <div class="vacio__acciones"><a class="boton boton--contorno" href="/admin/usuarios">Limpiar búsqueda</a></div>}
     </div>
   ) : (
     <div class="ad-lista">
@@ -91,8 +91,8 @@ const fechaCorta = (iso: string) => {
           </div>
           <div class="ad-sellos">
             <span class:list={['pill', u.rol === 'admin' ? 'pill--destacado' : 'pill--pausado']}>{u.rol === 'admin' ? 'Admin' : 'Dueño'}</span>
-            <span class="pill pill--activo">{u.activas} activas</span>
-            <span class="pill pill--pausado">{u.fichas} en total</span>
+            <span class="pill pill--activo">{u.activas === 1 ? '1 activa' : `${u.activas} activas`}</span>
+            <span class="pill pill--pausado">{u.fichas === 1 ? '1 en total' : `${u.fichas} en total`}</span>
           </div>
           <div class="ad-acciones">
             {u.fichas > 0 && (
