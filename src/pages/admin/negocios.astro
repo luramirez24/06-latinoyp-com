@@ -116,7 +116,7 @@ const fechaCorta = (iso: string) => {
     {filas.length} {filas.length === 1 ? 'negocio' : 'negocios'}{hayFiltros ? ' con estos filtros' : ''}
   </p>
 
-  {totalGeneral === 0 ? (
+  {totalGeneral === 0 && !hayFiltros ? (
     <div class="vacio" style="margin-top: 14px;">
       <h3>Aún no hay fichas publicadas</h3>
       <p>Cuando un dueño publique su negocio desde <code>/crear-ficha/</code>, aparecerá aquí para revisarlo, pausarlo o destacarlo.</p>
