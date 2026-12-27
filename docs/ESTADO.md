@@ -5,10 +5,10 @@ Actualizado el 26 de diciembre de 2026 tras pasar Stripe Fase 2 a modo LIVE (pro
 ## Resumen
 
 - **Fase 0 y Fase 1 completas y en producción:** https://latinoyp.com (Worker `latinoyp-com`; `www.latinoyp.com` → 301 al apex). Cloudflare–Git despliega automáticamente desde `main`.
-- **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **172 pruebas aprobadas, 0 fallas**; QA visual en **27 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
+- **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **179 pruebas aprobadas, 0 fallas**; QA visual en **27 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
 - **D1 remota `latinoyp_db`** (`084ff44f-6d83-4541-a9e7-0ddb20b4b86f`): 40,977 ZIP, 5 categorías, 0 negocios reales, 1 admin (`applogmx@gmail.com`). Migraciones aplicadas en local y remota: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos, `0007` admin/moderación, `0008` Stripe impulsos, `0009` idempotencia Stripe.
 - **R2 `latinoyp-publico`** operativo; imágenes por `https://latinoyp.com/media/…` (opcional `MEDIA_URL` con dominio propio).
-- **Secretos del Worker:** `APP_SECRET`, `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (Stripe en **modo LIVE**). **Vars:** `CONTACT_EMAIL=soporte@latinoyp.com`, `ADMIN_EMAILS=applogmx@gmail.com`, `RESEND_FROM`, `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL`, `PUBLIC_GA4_ID`, `PUBLIC_ADS_ID` y los 7 `STRIPE_PRICE_*`.
+- **Secretos del Worker:** `APP_SECRET`, `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (Stripe en **modo LIVE**). **Vars:** `CONTACT_EMAIL=soporte@latinoyp.com`, `ADMIN_EMAILS=applogmx@gmail.com`, `RESEND_FROM`, `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL`, `PUBLIC_GTM_ID=GTM-P443GR8Z`, `PUBLIC_GA4_ID`, `PUBLIC_ADS_ID` y los 7 `STRIPE_PRICE_*`.
 
 ## Sitio público
 
@@ -27,7 +27,7 @@ Actualizado el 26 de diciembre de 2026 tras pasar Stripe Fase 2 a modo LIVE (pro
 - **Alta desde el panel (`/mi-negocio/nuevo`):** mismo shell; al publicar regresa a `/mi-negocio/[id]?publicada=1`.
 - **Edición simple (`/mi-negocio/[id]`):** editar ficha, logo/fotos, estado, tarjeta **Boost** activa con **Solidario** (monto $3/$5/$10/$25), **Destacado** $29/mes, **Impulsos** (billetera, aplicar 1 o a todas las fichas, comprar 5/10) y **Administrar pagos y suscripciones** (Portal de Stripe); **Kit para compartir**: QR descargable, «Compartir por WhatsApp», copiar enlace, historia 1080×1920 y contador de veces compartida en 30 días.
 - **Compartir y viralidad:** URL corta por negocio, OG dinámico, historia vertical, QR SVG, botón WhatsApp de compartir y mensaje de contacto con enlace; cada acción suma a `compartidos` (migración `0006`).
-- **Mi cuenta (`/mi-negocio/cuenta`):** nombre completo, correo, teléfono de contacto, dirección personal, género (Hombre/Mujer) y contraseña opcional. Acceso por contraseña desde `/entrar` («Prefiero entrar con correo y contraseña»), con PBKDF2-SHA256 y límite por IP/correo; siguen funcionando el código de 6 dígitos y el enlace mágico.
+- **Mi cuenta (`/mi-negocio/cuenta`):** nombre completo, correo, teléfono de contacto, dirección personal, género (Hombre/Mujer) y contraseña opcional en un formulario separado; `POST /api/cuenta/password` permite definir, cambiar o quitar la contraseña sin depender de que los datos personales estén completos (útil para la cuenta admin). Acceso por contraseña desde `/entrar` («Prefiero entrar con correo y contraseña»), con PBKDF2-SHA256 y límite por IP/correo; siguen funcionando el código de 6 dígitos y el enlace mágico.
 - **Calidad de la ficha (`src/lib/calidad.ts`):** 30% datos obligatorios + 70% recomendados (logo 10, fotos 15, dirección 8, horario 12, «Quiénes somos» 7, precio 4, web/redes 6, correo 3, atributos 2, descripción amplia 3). Niveles: **Completo** ≥80% (verde), **Mejorable** 50–79% (ámbar), **Incompleto** <50% (terracota).
 
 ## Administración general (Admin MVP)

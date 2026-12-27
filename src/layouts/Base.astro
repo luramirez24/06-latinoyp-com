@@ -82,7 +82,7 @@ const seguroJsonLd = (valor: unknown) => JSON.stringify(valor).replace(/</g, '\\
     <link rel="preload" href="/fuentes/bricolage.woff2" as="font" type="font/woff2" crossorigin />
 
     {listaJsonLd.map((j) => <script type="application/ld+json" set:html={seguroJsonLd(j)} />)}
-    <Medicion ga4={env?.PUBLIC_GA4_ID || ''} ads={env?.PUBLIC_ADS_ID || ''} />
+    <Medicion gtm={env?.PUBLIC_GTM_ID || ''} ga4={env?.PUBLIC_GA4_ID || ''} ads={env?.PUBLIC_ADS_ID || ''} />
   </head>
   <body class={cuerpoClase}>
     <a class="saltar" href="#contenido">Saltar al contenido</a>

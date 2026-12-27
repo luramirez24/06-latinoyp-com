@@ -36,7 +36,7 @@ horaria, términos legales).
 
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
 - **Fase 1 (MVP público + alta de fichas + panel del dueño + Admin MVP):** completa, **en producción** en
-  https://latinoyp.com (`astro check` 0/0/0, build limpio, **172 pruebas HTTP** en local, 27 pantallas ×
+  https://latinoyp.com (`astro check` 0/0/0, build limpio, **179 pruebas HTTP** en local, 27 pantallas ×
   7 anchos sin desbordes; Resend, R2, enlace mágico y Stripe live verificados). Incluye panel de control
   con shell propio, oportunidades, Mi cuenta con contraseña opcional, calidad de ficha, kit para compartir
   con URL corta/OG/QR/historia y administración general (`/admin`) con moderación de reportes.
@@ -88,7 +88,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `npm run db:local` | Aplica migraciones a la D1 local |
 | `npm run zips` | Importa ZIPs a D1 local (`node scripts/importar-zips.mjs --local`; `--remote` para producción) |
 | `npm run seed:local` | Carga los datos demo en la D1 local |
-| `npm run qa` | 172 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites) |
+| `npm run qa` | 179 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites) |
 | `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
 | `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
 | `node scripts/generar-marca.mjs` | Regenera favicon, isotipos PNG y `og.png` con Chrome headless |
@@ -131,6 +131,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `POST /api/entrar/magia` | Consume el token (form POST desde botón; un solo uso) → sesión → `next` seguro / `/admin` (admin) / `/mi-negocio` (dueño) |
 | `POST /api/entrar/password` | Acceso opcional con correo y contraseña (PBKDF2-SHA256) si la cuenta la definió; devuelve `siguiente` con la misma regla de `next`/rol; límite por IP y correo |
 | `POST /api/cuenta` | Guarda nombre, correo, teléfono, dirección personal, género (hombre/mujer) y contraseña opcional del administrador |
+| `POST /api/cuenta/password` | Cambia o quita solo la contraseña de la cuenta con sesión activa (PBKDF2-SHA256), sin exigir los datos personales del perfil |
 | `POST /api/salir` | Cierra sesión |
 | `POST /api/reportar` | Reporte público de una ficha (datos incorrectos, cerrado, spam, otro); anti-spam y límite por IP |
 | `POST /api/admin/negocio` | Admin: pausar, reactivar, retirar, destacar 30 días o quitar Destacado |
@@ -196,14 +197,34 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 - Cabeceras de seguridad en `src/middleware.ts`; `www` → apex 301.
 - `/api/salud` no expone tablas ni conteos.
 
-## Medición (opcional, sin cookies por defecto)
+## Medición (Google Tag Manager)
 
-`PUBLIC_GA4_ID` y `PUBLIC_ADS_ID` viven en `wrangler.jsonc` (vacías por defecto). Si están vacías no
-se carga ningún script. Si se llenan, `src/components/Medicion.astro` carga `gtag.js` diferido tras
-la primera interacción y dispara: `whatsapp_click` (`origen`, `servicio`, `negocio`), `sms_click`,
-`tel_click`, `maps_click`, `email_click`, `form_submit` (solo con `ok: true` real del servidor),
-`verificacion_correo`, `favorito_guardado`, `ubicacion_aplicada`. Nunca GTM y gtag a la vez.
-Al activarla, actualizar el aviso de privacidad (ya contempla la sección de analítica).
+`PUBLIC_GTM_ID` vive en `wrangler.jsonc` y está configurado con **`GTM-P443GR8Z`**.
+`src/components/Medicion.astro` define `window.dataLayer` y `window.lypEvento`, y carga
+`gtm.js` **diferido** tras la primera interacción (o a los 3.5 s), en páginas públicas y en el panel
+del dueño (no en `/admin`). **Nunca se carga GTM y gtag a la vez**: si `PUBLIC_GTM_ID` está vacío,
+`PUBLIC_GA4_ID` / `PUBLIC_ADS_ID` siguen funcionando como respaldo con `gtag.js`.
+
+Cada evento se empuja a `dataLayer` como `{ event: '<nombre>', pagina, ...parametros }`:
+
+| Evento (`event`) | Parámetros | Se dispara en |
+|---|---|---|
+| `whatsapp_click` | `origen`, `servicio`, `negocio` | clic en cualquier enlace `data-wa` (ficha, panel, header, flotante) |
+| `tel_click` / `sms_click` / `maps_click` / `email_click` | `origen`, `servicio`, `negocio` | clic en `data-tel` / `data-sms` / `data-maps` / `data-email` |
+| `form_submit` | `formulario` (`alta` o `editar_ficha`), `ok: true` | solo con respuesta real `ok: true` del servidor |
+| `verificacion_correo` | `proposito: 'alta'` | código de 6 dígitos verificado en el alta |
+| `favorito_guardado` | `negocio` | guardar una ficha en favoritos |
+| `ubicacion_aplicada` | `origen`, `zip` | aplicar una ubicación en el modal |
+| `checkout_iniciado` | `plan` (`solidario`, `destacado`, `impulsos_5`, `impulsos_10`), `negocio` | clic en un botón `data-checkout-iniciado` |
+
+En GTM Dashboards → variables: crear Data Layer Variables `pagina`, `origen`, `servicio`, `negocio`,
+`formulario`, `plan`, `zip`, `proposito`; usar la variable integrada `{{Event}}` para el nombre del
+evento. Crear una etiqueta **Google (GA4)** con el ID de medición y un trigger *Initialization / All
+Pages*; una etiqueta **GA4 Event** con nombre `{{Event}}` y los parámetros de arriba, disparada por
+un trigger *Custom Event* con el nombre del evento (o una expresión regular con todos los eventos).
+Para Google Ads, crear las etiquetas de conversión con los eventos clave (`whatsapp_click`,
+`form_submit`, `checkout_iniciado`). El contenedor por sí solo no mide hasta configurar esas etiquetas.
+Al activar la medición se actualizó el aviso de privacidad (cookies `_ga`, `_ga_*`, `_gcl_au`).
 
 ## Variables y secretos
 
@@ -219,8 +240,9 @@ Al activarla, actualizar el aviso de privacidad (ya contempla la sección de ana
 **Variables** (`wrangler.jsonc`, `keep_vars: true`): `SITE_URL`, `RESEND_FROM`, `CONTACT_EMAIL`
 (`soporte@latinoyp.com`), `ADMIN_EMAILS` (`applogmx@gmail.com`; separar con coma para agregar más
 correos que obtienen rol `admin`), `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL`
-(vacío: las imágenes se sirven por `/media/…`; opcional `https://media.latinoyp.com`), `PUBLIC_GA4_ID`,
-`PUBLIC_ADS_ID`, `STRIPE_PRICE_SOLIDARIO_3`, `STRIPE_PRICE_SOLIDARIO_5`, `STRIPE_PRICE_SOLIDARIO_10`,
+(vacío: las imágenes se sirven por `/media/…`; opcional `https://media.latinoyp.com`), `PUBLIC_GTM_ID`
+(`GTM-P443GR8Z`), `PUBLIC_GA4_ID` y `PUBLIC_ADS_ID` (vacías: respaldo si algún día se quita GTM),
+`STRIPE_PRICE_SOLIDARIO_3`, `STRIPE_PRICE_SOLIDARIO_5`, `STRIPE_PRICE_SOLIDARIO_10`,
 `STRIPE_PRICE_SOLIDARIO_25`, `STRIPE_PRICE_DESTACADO`, `STRIPE_PRICE_IMPULSOS_5`,
 `STRIPE_PRICE_IMPULSOS_10` (price IDs **live** en USD). En local, `.dev.vars` puede sobrescribirlos con los de prueba.
 

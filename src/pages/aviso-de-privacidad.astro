@@ -51,7 +51,7 @@ import { SITIO } from '../data/siteConfig';
           <li><code>lyp_sesion</code>: mantiene tu sesión iniciada en el panel. Es esencial; dura 30 días.</li>
           <li><code>lyp_ubi</code>: recuerda tu ZIP Code o ubicación aproximada para ordenar resultados. Dura 180 días; puedes borrarla desde el pie de página («Cambiar ubicación») o en tu navegador.</li>
           <li><code>lyp_favoritos</code> (almacenamiento local): tus negocios guardados en este dispositivo.</li>
-          <li><strong>Analítica:</strong> solo si el sitio tiene configuradas herramientas de analítica (por ejemplo, Google Analytics 4 o Google Ads), se cargarán cookies de medición; en ese caso esta sección y la información del pie de página lo indicarán. No usamos cookies publicitarias de terceros ni vendemos audiencias.</li>
+          <li><strong>Medición (Google Tag Manager):</strong> usamos Google Tag Manager para administrar etiquetas de medición. Al interactuar con el sitio, las etiquetas configuradas (por ejemplo, Google Analytics 4 o Google Ads) pueden cargar cookies o identificadores como <code>_ga</code>, <code>_ga_*</code> o <code>_gcl_au</code> para medir visitas y conversiones de forma agregada. No vendemos audiencias ni usamos estos datos para identificar personas.</li>
         </ul>
         <p>
           La mayoría de los navegadores permiten bloquear o eliminar cookies desde su configuración. Si bloqueas las
@@ -65,7 +65,7 @@ import { SITIO } from '../data/siteConfig';
           <li><strong>Resend</strong>: envío de correos transaccionales inmediatos (código de verificación, enlace mágico y confirmación de alta).</li>
           <li><strong>Amazon Web Services (SES)</strong>: envío del recordatorio mensual por correo.</li>
           <li><strong>Stripe</strong>: procesamiento de pagos y gestión de suscripciones. No recibimos ni almacenamos los números completos de tu tarjeta.</li>
-          <li><strong>Google</strong>: solo si se activa la analítica (GA4/Ads) o cuando eliges abrir «Cómo llegar» en Google Maps.</li>
+          <li><strong>Google</strong>: Google Tag Manager, Analytics y Ads para medición (si las etiquetas están configuradas), o cuando eliges abrir «Cómo llegar» en Google Maps.</li>
         </ul>
 
         <h2>5. Cuánto tiempo conservamos los datos</h2>

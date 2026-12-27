@@ -51,6 +51,7 @@ export type Entorno = {
   CONTACT_EMAIL?: string;
   ADMIN_EMAILS?: string;
   MEDIA_URL?: string;
+  PUBLIC_GTM_ID?: string;
   PUBLIC_GA4_ID?: string;
   PUBLIC_ADS_ID?: string;
   // Stripe (Fase 2)

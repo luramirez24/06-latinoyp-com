@@ -1152,6 +1152,7 @@ body.panel-body main.panel-main {
 
 /* Mi cuenta: datos personales del administrador del panel */
 .cuenta-grid { display: grid; gap: 14px; margin-top: 16px; }
+.cuenta-col { display: grid; gap: 14px; align-content: start; min-width: 0; }
 .cuenta-form { margin: 0; min-width: 0; }
 .cuenta-info { min-width: 0; align-self: start; }
 .cuenta-info h2 { margin-bottom: 8px; }

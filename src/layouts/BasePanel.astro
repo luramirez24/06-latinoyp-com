@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/hibrido.css';
 import Icono from '../components/Icono.astro';
+import Medicion from '../components/Medicion.astro';
 import { SITIO } from '../data/siteConfig';
 import { entorno } from '../lib/entorno';
 import { esAdminGeneral } from '../lib/admin';
@@ -40,6 +41,7 @@ const mostrarAdmin = esAdminGeneral(envPanel, usuarioPanel);
     <link rel="apple-touch-icon" href="/marca/isotipo-180.png" />
     <link rel="preload" href="/fuentes/figtree.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fuentes/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <Medicion gtm={envPanel?.PUBLIC_GTM_ID || ''} ga4={envPanel?.PUBLIC_GA4_ID || ''} ads={envPanel?.PUBLIC_ADS_ID || ''} />
   </head>
   <body class="panel-body">
     <a class="saltar" href="#contenido">Saltar al contenido</a>

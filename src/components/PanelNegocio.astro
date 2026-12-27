@@ -233,7 +233,7 @@ const qrUrl = `/qr/${n.slug}.svg`;
         {destacadoVigente ? (
           <p class="aviso aviso--ok">Tu ficha está <strong>Destacada</strong> hasta el {fechaCorta(n.destacado_hasta)}.</p>
         ) : stripeActivo ? (
-          <a class="boton boton--primario" href={`/api/stripe/checkout?plan=destacado&negocio_id=${encodeURIComponent(n.id)}`} data-checkout-iniciado="destacado" target="_blank" rel="noopener">
+          <a class="boton boton--primario" href={`/api/stripe/checkout?plan=destacado&negocio_id=${encodeURIComponent(n.id)}`} data-checkout-iniciado="destacado" data-negocio={n.id} target="_blank" rel="noopener">
             Destacar mi negocio · $29 USD/mes
           </a>
         ) : (
@@ -274,10 +274,10 @@ const qrUrl = `/qr/${n.slug}.svg`;
               )}
             </div>
             <div class="pe-impulsos__acciones">
-              <a class="boton boton--contorno boton--chico" href={`/api/stripe/checkout?plan=impulsos&pack=5&negocio_id=${encodeURIComponent(n.id)}`} data-checkout-iniciado="impulsos_5" target="_blank" rel="noopener">
+              <a class="boton boton--contorno boton--chico" href={`/api/stripe/checkout?plan=impulsos&pack=5&negocio_id=${encodeURIComponent(n.id)}`} data-checkout-iniciado="impulsos_5" data-negocio={n.id} target="_blank" rel="noopener">
                 Comprar 5 impulsos · $5 USD
               </a>
-              <a class="boton boton--contorno boton--chico" href={`/api/stripe/checkout?plan=impulsos&pack=10&negocio_id=${encodeURIComponent(n.id)}`} data-checkout-iniciado="impulsos_10" target="_blank" rel="noopener">
+              <a class="boton boton--contorno boton--chico" href={`/api/stripe/checkout?plan=impulsos&pack=10&negocio_id=${encodeURIComponent(n.id)}`} data-checkout-iniciado="impulsos_10" data-negocio={n.id} target="_blank" rel="noopener">
                 Comprar 10 impulsos · $10 USD
               </a>
             </div>

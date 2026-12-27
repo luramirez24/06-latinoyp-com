@@ -1,36 +1,60 @@
 ---
 /**
- * Medición con gtag.js directo (GA4 + Ads). Solo se carga si hay IDs en las
- * variables del Worker (PUBLIC_GA4_ID / PUBLIC_ADS_ID). Sin IDs no hay cookies
- * ni scripts de terceros. La carga se difiere hasta la primera interacción.
- * Eventos: whatsapp_click, sms_click, tel_click, maps_click, email_click,
- * form_submit (solo con ok real del servidor), checkout_iniciado, busqueda.
+ * Medición con Google Tag Manager (recomendado cuando el cliente gestiona
+ * etiquetas) o gtag.js directo como respaldo.
+ * - Si PUBLIC_GTM_ID tiene un GTM-... válido, se carga SOLO GTM (nunca GTM y
+ *   gtag a la vez para no duplicar eventos/conversiones).
+ * - Si GTM está vacío y hay PUBLIC_GA4_ID / PUBLIC_ADS_ID, se usa gtag.js.
+ * - Sin IDs no se carga ningún script ni cookie de terceros.
+ * La carga se difiere hasta la primera interacción o 3.5 s para cuidar PageSpeed.
+ * Eventos enviados a dataLayer (modo GTM) o gtag (respaldo):
+ * whatsapp_click, sms_click, tel_click, maps_click, email_click,
+ * form_submit (solo con ok real del servidor), verificacion_correo,
+ * favorito_guardado, ubicacion_aplicada y checkout_iniciado.
  */
 interface Props {
+  gtm?: string;
   ga4?: string;
   ads?: string;
 }
+const gtm = (Astro.props.gtm || '').trim();
+const gtmId = /^GTM-[A-Z0-9]{4,}$/i.test(gtm) ? gtm.toUpperCase() : '';
 const ga4 = (Astro.props.ga4 || '').trim();
 const ads = (Astro.props.ads || '').trim();
-const ids = [ga4, ads].filter((id) => /^(G-[A-Z0-9]{4,}|AW-\d{6,})$/i.test(id));
-const activo = ids.length > 0;
+const ids = gtmId ? [] : [ga4, ads].filter((id) => /^(G-[A-Z0-9]{4,}|AW-\d{6,})$/i.test(id));
+const activo = Boolean(gtmId || ids.length > 0);
 ---
 
 {activo && (
-  <script is:inline define:vars={{ ids }}>
+  <script is:inline define:vars={{ gtmId, ids }}>
     (function () {
       window.dataLayer = window.dataLayer || [];
-      window.gtag = function () { window.dataLayer.push(arguments); };
+      var usaGtm = Boolean(gtmId);
+      if (!usaGtm) {
+        window.gtag = function () { window.dataLayer.push(arguments); };
+      }
       window.lypEvento = function (nombre, parametros) {
         try {
           var p = Object.assign({ pagina: location.pathname }, parametros || {});
-          window.gtag('event', nombre, p);
+          if (usaGtm) {
+            window.dataLayer.push(Object.assign({}, p, { event: nombre }));
+          } else if (typeof window.gtag === 'function') {
+            window.gtag('event', nombre, p);
+          }
         } catch (e) { /* la medición nunca rompe la página */ }
       };
       var cargado = false;
       function cargar() {
         if (cargado) return;
         cargado = true;
+        if (usaGtm) {
+          window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(gtmId);
+          document.head.appendChild(s);
+          return;
+        }
         var s = document.createElement('script');
         s.async = true;
         s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ids[0]);
@@ -43,18 +67,29 @@ const activo = ids.length > 0;
       });
       setTimeout(cargar, 3500);
       document.addEventListener('click', function (e) {
-        var el = e.target && e.target.closest ? e.target.closest('[data-wa],[data-tel],[data-sms],[data-maps],[data-email]') : null;
-        if (!el) return;
-        var p = {
-          origen: el.getAttribute('data-origen') || '',
-          servicio: el.getAttribute('data-servicio') || '',
-          negocio: el.getAttribute('data-negocio') || ''
-        };
-        if (el.hasAttribute('data-wa')) window.lypEvento('whatsapp_click', p);
-        else if (el.hasAttribute('data-tel')) window.lypEvento('tel_click', p);
-        else if (el.hasAttribute('data-sms')) window.lypEvento('sms_click', p);
-        else if (el.hasAttribute('data-maps')) window.lypEvento('maps_click', p);
-        else if (el.hasAttribute('data-email')) window.lypEvento('email_click', p);
+        var objetivo = e.target && e.target.closest ? e.target : null;
+        if (!objetivo) return;
+        var el = objetivo.closest('[data-wa],[data-tel],[data-sms],[data-maps],[data-email]');
+        if (el) {
+          var p = {
+            origen: el.getAttribute('data-origen') || '',
+            servicio: el.getAttribute('data-servicio') || '',
+            negocio: el.getAttribute('data-negocio') || ''
+          };
+          if (el.hasAttribute('data-wa')) window.lypEvento('whatsapp_click', p);
+          else if (el.hasAttribute('data-tel')) window.lypEvento('tel_click', p);
+          else if (el.hasAttribute('data-sms')) window.lypEvento('sms_click', p);
+          else if (el.hasAttribute('data-maps')) window.lypEvento('maps_click', p);
+          else if (el.hasAttribute('data-email')) window.lypEvento('email_click', p);
+          return;
+        }
+        var checkout = objetivo.closest('[data-checkout-iniciado]');
+        if (checkout && !checkout.hasAttribute('disabled')) {
+          window.lypEvento('checkout_iniciado', {
+            plan: checkout.getAttribute('data-checkout-iniciado') || '',
+            negocio: checkout.getAttribute('data-negocio') || ''
+          });
+        }
       }, true);
     })();
   </script>

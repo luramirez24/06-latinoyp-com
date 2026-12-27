@@ -38,7 +38,7 @@ const p = PLANES.propina;
           </ul>
 
           {stripeActivo ? (
-            <a class="boton boton--acento" href="/api/stripe/checkout?plan=propina&monto=500"><Icono nombre="cafe" tam={18} /> Invitar un café de $5 USD/mes</a>
+            <a class="boton boton--acento" href="/api/stripe/checkout?plan=propina&monto=500" data-checkout-iniciado="solidario"><Icono nombre="cafe" tam={18} /> Invitar un café de $5 USD/mes</a>
           ) : (
             <div class="aviso aviso--info">
               <strong>Muy pronto podrás hacerlo desde aquí.</strong> Estamos terminando de conectar los pagos seguros con Stripe.

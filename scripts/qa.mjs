@@ -416,6 +416,7 @@ let negocioSlug = '';
   const cuenta = await pedir('/mi-negocio/cuenta', { sesion: sesionDueno });
   revisar('Mi cuenta: datos del administrador con género Hombre/Mujer', cuenta.estado === 200 && cuenta.texto.includes('Datos del administrador') && cuenta.texto.includes('Dirección personal') && cuenta.texto.includes('value="hombre"') && cuenta.texto.includes('value="mujer"') && cuenta.texto.includes('class="pbar"') && !cuenta.texto.includes('<footer'));
   higiene(cuenta.texto, 'mi cuenta del panel');
+  revisar('Mi cuenta separa contraseña de datos personales', cuenta.texto.includes('id="form-password"') && cuenta.texto.includes('action="/api/cuenta/password"') && cuenta.texto.includes('Guardar contraseña') && cuenta.texto.includes('Guardar datos personales'));
   const cuentaSinSesion = await pedir('/api/cuenta', { metodo: 'POST', json: { nombre: 'Sin sesión' } });
   revisar('API de cuenta sin sesión → 401', cuentaSinSesion.estado === 401);
   const cuentaGeneroMalo = await pedir('/api/cuenta', {
@@ -438,6 +439,21 @@ let negocioSlug = '';
   const sesionPassword = new Sesion();
   const passOk = await pedir('/api/entrar/password', { metodo: 'POST', sesion: sesionPassword, json: { correo: correoNuevo, password: passQA, empresa: '', ts: sello } });
   revisar('Acceso con correo y contraseña → 200 con sesión', passOk.estado === 200 && passOk.datos?.ok === true && sesionPassword.cookies.has('lyp_sesion'));
+
+  const passSinSesion = await pedir('/api/cuenta/password', { metodo: 'POST', json: { password: 'NuevaClaveQA2026', password_confirm: 'NuevaClaveQA2026', empresa: '' } });
+  revisar('API de contraseña sin sesión → 401', passSinSesion.estado === 401);
+  const passNoCoincide = await pedir('/api/cuenta/password', { metodo: 'POST', sesion: sesionDueno, json: { password: 'NuevaClaveQA2026', password_confirm: 'OtraClaveQA2026', empresa: '' } });
+  revisar('Cambio de contraseña rechaza confirmación distinta → 422', passNoCoincide.estado === 422 && Boolean(passNoCoincide.datos?.campos?.password));
+  const passCorta = await pedir('/api/cuenta/password', { metodo: 'POST', sesion: sesionDueno, json: { password: 'corta', password_confirm: 'corta', empresa: '' } });
+  revisar('Cambio de contraseña rechaza menos de 8 caracteres → 422', passCorta.estado === 422);
+  const passQA2 = 'NuevaClaveQA2026';
+  const passCambio = await pedir('/api/cuenta/password', { metodo: 'POST', sesion: sesionDueno, json: { password: passQA2, password_confirm: passQA2, empresa: '' } });
+  revisar('Cambio de contraseña solo con contraseña (sin datos personales) → 200', passCambio.estado === 200 && passCambio.datos?.ok === true && passCambio.datos?.tiene_password === true);
+  const passVieja = await pedir('/api/entrar/password', { metodo: 'POST', json: { correo: correoNuevo, password: passQA, empresa: '', ts: sello } });
+  revisar('La contraseña anterior deja de funcionar tras el cambio', passVieja.estado === 401);
+  const sesionPassword2 = new Sesion();
+  const passNuevaOk = await pedir('/api/entrar/password', { metodo: 'POST', sesion: sesionPassword2, json: { correo: correoNuevo, password: passQA2, empresa: '', ts: sello } });
+  revisar('La contraseña nueva inicia sesión', passNuevaOk.estado === 200 && passNuevaOk.datos?.ok === true && sesionPassword2.cookies.has('lyp_sesion'));
 
   const fav = await pedir(`/api/favoritos/resumen?slugs=${negocioSlug}`);
   revisar('Favoritos: resumen devuelve la ficha', fav.datos?.ok === true && fav.datos.items?.[0]?.slug === negocioSlug);

@@ -48,7 +48,7 @@ const hrefInicial = `${baseCheckout}&monto=500`;
 
   <div class="tarjeta-propina__acciones">
     {activo ? (
-      <a class="boton" href={hrefInicial} data-propina-cta target="_blank" rel="noopener">
+      <a class="boton" href={hrefInicial} data-propina-cta data-checkout-iniciado="solidario" data-negocio={negocioId} target="_blank" rel="noopener">
         <Icono nombre="cafe" tam={18} /> <span data-propina-cta-texto>Invitar un café de $5 USD/mes</span>
       </a>
     ) : (

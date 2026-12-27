@@ -15,6 +15,7 @@ const usuario = await usuarioDemoLocal(db, Astro.cookies);
 if (!usuario) return Astro.redirect(volver, 303);
 
 const guardado = Astro.url.searchParams.get('guardado') === '1';
+const passwordGuardado = Astro.url.searchParams.get('password') === '1';
 const tienePassword = Boolean(usuario.password_hash);
 const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) : '';
 ---
@@ -43,8 +44,15 @@ const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) :
       <strong>Datos guardados.</strong> Tu información de administrador quedó actualizada.
     </p>
   )}
+  {passwordGuardado && (
+    <p class="aviso aviso--ok pe-aviso" role="status">
+      <strong>{tienePassword ? 'Contraseña actualizada.' : 'Contraseña eliminada.'}</strong>
+      {tienePassword ? ' Ya puedes entrar con correo y contraseña.' : ' Entra con código de 6 dígitos o enlace mágico.'}
+    </p>
+  )}
 
   <div class="cuenta-grid">
+    <div class="cuenta-col">
     <form class="formulario carta cuenta-form" id="form-cuenta" action="/api/cuenta" method="post">
       <div class="campo-oculto" aria-hidden="true">
         <label for="cu-empresa">Empresa (no llenar)</label>
@@ -55,7 +63,7 @@ const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) :
 
       <section class="cuenta-seccion" aria-labelledby="t-datos-personales">
         <h2 class="cuenta-seccion__titulo" id="t-datos-personales">Datos personales</h2>
-        <p class="campo__ayuda">Los campos con <span class="req">*</span> son obligatorios. No se muestran en tus fichas públicas.</p>
+        <p class="campo__ayuda">Los campos con <span class="req">*</span> son obligatorios para guardar tus datos personales. No se muestran en tus fichas públicas.</p>
 
         <div class="campo">
           <label class="campo__etiqueta" for="c-nombre">Nombre completo <span class="req">*</span></label>
@@ -140,6 +148,22 @@ const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) :
         </div>
       </section>
 
+      <div class="formulario__acciones">
+        <button class="boton boton--acento" type="submit">
+          <Icono nombre="check" tam={18} /> Guardar datos personales
+        </button>
+        <span class="campo__ayuda">Se guardan en tu cuenta de administrador.</span>
+      </div>
+    </form>
+
+    <form class="formulario carta cuenta-form" id="form-password" action="/api/cuenta/password" method="post">
+      <div class="campo-oculto" aria-hidden="true">
+        <label for="pw-empresa">Empresa (no llenar)</label>
+        <input id="pw-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="aviso" data-aviso-password role="status" aria-live="polite"></div>
+
       <section class="cuenta-seccion" aria-labelledby="t-password">
         <h2 class="cuenta-seccion__titulo" id="t-password">Acceso con contraseña <span class="campo__opcional">(opcional)</span></h2>
         {tienePassword ? (
@@ -181,7 +205,7 @@ const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) :
             />
           </div>
         </div>
-        <p class="campo__ayuda">Déjala vacía si no quieres cambiarla. Mínimo 8 caracteres.</p>
+        <p class="campo__ayuda">Mínimo 8 caracteres. Puedes cambiar la contraseña sin llenar tus datos personales.</p>
         <p class="campo__error" data-error="password"></p>
 
         {tienePassword && (
@@ -194,11 +218,12 @@ const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) :
 
       <div class="formulario__acciones">
         <button class="boton boton--acento" type="submit">
-          <Icono nombre="check" tam={18} /> Guardar datos
+          <Icono nombre="candado" tam={18} /> Guardar contraseña
         </button>
-        <span class="campo__ayuda">Se guardan en tu cuenta de administrador.</span>
+        <span class="campo__ayuda">Solo cambia tu contraseña de acceso.</span>
       </div>
     </form>
+    </div>
 
     <aside class="carta cuenta-info" aria-label="Para qué se usan estos datos">
       <h2 class="carta__titulo">¿Dónde se usan?</h2>
@@ -225,20 +250,11 @@ const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) :
   const chkQuitar = document.getElementById('c-quitar-password') as HTMLInputElement | null;
   const pass1 = document.getElementById('c-password') as HTMLInputElement | null;
   const pass2 = document.getElementById('c-password2') as HTMLInputElement | null;
+  const formPassword = document.getElementById('form-password') as HTMLFormElement | null;
+  const avisoPassword = formPassword?.querySelector<HTMLElement>('[data-aviso-password]');
 
   if (form) {
     marcarCarga(form);
-
-    chkQuitar?.addEventListener('change', () => {
-      const quitar = chkQuitar.checked;
-      if (quitar) {
-        if (pass1) pass1.value = '';
-        if (pass2) pass2.value = '';
-      }
-      if (pass1) pass1.disabled = quitar;
-      if (pass2) pass2.disabled = quitar;
-    });
-
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!form.reportValidity()) return;
@@ -257,9 +273,6 @@ const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) :
         telefono: String(fd.get('telefono') || ''),
         direccion_personal: String(fd.get('direccion_personal') || ''),
         genero: String(fd.get('genero') || ''),
-        password: String(fd.get('password') || ''),
-        password_confirm: String(fd.get('password_confirm') || ''),
-        quitar_password: Boolean(chkQuitar?.checked),
         empresa: String(fd.get('empresa') || ''),
       };
 
@@ -280,6 +293,55 @@ const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) :
         aviso.className = 'aviso aviso--error';
         aviso.textContent = datos.error || 'No pudimos guardar tus datos. Inténtalo de nuevo.';
         aviso.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    });
+  }
+
+  if (formPassword) {
+    const errorPass = formPassword.querySelector<HTMLElement>('[data-error="password"]');
+
+    chkQuitar?.addEventListener('change', () => {
+      const quitar = chkQuitar.checked;
+      if (quitar) {
+        if (pass1) pass1.value = '';
+        if (pass2) pass2.value = '';
+      }
+      if (pass1) pass1.disabled = quitar;
+      if (pass2) pass2.disabled = quitar;
+    });
+
+    formPassword.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!formPassword.reportValidity()) return;
+
+      if (errorPass) errorPass.textContent = '';
+      if (avisoPassword) {
+        avisoPassword.className = 'aviso';
+        avisoPassword.textContent = '';
+      }
+      const botonPass = formPassword.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (botonPass) botonPass.disabled = true;
+
+      const fd = new FormData(formPassword);
+      const { estado, datos } = await enviarJson<Record<string, any>>('/api/cuenta/password', {
+        password: String(fd.get('password') || ''),
+        password_confirm: String(fd.get('password_confirm') || ''),
+        quitar_password: Boolean(chkQuitar?.checked),
+        empresa: String(fd.get('empresa') || ''),
+      });
+
+      if (estado === 200 && datos.ok) {
+        window.location.href = '/mi-negocio/cuenta?password=1#t-password';
+        return;
+      }
+
+      if (botonPass) botonPass.disabled = false;
+      const mensaje = datos.campos?.password || datos.error || 'No pudimos guardar la contraseña. Inténtalo de nuevo.';
+      if (errorPass) errorPass.textContent = mensaje;
+      if (avisoPassword) {
+        avisoPassword.className = 'aviso aviso--error';
+        avisoPassword.textContent = mensaje;
+        avisoPassword.scrollIntoView({ block: 'center', behavior: 'smooth' });
       }
     });
   }

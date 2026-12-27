@@ -37,9 +37,9 @@ Los cobros con Stripe están activos en **modo LIVE (producción)** y **todos lo
 - **Panel del dueño:** shell propio sin cabecera/pie públicos; inicio con resumen (incluye compartidos), listado horizontal con estadísticas, calidad y acciones (Editar, Ver ficha, Boost, Pausar/Reactivar); Oportunidades en pantalla propia con CTA; alta dentro del panel; edición simple con Kit para compartir y Boost al lado.
 - **Administrador general (`/admin`):** solo rol admin/ADMIN_EMAILS; áreas Pulso, Negocios, Moderación (reportes públicos de fichas), Usuarios y Demanda; bitácora de acciones.
 - **Calidad de la ficha:** porcentaje con color (Completo ≥80% verde, Mejorable 50–79% ámbar, Incompleto <50% terracota) y lista de campos faltantes; se muestra en el listado y en la edición.
-- **Cuenta del administrador:** nombre completo, correo, teléfono de contacto, dirección personal, género (Hombre/Mujer) y contraseña opcional. Acceso por código de 6 dígitos, enlace mágico o correo + contraseña (PBKDF2-SHA256).
+- **Cuenta del administrador:** nombre completo, correo, teléfono de contacto, dirección personal, género (Hombre/Mujer) y contraseña opcional en formulario separado (`/api/cuenta/password`, sin depender del perfil). Acceso por código de 6 dígitos, enlace mágico o correo + contraseña (PBKDF2-SHA256).
 - **Anti-spam:** honeypot, trampa de tiempo, límite por IP/correo y filtros de contenido en formularios públicos.
-- **Medición:** GA4/Ads opcionales vía `PUBLIC_GA4_ID` / `PUBLIC_ADS_ID`; sin IDs no se carga analítica.
+- **Medición:** Google Tag Manager `GTM-P443GR8Z` integrado en `src/components/Medicion.astro` (`PUBLIC_GTM_ID` en `wrangler.jsonc`), diferido tras la primera interacción o 3.5 s y sin convivir con gtag para no duplicar eventos. Envía a `dataLayer` (`event` + `pagina` + parámetros) `whatsapp_click`, `sms_click`, `tel_click`, `maps_click`, `email_click`, `form_submit` (solo con `ok: true`), `verificacion_correo`, `favorito_guardado`, `ubicacion_aplicada` y `checkout_iniciado` (`plan`, `negocio`). Se excluye `/admin`; el panel del dueño sí mide para captar checkout. `PUBLIC_GA4_ID`/`PUBLIC_ADS_ID` quedan vacíos como respaldo de `gtag.js`. Aviso de privacidad actualizado (GTM y cookies `_ga`, `_ga_*`, `_gcl_au`).
 
 ## Stack y operación
 

@@ -33,7 +33,9 @@
     "AWS_REGION": "us-east-2",
     // Dominio público de R2 para imágenes (si queda vacío se sirven por /media/…).
     "MEDIA_URL": "",
-    // Medición opcional: sin IDs no se carga ningún script ni cookie de analítica.
+    // Medición: GTM activo (GA4/Ads se configuran dentro del contenedor).
+    // Si PUBLIC_GTM_ID queda vacío, Medicion.astro usa gtag.js con PUBLIC_GA4_ID/PUBLIC_ADS_ID.
+    "PUBLIC_GTM_ID": "GTM-P443GR8Z",
     "PUBLIC_GA4_ID": "",
     "PUBLIC_ADS_ID": "",
     // Stripe Fase 2 (modo LIVE): productos y precios reales en USD.
