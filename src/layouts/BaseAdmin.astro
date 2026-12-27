@@ -47,43 +47,44 @@ const enlaces = [
     <a class="saltar" href="#contenido">Saltar al contenido</a>
 
     <header class="pbar">
-      <div class="pbar-in">
-        <a class="pbar-logo" href="/admin" aria-label="LatinoYP.com, ir al pulso de administración">
+      <div class="pbar-in adbar-in">
+        <a class="pbar-logo adbar-logo" href="/admin" aria-label="LatinoYP.com, ir al pulso de administración">
           <span class="pbar-word">LatinoYP<span class="pbar-com"><span class="pbar-dot">.</span>com</span></span>
           <span class="pbar-tag pbar-tag--admin">Admin</span>
         </a>
 
-        <nav class="pbar-nav" aria-label="Administración general">
+        <nav class="adbar-nav" aria-label="Administración general">
           {enlaces.map((e) => (
             <a
-              class:list={['pbar-link', activa === e.id ? 'pbar-link--activo' : '']}
+              class:list={['adbar-tab', activa === e.id ? 'adbar-tab--activo' : '']}
               href={e.href}
               aria-current={activa === e.id ? 'page' : undefined}
             >
-              <Icono nombre={e.icono} tam={16} /> {e.texto}
+              <Icono nombre={e.icono} tam={16} /> <span>{e.texto}</span>
               {e.id === 'moderacion' && pendientes > 0 && <span class="ad-badge">{pendientes}</span>}
             </a>
           ))}
-          <a class="pbar-link" href="/" target="_blank" rel="noopener">
-            <Icono nombre="globo" tam={16} /> Ver sitio
-          </a>
         </nav>
 
-        <a
-          class:list={['pbar-link pbar-cuenta', activa === 'cuenta' ? 'pbar-link--activo' : '']}
-          href="/admin/cuenta"
-          title="Mi cuenta de administrador"
-          aria-label="Mi cuenta de administrador"
-          aria-current={activa === 'cuenta' ? 'page' : undefined}
-        >
-          <Icono nombre="usuario" tam={17} /> <span class="pbar-cuenta-txt">Cuenta</span>
-        </a>
-
-        <form class="pbar-salir" method="post" action="/api/salir">
-          <button class="pbar-link pbar-link--salir" type="submit">
-            <Icono nombre="salir" tam={17} /> Salir
-          </button>
-        </form>
+        <div class="adbar-util">
+          <a class="adbar-util-link" href="/" target="_blank" rel="noopener" title="Ver sitio público" aria-label="Ver sitio público">
+            <Icono nombre="globo" tam={17} /><span class="adbar-util-txt" aria-hidden="true">Ver sitio</span>
+          </a>
+          <a
+            class:list={['adbar-util-link', activa === 'cuenta' ? 'adbar-util-link--activo' : '']}
+            href="/admin/cuenta"
+            title="Mi cuenta de administrador"
+            aria-label="Mi cuenta de administrador"
+            aria-current={activa === 'cuenta' ? 'page' : undefined}
+          >
+            <Icono nombre="usuario" tam={17} /><span class="adbar-util-txt" aria-hidden="true">Cuenta</span>
+          </a>
+          <form class="adbar-salir" method="post" action="/api/salir">
+            <button class="adbar-util-link adbar-util-link--salir" type="submit" title="Cerrar sesión" aria-label="Cerrar sesión">
+              <Icono nombre="salir" tam={17} /><span class="adbar-util-txt" aria-hidden="true">Salir</span>
+            </button>
+          </form>
+        </div>
       </div>
     </header>
 
