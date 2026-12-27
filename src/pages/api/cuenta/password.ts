@@ -2,8 +2,9 @@ import type { APIRoute } from 'astro';
 import { esHoneypot } from '../../../lib/antispam';
 import { entorno } from '../../../lib/entorno';
 import { bandera, json, leerJson } from '../../../lib/http';
-import { hashPassword } from '../../../lib/seguridad';
+import { hashPassword, sha256 } from '../../../lib/seguridad';
 import { usuarioActual } from '../../../lib/sesion';
+import { COOKIE_SESION } from '../../../lib/tipos';
 
 type Cuerpo = {
   password?: string;
@@ -59,6 +60,16 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     .prepare('UPDATE usuarios SET password_hash = ?, actualizado = ? WHERE id = ?')
     .bind(nuevoHash, new Date().toISOString(), usuario.id)
     .run();
+
+  // Cerrar las demás sesiones de la cuenta al cambiar o quitar la contraseña.
+  const tokenActual = cookies.get(COOKIE_SESION)?.value;
+  if (tokenActual) {
+    const hashActual = await sha256(tokenActual);
+    await db
+      .prepare('DELETE FROM sesiones WHERE usuario_id = ? AND token_hash <> ?')
+      .bind(usuario.id, hashActual)
+      .run();
+  }
 
   return json({
     ok: true,

@@ -110,10 +110,10 @@ export const GET: APIRoute = async ({ request: _request, cookies, url, redirect 
     if (contexto) destinoId = contexto.id;
   }
 
-  const origen = /^https?:\/\//i.test(url.origin) ? url.origin : urlSitio(env);
+  const origen = urlSitio(env);
   const destinoPanel = `${origen}/mi-negocio${destinoId ? `/${destinoId}` : ''}`;
   const hash = destinoId ? '#boost' : '';
-  const successUrl = `${destinoPanel}?pago=exito&sesion={CHECKOUT_SESSION_ID}${hash}`;
+  const successUrl = `${destinoPanel}?pago=exito${hash}`;
   const cancelUrl = `${destinoPanel}?pago=cancelado${hash}`;
 
   const metadata: Record<string, string> = {

@@ -121,6 +121,7 @@ console.log('\n1) Portada y páginas públicas');
   revisar('Portada con lista dentro de 10 mi (sin negocios de otros estados)', !home.texto.includes('Llantas y Frenos Rápido'));
   revisar('Footer con lema y copyright oficiales', home.texto.includes('© 2026 LatinoYP.com · De latinos para latinos en Estados Unidos'));
   revisar('Contacto oficial soporte@latinoyp.com en el pie', home.texto.includes('soporte@latinoyp.com'));
+  revisar('Cabeceras de seguridad (HSTS, CSP frame-ancestors, X-Frame-Options DENY, nosniff)', String(home.headers.get('strict-transport-security') || '').includes('max-age=') && String(home.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'") && home.headers.get('x-frame-options') === 'DENY' && home.headers.get('x-content-type-options') === 'nosniff');
   higiene(home.texto, 'portada');
 
   const sDefault = new Sesion();
@@ -449,6 +450,16 @@ let negocioSlug = '';
   const passQA2 = 'NuevaClaveQA2026';
   const passCambio = await pedir('/api/cuenta/password', { metodo: 'POST', sesion: sesionDueno, json: { password: passQA2, password_confirm: passQA2, empresa: '' } });
   revisar('Cambio de contraseña solo con contraseña (sin datos personales) → 200', passCambio.estado === 200 && passCambio.datos?.ok === true && passCambio.datos?.tiene_password === true);
+  const sesionVieja = await pedir('/api/negocios/estado', { metodo: 'POST', sesion: sesionPassword, json: {} });
+  revisar('Cambiar contraseña cierra las otras sesiones → 401', sesionVieja.estado === 401);
+  const sesionActualSigue = await pedir('/api/negocios/estado', { metodo: 'POST', sesion: sesionDueno, json: {} });
+  revisar('La sesión actual sigue activa tras cambiar contraseña', sesionActualSigue.estado === 400);
+  const cuentaCorreoAdmin = await pedir('/api/cuenta', {
+    metodo: 'POST',
+    sesion: sesionDueno,
+    json: { nombre: 'Dueño QA', correo: 'applogmx@gmail.com', telefono: '(213) 555-0142', direccion_personal: '123 Main St, Los Angeles, CA 90011', genero: 'hombre', empresa: '' },
+  });
+  revisar('Dueño no puede cambiar su correo a uno de ADMIN_EMAILS → 422', cuentaCorreoAdmin.estado === 422 && String(cuentaCorreoAdmin.datos?.campos?.correo || '').toLowerCase().includes('reservado'));
   const passVieja = await pedir('/api/entrar/password', { metodo: 'POST', json: { correo: correoNuevo, password: passQA, empresa: '', ts: sello } });
   revisar('La contraseña anterior deja de funcionar tras el cambio', passVieja.estado === 401);
   const sesionPassword2 = new Sesion();
@@ -536,6 +547,7 @@ console.log('\n5) Enlace mágico y sesión');
   revisar('Dueño con next de /admin va a su panel', ownerNextAdmin.estado === 303 && ownerNextAdmin.ubicacion === '/mi-negocio');
   const adminCuenta = await pedir('/admin/cuenta', { sesion: sesionAdminMagica });
   revisar('Admin tiene Mi cuenta en /admin/cuenta con contraseña separada', adminCuenta.estado === 200 && adminCuenta.texto.includes('Datos del administrador') && adminCuenta.texto.includes('id="form-password"') && adminCuenta.texto.includes('class="pbar"') && adminCuenta.texto.includes('Volver al pulso'));
+  revisar('/admin y /entrar no se cachean (private, no-store)', String(adminCuenta.headers.get('cache-control') || '').includes('no-store') && String(entrarPagina.headers.get('cache-control') || '').includes('no-store'));
   higiene(adminCuenta.texto, 'admin cuenta');
   const adminCuentaNoAutorizada = await pedir('/admin/cuenta', { sesion: sesionDueno });
   revisar('Dueño normal no entra a /admin/cuenta', adminCuentaNoAutorizada.estado === 303 && adminCuentaNoAutorizada.ubicacion === '/mi-negocio');

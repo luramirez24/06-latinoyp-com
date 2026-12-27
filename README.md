@@ -36,7 +36,7 @@ horaria, términos legales).
 
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
 - **Fase 1 (MVP público + alta de fichas + panel del dueño + Admin MVP):** completa, **en producción** en
-  https://latinoyp.com (`astro check` 0/0/0, build limpio, **187 pruebas HTTP** en local, 28 pantallas ×
+  https://latinoyp.com (`astro check` 0/0/0, build limpio, **192 pruebas HTTP** en local, 28 pantallas ×
   7 anchos sin desbordes; Resend, R2, enlace mágico y Stripe live verificados). Incluye panel de control
   con shell propio, oportunidades, Mi cuenta con contraseña opcional, calidad de ficha, kit para compartir
   con URL corta/OG/QR/historia y administración general (`/admin`) con moderación de reportes.
@@ -88,7 +88,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `npm run db:local` | Aplica migraciones a la D1 local |
 | `npm run zips` | Importa ZIPs a D1 local (`node scripts/importar-zips.mjs --local`; `--remote` para producción) |
 | `npm run seed:local` | Carga los datos demo en la D1 local |
-| `npm run qa` | 187 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites) |
+| `npm run qa` | 192 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites) |
 | `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
 | `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
 | `node scripts/generar-marca.mjs` | Regenera favicon, isotipos PNG y `og.png` con Chrome headless |

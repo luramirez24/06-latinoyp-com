@@ -79,7 +79,7 @@ const jsonLd = categoria
           itemListElement: resultado.items.slice(0, 12).map((n, i) => ({
             '@type': 'ListItem',
             position: i + 1,
-            url: `${SITIO.url}/negocio/${n.slug}/`,
+            url: `${SITIO.url}/${n.slug}/`,
             name: n.nombre,
           })),
         },

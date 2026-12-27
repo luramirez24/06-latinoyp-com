@@ -3,7 +3,7 @@ import { esHoneypot } from '../../lib/antispam';
 import { entorno } from '../../lib/entorno';
 import { bandera, json, leerJson, texto } from '../../lib/http';
 import { correoValido, hashPassword, normalizarCorreo, telefonoE164 } from '../../lib/seguridad';
-import { usuarioActual } from '../../lib/sesion';
+import { esCorreoAdmin, usuarioActual } from '../../lib/sesion';
 
 type Cuerpo = {
   nombre?: string;
@@ -74,11 +74,15 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   if (!errores.correo && correo !== usuario.correo) {
-    const existente = await db
-      .prepare('SELECT id FROM usuarios WHERE correo = ? AND id != ?')
-      .bind(correo, usuario.id)
-      .first<{ id: string }>();
-    if (existente) errores.correo = 'Ese correo ya está en uso por otra cuenta.';
+    if (esCorreoAdmin(env, correo) && usuario.rol !== 'admin') {
+      errores.correo = 'Ese correo está reservado para la administración.';
+    } else {
+      const existente = await db
+        .prepare('SELECT id FROM usuarios WHERE correo = ? AND id != ?')
+        .bind(correo, usuario.id)
+        .first<{ id: string }>();
+      if (existente) errores.correo = 'Ese correo ya está en uso por otra cuenta.';
+    }
   }
 
   if (Object.keys(errores).length > 0) {

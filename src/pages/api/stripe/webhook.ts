@@ -47,7 +47,14 @@ export const POST: APIRoute = async ({ request }) => {
   const secreto = env.STRIPE_WEBHOOK_SECRET;
   if (!secreto) return json({ ok: false, error: 'Webhook no configurado.' }, 503);
 
+  const largoCabecera = Number(request.headers.get('content-length') || 0);
+  if (largoCabecera > 1024 * 1024) {
+    return json({ ok: false, error: 'Evento demasiado grande.' }, 413);
+  }
   const crudo = await request.text();
+  if (crudo.length > 1024 * 1024) {
+    return json({ ok: false, error: 'Evento demasiado grande.' }, 413);
+  }
   const firma = request.headers.get('stripe-signature') || '';
   if (!(await verificarFirmaStripe(secreto, firma, crudo))) {
     return json({ ok: false, error: 'Firma inválida.' }, 400);

@@ -7,7 +7,7 @@ import { usuarioActual } from '../../../lib/sesion';
 import { stripeApi } from '../../../lib/stripe';
 
 /** Abre el Portal de Clientes de Stripe para administrar suscripciones, tarjetas y facturas. */
-export const POST: APIRoute = async ({ request, cookies, url, redirect }) => {
+export const POST: APIRoute = async ({ request, cookies, redirect }) => {
   const env = entorno();
   const db = env?.LATINOYP_DB;
   if (!env || !db) return redirect(urlEntrar('/mi-negocio'), 303);
@@ -29,7 +29,7 @@ export const POST: APIRoute = async ({ request, cookies, url, redirect }) => {
     return redirect(`${volver}?portal=sin-pagos${hash}`, 303);
   }
 
-  const origen = /^https?:\/\//i.test(url.origin) ? url.origin : urlSitio(env);
+  const origen = urlSitio(env);
   try {
     const sesion = await stripeApi<{ url?: string }>(env, 'POST', '/billing_portal/sessions', {
       customer: usuario.stripe_customer_id,

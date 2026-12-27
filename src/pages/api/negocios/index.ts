@@ -72,7 +72,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     negocioId: id,
     mensaje: mensajeBienvenida({
       negocio: datos.nombre,
-      fichaUrl: `${sitio}/negocio/${slug}`,
+      fichaUrl: `${sitio}/${slug}/`,
       panelUrl: `${sitio}/entrar/enlace?token=${token}`,
     }),
   });
