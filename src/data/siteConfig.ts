@@ -57,6 +57,11 @@ export const PLANES = {
   etiquetaDestacados: 'Pagan por aparecer aquí',
 } as const;
 
+/** Medición: GTM activo; GA4 se configura dentro del contenedor. Respaldo si falta la var del Worker. */
+export const MEDICION = {
+  gtmId: 'GTM-P443GR8Z',
+} as const;
+
 export function urlSitio(env: { SITE_URL?: string } | null | undefined) {
   return (env?.SITE_URL || SITIO.url).replace(/\/+$/, '');
 }

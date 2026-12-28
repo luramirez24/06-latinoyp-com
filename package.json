@@ -13,7 +13,8 @@
     "db:local": "wrangler d1 migrations apply latinoyp_db --local",
     "seed:local": "node scripts/seed-local.mjs",
     "qa": "node scripts/qa.mjs",
-    "qa:marca": "node scripts/qa-marca.mjs"
+    "qa:marca": "node scripts/qa-marca.mjs",
+    "verify:prod": "node scripts/verificar-produccion.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.10",

@@ -90,6 +90,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `npm run seed:local` | Carga los datos demo en la D1 local |
 | `npm run qa` | 192 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites) |
 | `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
+| `npm run verify:prod` | Verificación de producción tras cada push: GTM, `index, follow` en páginas públicas, Stripe activo, `noindex`/sin GTM en `/entrar`, redirección de rutas privadas, cabeceras de seguridad y `/api/dev/demo` 404 |
 | `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
 | `node scripts/generar-marca.mjs` | Regenera favicon, isotipos PNG y `og.png` con Chrome headless |
 
@@ -200,6 +201,8 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 ## Medición (Google Tag Manager)
 
 `PUBLIC_GTM_ID` vive en `wrangler.jsonc` y está configurado con **`GTM-P443GR8Z`**.
+Como respaldo si esa variable del Worker faltara, `src/data/siteConfig.ts` (`MEDICION.gtmId`) guarda el mismo ID y los layouts lo usan cuando `PUBLIC_GTM_ID` es `undefined` (`??`); nunca se hardcodea en componentes.
+La indexación de páginas públicas no depende de variables de build: el valor por defecto es `index, follow` y solo las rutas privadas declaran `noindex` explícito.
 `src/components/Medicion.astro` define `window.dataLayer` y `window.lypEvento`, y carga
 `gtm.js` **diferido** tras la primera interacción (o a los 3.5 s), en páginas públicas y en el panel
 del dueño (no en `/admin`). **Nunca se carga GTM y gtag a la vez**: si `PUBLIC_GTM_ID` está vacío,
