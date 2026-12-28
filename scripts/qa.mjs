@@ -122,6 +122,7 @@ console.log('\n1) Portada y páginas públicas');
   revisar('Footer con lema y copyright oficiales', home.texto.includes('© 2026 LatinoYP.com · De latinos para latinos en Estados Unidos'));
   revisar('Contacto oficial soporte@latinoyp.com en el pie', home.texto.includes('soporte@latinoyp.com'));
   revisar('Cabeceras de seguridad (HSTS, CSP frame-ancestors, X-Frame-Options DENY, nosniff)', String(home.headers.get('strict-transport-security') || '').includes('max-age=') && String(home.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'") && home.headers.get('x-frame-options') === 'DENY' && home.headers.get('x-content-type-options') === 'nosniff');
+  revisar('En local no se carga GTM/GA (sin visitas de prueba a GA4)', !home.texto.includes('googletagmanager') && !home.texto.includes('GTM-P443GR8Z') && !home.texto.includes('gtm.js'));
   higiene(home.texto, 'portada');
 
   const sDefault = new Sesion();
@@ -369,6 +370,7 @@ let negocioSlug = '';
   const panel = await pedir('/mi-negocio', { sesion: sesionDueno });
   revisar('Panel del dueño carga su ficha', panel.estado === 200 && panel.texto.includes(`Taquería QA ${sufijo} Actualizada`) && panel.texto.includes('Estadísticas de los últimos 30 días'));
   revisar('Panel de control con shell propio y acciones superiores', panel.texto.includes('class="pbar"') && panel.texto.includes('Ver sitio público') && panel.texto.includes('Salir') && panel.texto.includes('Oportunidades') && !panel.texto.includes('<footer') && !panel.texto.includes('class="h-cab"'));
+  revisar('Panel en local no carga GTM/GA', !panel.texto.includes('googletagmanager') && !panel.texto.includes('GTM-P443GR8Z') && !panel.texto.includes('gtm.js'));
   revisar('Panel muestra KPI de compartidos', panel.texto.includes('Compartidos · 30 días'));
   revisar('Listado con acciones Editar, Ver ficha, Boost y Pausar con tooltip', panel.texto.includes('Editar') && panel.texto.includes('Ver ficha') && panel.texto.includes(`href="/${negocioSlug}/"`) && !panel.texto.includes(`href="/negocio/${negocioSlug}/"`) && panel.texto.includes('Boost') && panel.texto.includes('Pausar') && (panel.texto.includes('Comprar') || panel.texto.includes('Aplicar (1)') || panel.texto.includes('Muy pronto')) && panel.texto.includes('data-tip='));
   revisar('Columna de calidad con porcentaje, color y campos faltantes', panel.texto.includes('pd-fila__calidad') && panel.texto.includes('62%') && panel.texto.includes('Mejorable') && panel.texto.includes('pd-calidad--medio') && panel.texto.includes('Faltan: Logo, Fotos'));
@@ -474,6 +476,7 @@ console.log('\n5) Enlace mágico y sesión');
 {
   const entrarPagina = await pedir('/entrar');
   revisar('/entrar pide un solo correo y ofrece los 3 métodos', entrarPagina.estado === 200 && (entrarPagina.texto.match(/type="email"/g) || []).length === 1 && entrarPagina.texto.includes('id="form-identificar"') && entrarPagina.texto.includes('data-metodo="enlace"') && entrarPagina.texto.includes('data-metodo="codigo"') && entrarPagina.texto.includes('data-metodo="password"') && entrarPagina.texto.includes('id="paso-acceso"'));
+  revisar('/entrar nunca incluye GTM/GA', !entrarPagina.texto.includes('googletagmanager') && !entrarPagina.texto.includes('GTM-P443GR8Z') && !entrarPagina.texto.includes('gtm.js'));
   const identNoExiste = await pedir('/api/entrar/identificar', { metodo: 'POST', json: { correo: `qa.nadie.${sufijo}@latinoyp.com`, empresa: '', ts: sello } });
   revisar('Identificar correo inexistente → existe:false (crear cuenta)', identNoExiste.estado === 200 && identNoExiste.datos?.ok === true && identNoExiste.datos?.existe === false);
   const identExiste = await pedir('/api/entrar/identificar', { metodo: 'POST', json: { correo: correoNuevo, empresa: '', ts: sello } });

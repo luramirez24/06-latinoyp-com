@@ -91,6 +91,9 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `npm run qa` | 192 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites) |
 | `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
 | `npm run verify:prod` | Verificación de producción tras cada push: GTM, `index, follow` en páginas públicas, Stripe activo, `noindex`/sin GTM en `/entrar`, redirección de rutas privadas, cabeceras de seguridad y `/api/dev/demo` 404 |
+
+La QA local (`npm run qa`) incluye tres pruebas de que en localhost no se renderiza GTM/GA en portada,
+panel del dueño ni `/entrar`.
 | `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
 | `node scripts/generar-marca.mjs` | Regenera favicon, isotipos PNG y `og.png` con Chrome headless |
 
@@ -205,8 +208,13 @@ Como respaldo si esa variable del Worker faltara, `src/data/siteConfig.ts` (`MED
 La indexación de páginas públicas no depende de variables de build: el valor por defecto es `index, follow` y solo las rutas privadas declaran `noindex` explícito.
 `src/components/Medicion.astro` define `window.dataLayer` y `window.lypEvento`, y carga
 `gtm.js` **diferido** tras la primera interacción (o a los 3.5 s), en páginas públicas y en el panel
-del dueño (no en `/admin`). **Nunca se carga GTM y gtag a la vez**: si `PUBLIC_GTM_ID` está vacío,
-`PUBLIC_GA4_ID` / `PUBLIC_ADS_ID` siguen funcionando como respaldo con `gtag.js`.
+del dueño (no en `/admin`). **Solo se carga en el build de producción y cuando el hostname es
+`latinoyp.com` o `*.latinoyp.com`** (`medicionActiva()` en `src/data/siteConfig.ts`): en local,
+previews y `*.workers.dev` el HTML no incluye `googletagmanager`, `gtm.js` ni `GTM-P443GR8Z`, para
+que las pruebas y la QA visual no envíen visitas ni eventos de prueba a GA4/Ads (lección de
+enautobus, 28 dic 2026). **Nunca se carga GTM y gtag a la vez**: si `PUBLIC_GTM_ID` está vacío,
+`PUBLIC_GA4_ID` / `PUBLIC_ADS_ID` siguen funcionando como respaldo con `gtag.js` (también sujeto a
+la misma regla de producción + dominio público).
 
 Cada evento se empuja a `dataLayer` como `{ event: '<nombre>', pagina, ...parametros }`:
 

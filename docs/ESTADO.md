@@ -58,6 +58,12 @@ Actualizado el 26 de diciembre de 2026 tras pasar Stripe Fase 2 a modo LIVE (pro
 - **Webhook (`POST /api/stripe/webhook`):** valida `stripe-signature` con HMAC-SHA256 y tolerancia de 5 min sobre el cuerpo crudo; idempotente por `evt_...` en `stripe_eventos`; maneja `checkout.session.completed`, `customer.subscription.created/updated/deleted`, `invoice.payment_succeeded/failed`, `charge.refunded` y `charge.dispute.created`. Un pago fallido deja la suscripción en `pago_pendiente` sin quitar beneficios hasta cancelación/vencimiento.
 - **Pruebas:** script local de 47 casos Stripe (sesiones reales en Stripe test verificadas contra su API: precios, metadata, cliente, success/cancel, portal; webhooks firmados de impulsos, suscripciones, facturas, reembolsos y disputas; idempotencia; aplicación de impulsos y orden de búsqueda) + 13 pruebas Stripe en `npm run qa` (163 totales). Para cobros reales: sustituir los 7 price IDs y los dos secretos por los de modo live.
 
+## Medición: lecciones de Helpsi y enautobus (28 dic 2026)
+
+- **Helpsi (auto-deploy):** `PUBLIC_GTM_ID` vive en `wrangler.jsonc` (versionado) y `MEDICION.gtmId` es respaldo en `siteConfig.ts`; la indexación no depende de variables de build. `npm run verify:prod` confirma GTM + `index, follow` en el dominio tras cada push.
+- **enautobus (visitas desde local):** GTM se cargaba en local/previews y enviaba visitas de prueba a GA4. Ahora `medicionActiva(hostname)` en `src/data/siteConfig.ts` exige `import.meta.env.PROD` y hostname `latinoyp.com` o `*.latinoyp.com`; `Base.astro` y `BasePanel.astro` no renderizan `Medicion` en `localhost`, previews ni `*.workers.dev` (tampoco en `/entrar*` ni `/admin*`). `npm run qa` verifica que el HTML local de portada, panel y `/entrar` no contiene `googletagmanager`, `gtm.js` ni `GTM-P443GR8Z`; `verify:prod` sigue confirmando GTM en producción.
+- **Datos históricos:** si antes de este cambio se abrió el sitio en local con navegador (o la QA visual en Chrome headless), pudieron llegar `page_view`/eventos con hostname localhost a GA4 `G-9DCHJQ383N`. Revisar en GA4 la dimensión «Hostname»/«Page hostname», anotar la fecha del corte y, si hay contaminación, usar un segmento o filtro interno; no se borran datos históricos desde el código.
+
 ## Pendientes (Fase 2 y 3)
 
 1. **Stripe operación live:** monitorear Dashboard (pagos, disputas, reembolsos) y definir entidad/banco de depósitos (cuenta Stripe MX; hoy depósitos habilitados). El modo prueba queda solo para desarrollo local en `.dev.vars`.

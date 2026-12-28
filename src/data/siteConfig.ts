@@ -62,6 +62,20 @@ export const MEDICION = {
   gtmId: 'GTM-P443GR8Z',
 } as const;
 
+/** Dominio público que sí se mide (evita visitas de prueba desde local, previews y *.workers.dev). */
+export function esDominioPublico(hostname: string) {
+  const host = hostname.toLowerCase();
+  return host === 'latinoyp.com' || host.endsWith('.latinoyp.com');
+}
+
+/**
+ * GTM/GA solo se carga en el build de producción y en el dominio público.
+ * En local, previews y *.workers.dev no se mide para no ensuciar GA4/Ads.
+ */
+export function medicionActiva(hostname: string) {
+  return Boolean(import.meta.env.PROD && esDominioPublico(hostname));
+}
+
 export function urlSitio(env: { SITE_URL?: string } | null | undefined) {
   return (env?.SITE_URL || SITIO.url).replace(/\/+$/, '');
 }

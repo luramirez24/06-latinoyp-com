@@ -1,5 +1,5 @@
 /**
- * Verificación de producción después de CADA push (lección 2026-12-28, Helpsi).
+ * Verificación de producción después de CADA push (lecciones 2026-12-28: Helpsi y enautobus).
  * Comprueba el HTML real del dominio: GTM, indexación, Stripe activo, noindex en
  * rutas privadas, sin GTM en /entrar, cabeceras de seguridad y endpoints base.
  *
