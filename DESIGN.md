@@ -44,7 +44,7 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 - «← Volver a resultados» en lugar de migas de pan (las migas y los `BreadcrumbList` se eliminaron).
 - Panel espresso con nombre, logo si existe, categoría + precio, dirección, estado y distancia (`0.8 mi`).
 - Sellos: Destacado · Pagan por aparecer aquí, Solidario (insignia) y atributos.
-- Cuerpo: descripción, horario plegable (`<details>`, hoy resaltado), «Quiénes somos», fotos (hasta 4, lightbox) y reporte por correo. **Sin sección «Información»** que repita dirección/teléfono.
+- Cuerpo: descripción, horario plegable (`<details>`, hoy resaltado), «Quiénes somos», «Productos y marcas» (si existe, 8 chips + «+N» plegable), fotos (hasta 4, lightbox) y reporte por correo. Al pie, bloque citable breve «Información del negocio» para SEO/IA (sin repetir teléfono ni dirección); `knowsAbout` en el JSON-LD.
 - Dirección pública corta: `latinoyp.com/{slug}/`. Vista previa Open Graph 1200×630 propia por negocio y botón «Compartir por WhatsApp».
 - Escritorio: tarjeta «Contacto» sticky con los atributos al inicio, WhatsApp (el mensaje incluye el nombre y el enlace de la ficha), Llamar, Enviar SMS (y «Cómo llegar» solo si hay calle), Guardar/Compartir por WhatsApp/redes.
 - Móvil: barra fija inferior con Guardar · WhatsApp · Llamar · Cómo llegar · Compartir (se adapta si falta calle).
@@ -52,7 +52,7 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 ## Alta y «Hazte Solidario»
 
 - Pasos: 1) correo + código de 6 dígitos (aviso de spam/promociones y nota de que si el correo ya tiene ficha, la nueva se suma a la cuenta); 2) datos del negocio; 3) ficha publicada.
-- Campos obligatorios marcados con `*` (nombre, categoría, teléfono, descripción, ZIP). Descripción corta: **40 a 280** caracteres, sin enlaces. «Cuenta más de tu negocio» opcional (1200).
+- Campos obligatorios marcados con `*` (nombre, categoría, teléfono, descripción, ZIP). Descripción corta: **40 a 280** caracteres, sin enlaces. «Cuenta más de tu negocio» opcional (1200). «Productos y marcas» opcional (hasta 25 términos separados por coma o línea; ideal para farmacias, ferreterías y tiendas).
 - Imágenes: logo hasta **320 px** (calidad 0.85) y hasta **4 fotos** de **1200 px** (calidad 0.80), convertidas a WebP en el navegador antes de subir; se seleccionan tocando espacios en el paso 2 y se suben tras crear la ficha.
 - Paso 3: vista de la ficha publicada, nota, botón **«Ir a mi panel»** y, después, «De latinos para latinos en EE. UU.» → «¿Te gustó cómo quedó? Pronto recibirás nuevos clientes» → tarjeta **«Hazte Solidario»** con el texto aprobado, montos $3/$5/$10/$25, «No es obligatorio» y «Ahora no, gracias». La tarjeta nunca aparece antes de publicar.
 - Mensaje aprobado de invitación: «Estoy usando LatinoYP.com para encontrar negocios de latinos para latinos en EE. UU. Si tienes un negocio, publícalo gratis aquí: https://latinoyp.com/crear-ficha/».
@@ -66,7 +66,7 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 - **Edición simple (`/mi-negocio/[id]`):** editar ficha, logo/fotos, estado, tarjeta **Boost** (Solidario, Destacado e impulsos) y **Kit para compartir** (QR descargable, «Compartir por WhatsApp», copiar enlace, historia 1080×1920 y contador de veces compartida en 30 días).
 - **Compartir:** OG dinámico por negocio, historia vertical 1080×1920, QR SVG, URL corta y métrica `compartidos`; los enlaces externos abren en pestaña nueva.
 - **Mi cuenta (`/mi-negocio/cuenta`):** nombre completo, correo, teléfono de contacto, dirección personal, género (Hombre/Mujer) y contraseña opcional. El acceso con contraseña se hace desde `/entrar` («Prefiero entrar con correo y contraseña»); el código de 6 dígitos y el enlace mágico siguen disponibles.
-- **Calidad de la ficha (`src/lib/calidad.ts`):** 30% datos obligatorios + 70% recomendados (logo 10, fotos 15, dirección 8, horario 12, «Quiénes somos» 7, precio 4, web/redes 6, correo 3, atributos 2, descripción amplia 3). Niveles: **Completo** ≥80% (verde), **Mejorable** 50–79% (ámbar), **Incompleto** <50% (terracota). El dashboard muestra la columna con porcentaje, color, barra y tooltip de faltantes; la edición muestra una tarjeta con enlaces directos a los campos por completar.
+- **Calidad de la ficha (`src/lib/calidad.ts`):** 30% datos obligatorios + 70% recomendados (logo 10, fotos 15, dirección 8, horario 12, «Quiénes somos» 6, productos y marcas 3, precio 4, web/redes 5, correo 3, atributos 2, descripción amplia 2). Niveles: **Completo** ≥80% (verde), **Mejorable** 50–79% (ámbar), **Incompleto** <50% (terracota). El dashboard muestra la columna con porcentaje, color, barra y tooltip de faltantes; la edición muestra una tarjeta con enlaces directos a los campos por completar.
 - **Enlaces:** los internos del negocio permanecen en el panel; los externos (sitio público, ficha pública, WhatsApp de invitación, checkout cuando exista) abren en pestaña nueva.
 
 ## Administración general (Admin)
@@ -83,6 +83,7 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 - `0005_cuenta_admin.sql`: columnas `usuarios.direccion_personal`, `genero` (hombre/mujer) y `password_hash`.
 - `0006_compartidos.sql`: columna `negocio_metricas.compartidos`.
 - `0007_admin_moderacion.sql`: índices de `reportes` y bitácora `admin_acciones`.
+- `0010_productos.sql`: columna `negocios.productos` (JSON opcional) y reconstrucción de `negocios_fts` con la columna `productos`; triggers de inserción/actualización/borrado actualizados.
 
 ## Stripe (Fase 2, modo LIVE)
 

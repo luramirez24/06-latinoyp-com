@@ -105,6 +105,7 @@ export type Negocio = {
   nombre: string;
   descripcion: string;
   sobre: string | null;
+  productos: string | null;
   telefono: string;
   whatsapp: string | null;
   correo_publico: string | null;

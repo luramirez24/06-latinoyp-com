@@ -249,6 +249,7 @@ let negocioSlug = '';
 {
   const pagina = await pedir('/crear-ficha/negocio', { sesion: sesionDueno });
   revisar('Formulario de alta accesible con sesión', pagina.estado === 200 && pagina.texto.includes('Datos de tu negocio') && pagina.texto.includes('Los campos con') && !pagina.texto.includes('Se habla español'));
+  revisar('Formulario de alta incluye Productos y marcas (opcional)', pagina.texto.includes('id="f-productos"') && pagina.texto.includes('Productos y marcas'));
 
   const base = {
     nombre: `Taquería QA ${sufijo}`,
@@ -317,6 +318,25 @@ let negocioSlug = '';
   const busquedaCita = await pedir(`/buscar?q=${sufijo}&zip=77036&cita=1`, { sesion: sesionDueno });
   revisar('Filtro Previa cita encuentra la ficha nueva', busquedaCita.texto.includes(`Taquería QA ${sufijo}`));
 
+  const prodEnlace = await pedir('/api/negocios/actualizar', {
+    metodo: 'POST',
+    sesion: sesionDueno,
+    json: { ...base, id: negocioId, productos: 'insulina, https://spam.com', ts: sello },
+  });
+  revisar('Productos con enlace → 422', prodEnlace.estado === 422 && Boolean(prodEnlace.datos?.campos?.productos));
+  const prodLargo = await pedir('/api/negocios/actualizar', {
+    metodo: 'POST',
+    sesion: sesionDueno,
+    json: { ...base, id: negocioId, productos: 'x'.repeat(41), ts: sello },
+  });
+  revisar('Producto de más de 40 caracteres → 422', prodLargo.estado === 422 && Boolean(prodLargo.datos?.campos?.productos));
+  const prodMuchos = await pedir('/api/negocios/actualizar', {
+    metodo: 'POST',
+    sesion: sesionDueno,
+    json: { ...base, id: negocioId, productos: Array.from({ length: 26 }, (_, i) => `Producto ${i + 1}`).join(', '), ts: sello },
+  });
+  revisar('Más de 25 productos o marcas → 422', prodMuchos.estado === 422 && Boolean(prodMuchos.datos?.campos?.productos));
+
   const listo = await pedir(`/crear-ficha/listo?n=${negocioSlug}`, { sesion: sesionDueno });
   revisar('Confirmación de alta con vista de ficha, Ir a mi panel y Hazte Solidario', listo.estado === 200 && listo.texto.includes('Tu ficha ya está publicada') && listo.texto.includes('Ir a mi panel') && listo.texto.includes('De latinos para latinos en EE. UU.') && listo.texto.includes('Hazte Solidario') && listo.texto.includes('No es obligatorio'));
   higiene(listo.texto, 'confirmación de alta');
@@ -324,11 +344,18 @@ let negocioSlug = '';
   const editar = await pedir('/api/negocios/actualizar', {
     metodo: 'POST',
     sesion: sesionDueno,
-    json: { ...base, id: negocioId, nombre: `Taquería QA ${sufijo} Actualizada`, ts: sello },
+    json: { ...base, id: negocioId, nombre: `Taquería QA ${sufijo} Actualizada`, productos: 'insulina, glucómetro, insulina, Truper', ts: sello },
   });
   revisar('Edición de ficha → 200', editar.estado === 200 && editar.datos?.ok === true);
   const fichaEditada = await pedir(`/${negocioSlug}/`);
   revisar('Cambios visibles en la ficha', fichaEditada.texto.includes(`Taquería QA ${sufijo} Actualizada`));
+  revisar('Ficha muestra Productos y marcas (sin duplicados)', fichaEditada.texto.includes('Productos y marcas') && fichaEditada.texto.includes('insulina') && fichaEditada.texto.includes('glucómetro') && fichaEditada.texto.includes('Truper') && (fichaEditada.texto.match(/>insulina</g) || []).length === 1);
+  revisar('Ficha genera bloque citable «Información del negocio» con productos', fichaEditada.texto.includes('Información del negocio') && fichaEditada.texto.includes('Productos y marcas: insulina, glucómetro, Truper.'));
+  revisar('JSON-LD incluye knowsAbout con productos y marcas', fichaEditada.texto.includes('"knowsAbout":["insulina","glucómetro","Truper"]'));
+  const busqProducto = await pedir('/buscar?q=insulina&zip=77036', { sesion: sesionDueno });
+  revisar('Búsqueda por producto encuentra la ficha', busqProducto.texto.includes(`Taquería QA ${sufijo} Actualizada`));
+  const busqProductoAcento = await pedir('/buscar?q=glucometro&zip=77036', { sesion: sesionDueno });
+  revisar('Búsqueda por producto sin acento encuentra la ficha', busqProductoAcento.texto.includes(`Taquería QA ${sufijo} Actualizada`));
 
   const sinDueno = await pedir('/api/negocios/actualizar', { metodo: 'POST', json: { ...base, id: negocioId, ts: sello } });
   revisar('Editar sin sesión → 401', sinDueno.estado === 401);
@@ -373,7 +400,7 @@ let negocioSlug = '';
   revisar('Panel en local no carga GTM/GA', !panel.texto.includes('googletagmanager') && !panel.texto.includes('GTM-P443GR8Z') && !panel.texto.includes('gtm.js'));
   revisar('Panel muestra KPI de compartidos', panel.texto.includes('Compartidos · 30 días'));
   revisar('Listado con acciones Editar, Ver ficha, Boost y Pausar con tooltip', panel.texto.includes('Editar') && panel.texto.includes('Ver ficha') && panel.texto.includes(`href="/${negocioSlug}/"`) && !panel.texto.includes(`href="/negocio/${negocioSlug}/"`) && panel.texto.includes('Boost') && panel.texto.includes('Pausar') && (panel.texto.includes('Comprar') || panel.texto.includes('Aplicar (1)') || panel.texto.includes('Muy pronto')) && panel.texto.includes('data-tip='));
-  revisar('Columna de calidad con porcentaje, color y campos faltantes', panel.texto.includes('pd-fila__calidad') && panel.texto.includes('62%') && panel.texto.includes('Mejorable') && panel.texto.includes('pd-calidad--medio') && panel.texto.includes('Faltan: Logo, Fotos'));
+  revisar('Columna de calidad con porcentaje, color y campos faltantes', panel.texto.includes('pd-fila__calidad') && panel.texto.includes('64%') && panel.texto.includes('Mejorable') && panel.texto.includes('pd-calidad--medio') && panel.texto.includes('Faltan: Logo, Fotos'));
   revisar('Oportunidades ya no vive al final del inicio del panel', !panel.texto.includes('Lo que buscan en tu zona y no encuentran'));
   const oportunidades = await pedir('/mi-negocio/oportunidades', { sesion: sesionDueno });
   revisar('Oportunidades tiene su propia pantalla con búsquedas y CTA', oportunidades.estado === 200 && oportunidades.texto.includes('Lo que buscan en tu zona y no encuentran') && oportunidades.texto.includes('zzzqzzzq') && oportunidades.texto.includes('Agregar negocio') && oportunidades.texto.includes('Compartir con un negocio conocido') && oportunidades.texto.includes('class="pbar"') && oportunidades.texto.includes('aria-current="page"'));

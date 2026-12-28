@@ -35,6 +35,7 @@ const NEGOCIOS = [
     slug: 'taqueria-el-buen-pastor', nombre: 'Taquería El Buen Pastor', categoria: 'comida-antojitos', zip: '90011',
     descripcion: 'Tacos al pastor, quesabirria y antojitos hechos al momento. Servimos desayunos, comidas y cenas todos los días.',
     sobre: 'Somos una taquería familiar en el sur de Los Ángeles. Nuestra especialidad es el pastor hecho en trompo y las quesabirria con consomé.\nAceptamos efectivo y tarjeta. Hay estacionamiento en la parte trasera.',
+    productos: ['tacos al pastor', 'quesabirria', 'antojitos', 'tortas'],
     tel: '2135550142', wa: '2135550142', dir: '4520 S Avalon Blvd', precio: 12, domicilio: 1, apoyo: 1, apoyoMonto: 500,
     destacadoDias: 26, horario: horario(TODOS, '09:00', '22:00'), sitio: null, ig: '@taqueriaelbuenpastor', fb: null,
   },
@@ -42,6 +43,7 @@ const NEGOCIOS = [
     slug: 'panaderia-la-espiga-de-oro', nombre: 'Panadería La Espiga de Oro', categoria: 'comida-antojitos', zip: '90011',
     descripcion: 'Pan dulce recién horneado, pasteles por encargo, bolillos y gelatinas. Tradición mexicana desde 1998.',
     sobre: 'Cada mañana horneamos conchas, cuernitos, orejas y pan de muerto en temporada. Hacemos pasteles personalizados con 48 horas de anticipación.',
+    productos: ['pan dulce', 'pasteles por encargo', 'bolillos', 'gelatinas'],
     tel: '2135550177', wa: null, dir: '10920 S Central Ave', precio: 8, domicilio: 0, apoyo: 1, apoyoMonto: 300,
     destacadoDias: null, horario: horario(['mar', 'mie', 'jue', 'vie', 'sab', 'dom'], '06:00', '20:00'), sitio: null, ig: null, fb: null,
   },
@@ -49,6 +51,7 @@ const NEGOCIOS = [
     slug: 'mariscos-el-puerto-nuevo', nombre: 'Mariscos El Puerto Nuevo', categoria: 'comida-antojitos', zip: '90015',
     descripcion: 'Cocteles de camarón, ceviches, pescado frito y mariscadas estilo Sinaloa. Ambiente familiar y servicio a domicilio.',
     sobre: 'Pescado y marisco fresco todos los días. Prueba nuestro coctel campechana y las tostadas de ceviche de callo.',
+    productos: ['cocteles de camarón', 'ceviches', 'pescado frito', 'mariscadas'],
     tel: '2135550188', wa: '2135550190', dir: '1200 S Maple Ave', precio: 18, domicilio: 1, apoyo: 0,
     destacadoDias: 18, horario: horario(['mie', 'jue', 'vie', 'sab', 'dom', 'lun'], '11:00', '21:00'), sitio: 'mariscoselpuertonuevo.com', ig: null, fb: null,
   },
@@ -56,6 +59,7 @@ const NEGOCIOS = [
     slug: 'taller-mecanico-hermanos-garcia', nombre: 'Taller Mecánico Hermanos García', categoria: 'talleres-mecanica', zip: '90022',
     descripcion: 'Mecánica general, afinaciones, frenos, clutch y diagnóstico por computadora. Presupuesto sin compromiso.',
     sobre: 'Más de 20 años reparando autos y trocas. Hablamos español y explicamos cada reparación antes de empezar.',
+    productos: ['frenos', 'clutch', 'afinaciones', 'diagnóstico por computadora'],
     tel: '3235550111', wa: '3235550111', dir: '5812 E Olympic Blvd', precio: 60, domicilio: 0, apoyo: 0,
     destacadoDias: null, horario: H({ lun: ['08:00', '18:00'], mar: ['08:00', '18:00'], mie: ['08:00', '18:00'], jue: ['08:00', '18:00'], vie: ['08:00', '18:00'], sab: ['08:00', '14:00'] }), sitio: null, ig: null, fb: null,
   },
@@ -203,6 +207,7 @@ const NEGOCIOS = [
     slug: 'botanica-y-farmacia-la-fe', nombre: 'Botánica y Farmacia La Fe', categoria: 'tiendas', zip: '93701',
     descripcion: 'Remedios naturales, hierbas, veladoras, aceites y productos de cuidado personal. Atención en español.',
     sobre: 'Un rincón de tradición y bienestar en Fresno. Encontrarás tés, pomadas y artículos para el hogar.',
+    productos: ['insulina', 'glucómetro', 'vitaminas', 'remedios naturales', 'veladoras'],
     tel: '5595550123', wa: null, dir: '1200 Fulton St', precio: 12, domicilio: 0, apoyo: 0,
     destacadoDias: null, horario: horario(['lun', 'mar', 'mie', 'jue', 'vie', 'sab'], '09:00', '19:00'), sitio: null, ig: null, fb: null,
   },
@@ -228,7 +233,7 @@ NEGOCIOS.forEach((n, i) => {
   const wa = n.wa ? `+1${n.wa}` : null;
   lineas.push(
     `INSERT INTO negocios (
-  id, slug, propietario_id, categoria_id, nombre, descripcion, sobre,
+  id, slug, propietario_id, categoria_id, nombre, descripcion, sobre, productos,
   telefono, whatsapp, correo_publico, sitio_web, facebook, instagram,
   direccion, ciudad, estado_us, zip, lat, lon, zona_horaria,
   precio_desde, habla_espanol, abierto_24h, a_domicilio, horario,
@@ -236,7 +241,7 @@ NEGOCIOS.forEach((n, i) => {
   creado, actualizado
 )
 SELECT
-  ${esc(id)}, ${esc(n.slug)}, 'demo-dueno', ${esc(n.categoria)}, ${esc(n.nombre)}, ${esc(n.descripcion)}, ${esc(n.sobre)},
+  ${esc(id)}, ${esc(n.slug)}, 'demo-dueno', ${esc(n.categoria)}, ${esc(n.nombre)}, ${esc(n.descripcion)}, ${esc(n.sobre)}, ${esc(n.productos ? JSON.stringify(n.productos) : null)},
   ${esc(tel)}, ${esc(wa)}, NULL, ${esc(urlWeb(n.sitio))}, ${esc(urlRed(n.fb, 'facebook'))}, ${esc(urlRed(n.ig, 'instagram'))},
   ${esc(n.dir || null)}, z.ciudad, z.estado_us, z.zip, z.lat, z.lon, z.zona_horaria,
   ${n.precio ?? 'NULL'}, 1, ${n.veinticuatro || 0}, ${n.domicilio || 0}, ${esc(n.horario || null)},

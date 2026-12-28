@@ -31,7 +31,7 @@ Los cobros con Stripe están activos en **modo LIVE (producción)** y **todos lo
 - **Búsqueda:** ZIP del visitante + radio de **10 mi** (ampliable a 25/50), sin fallback nacional; orden destacados vigentes primero, luego fichas con impulso de 24 h vigente y después más recientes.
 - **Impulsos:** créditos por cuenta (5/$5 USD o 10/$10 USD, pago único). Se aplican manualmente desde Boost en cada ficha o a todas las fichas (1 crédito por ficha = 24 h); si la ficha ya está impulsada, el crédito suma 24 h. Los pagos y suscripciones se administran en el Portal de Stripe.
 - **Pastillas:** Restaurante / comida, Taller / Autos, Construcción / Handyman, Servicios, Tiendas, A domicilio, Abierto 24/7 y Previa cita. Se ocultan cuando no hay resultados.
-- **Ficha:** contacto directo, fotos con lightbox, horario plegable, «Cómo llegar» solo si hay calle, sin sección «Información» duplicada; sin migas de pan. URL corta `latinoyp.com/{slug}/`, OG por negocio y botón «Compartir por WhatsApp»; el mensaje de contacto incluye el enlace de la ficha.
+- **Ficha:** contacto directo, fotos con lightbox, horario plegable, «Cómo llegar» solo si hay calle, «Productos y marcas» cuando el dueño los captura y bloque citable «Información del negocio» al pie (sin repetir teléfono ni dirección); sin migas de pan. URL corta `latinoyp.com/{slug}/`, OG por negocio y botón «Compartir por WhatsApp»; el mensaje de contacto incluye el enlace de la ficha.
 - **Compartir:** OG 1200×630, historia vertical 1080×1920, QR descargable y contador de compartidos en el panel (30 días).
 - **Alta:** 3 pasos (código de 6 dígitos → datos → publicada). Obligatorios: nombre, categoría, descripción (40–280), teléfono EE. UU. y ZIP. Logo 320 px y hasta 4 fotos de 1200 px convertidas a WebP en el navegador.
 - **Panel del dueño:** shell propio sin cabecera/pie públicos; inicio con resumen (incluye compartidos), listado horizontal con estadísticas, calidad y acciones (Editar, Ver ficha, Boost, Pausar/Reactivar); Oportunidades en pantalla propia con CTA; alta dentro del panel; edición simple con Kit para compartir y Boost al lado.
@@ -46,7 +46,7 @@ Los cobros con Stripe están activos en **modo LIVE (producción)** y **todos lo
 - Astro 7 SSR + `@astrojs/cloudflare` sobre Cloudflare Workers (`latinoyp-com`), D1 `latinoyp_db`, R2 `latinoyp-publico`.
 - Correo transaccional inmediato con **Resend**; recordatorio mensual con **Amazon SES v2** reservado para Fase 2.
 - Deploy automático desde `main` vía integración Cloudflare–Git; también `npm run deploy`.
-- Migraciones aplicadas en local y remota: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos, `0007` admin/moderación, `0008` Stripe impulsos, `0009` idempotencia Stripe.
+- Migraciones aplicadas en local y remota: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos, `0007` admin/moderación, `0008` Stripe impulsos, `0009` idempotencia Stripe, `0010` productos y marcas + FTS.
 
 ## Fases
 

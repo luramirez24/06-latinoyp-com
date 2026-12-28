@@ -36,11 +36,12 @@ horaria, términos legales).
 
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
 - **Fase 1 (MVP público + alta de fichas + panel del dueño + Admin MVP):** completa, **en producción** en
-  https://latinoyp.com (`astro check` 0/0/0, build limpio, **192 pruebas HTTP** en local, 28 pantallas ×
+  https://latinoyp.com (`astro check` 0/0/0, build limpio, **204 pruebas HTTP** en local, 28 pantallas ×
   7 anchos sin desbordes; Resend, R2, enlace mágico y Stripe live verificados). Incluye panel de control
-  con shell propio, oportunidades, Mi cuenta con contraseña opcional, calidad de ficha, kit para compartir
-  con URL corta/OG/QR/historia y administración general (`/admin`) con moderación de reportes.
-- **Infraestructura Cloudflare:** D1 `latinoyp_db` con migraciones 0001–0009 y **40,977 ZIP en remoto**
+  con shell propio, oportunidades, Mi cuenta con contraseña opcional, calidad de ficha, campos
+  **Productos y marcas** (búsqueda FTS + bloque citable), kit para compartir con URL corta/OG/QR/historia
+  y administración general (`/admin`) con moderación de reportes.
+- **Infraestructura Cloudflare:** D1 `latinoyp_db` con migraciones 0001–0010 y **40,977 ZIP en remoto**
   (0 negocios reales, 5 categorías, 1 admin `applogmx@gmail.com`); R2 `latinoyp-publico`; Worker
   `latinoyp-com` con rutas `latinoyp.com` y `www.latinoyp.com`; secretos `APP_SECRET`,
   `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `STRIPE_SECRET_KEY` y
@@ -59,7 +60,7 @@ Node 26 vive fuera del PATH de la shell; en cada terminal nueva:
 $env:Path = "C:\Users\luram\AppData\Local\hermes\tools\node-26.12.1-win32-x64;$env:Path"
 
 npm install
-npm run db:local          # aplica migrations/0001–0009 a la D1 local (.wrangler/)
+npm run db:local          # aplica migrations/0001–0010 a la D1 local (.wrangler/)
 npm run zips              # descarga GeoNames, genera .datos/zips.sql y lo carga (~40,977 ZIP)
 npm run seed:local        # 25 fichas demo con teléfonos ficticios 555-01xx (SOLO local)
 npm run dev -- --port 4326
@@ -88,14 +89,14 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `npm run db:local` | Aplica migraciones a la D1 local |
 | `npm run zips` | Importa ZIPs a D1 local (`node scripts/importar-zips.mjs --local`; `--remote` para producción) |
 | `npm run seed:local` | Carga los datos demo en la D1 local |
-| `npm run qa` | 192 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites) |
+| `npm run qa` | 204 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, productos/marcas, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites) |
 | `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
 | `npm run verify:prod` | Verificación de producción tras cada push: GTM, `index, follow` en páginas públicas, Stripe activo, `noindex`/sin GTM en `/entrar`, redirección de rutas privadas, cabeceras de seguridad y `/api/dev/demo` 404 |
+| `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
+| `node scripts/generar-marca.mjs` | Regenera favicon, isotipos PNG y `og.png` con Chrome headless |
 
 La QA local (`npm run qa`) incluye tres pruebas de que en localhost no se renderiza GTM/GA en portada,
 panel del dueño ni `/entrar`.
-| `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
-| `node scripts/generar-marca.mjs` | Regenera favicon, isotipos PNG y `og.png` con Chrome headless |
 
 > `qa` y `qa-visual` solo corren contra `localhost`. Para repetir `qa` muchas veces en la misma hora,
 > limpia los límites locales: `npx wrangler d1 execute latinoyp_db --local --command "DELETE FROM limites;"`.
@@ -108,7 +109,7 @@ panel del dueño ni `/entrar`.
 | `/buscar` | Resultados con `q`, `zip`, `radio` (10/25/50 mi), `espanol`, `veinticuatro`, `domicilio`, `cita`, `cat`, `pagina`; orden destacados vigentes → más recientes |
 | `/categoria/[slug]` | Landings de las 5 categorías: `comida-antojitos`, `talleres-mecanica`, `construccion-handyman`, `servicios`, `tiendas` |
 | `/categorias` | Índice de categorías con conteo |
-| `/[slug]` | Ficha pública con URL corta: contacto directo (WhatsApp con link de ficha en el mensaje, llamar, SMS, Cómo llegar), fotos con lightbox, horario, JSON-LD `LocalBusiness`, OG por negocio, barra fija móvil, guardar/compartir. |
+| `/[slug]` | Ficha pública con URL corta: contacto directo (WhatsApp con link de ficha en el mensaje, llamar, SMS, Cómo llegar), fotos con lightbox, horario, «Productos y marcas» (opcional), bloque citable «Información del negocio», JSON-LD `LocalBusiness` + `knowsAbout`, OG por negocio, barra fija móvil, guardar/compartir. |
 | `/og/[slug].png` · `/kit/[slug]/historia.png` · `/qr/[slug].svg` | Tarjeta Open Graph 1200×630, historia vertical 1080×1920 y QR descargable por negocio |
 | `/admin` · `/admin/negocios` · `/admin/moderacion` · `/admin/usuarios` · `/admin/demanda` · `/admin/cuenta` | Administración general (solo rol admin o `ADMIN_EMAILS`): pulso, negocios, moderación de reportes, usuarios, demanda y cuenta/contraseña del administrador. La cuenta admin no usa `/mi-negocio`: si cae ahí se redirige a `/admin` (y `/mi-negocio/cuenta` a `/admin/cuenta`); las APIs de dueño rechazan cuentas admin con 403 |
 | `/crear-ficha` → `/crear-ficha/negocio` → `/crear-ficha/listo` | Alta en 3 pasos: código de 6 dígitos al correo → formulario → publicación inmediata + confirmación |
@@ -185,13 +186,20 @@ panel del dueño ni `/entrar`.
 - **“Abierto ahora / Cerrado”** se calcula con `horario` (JSON por día, soporta cruzar medianoche) y
   la zona horaria IANA del ZIP en `src/lib/horario.ts`. “Abierto 24/7” es una bandera del negocio.
 
+## Productos y marcas (descubrimiento)
+
+- Campo opcional del alta/edición (`id="f-productos"`, `name="productos"`): texto separado por comas o líneas, hasta **25 términos de 2–40 caracteres**, sin enlaces; se deduplica sin distinguir mayúsculas ni acentos y se conserva el formato original (ej. `insulina, glucómetro, Truper`).
+- Se guarda como JSON en `negocios.productos` y se indexa en `negocios_fts` (búsqueda sin acentos y con prefijo); buscar `glucometro` o `insulina` encuentra la ficha aunque el producto no esté en la descripción. Ideal para farmacias, ferreterías, tiendas y negocios con muchas marcas.
+- En la ficha se muestra «Productos y marcas» (primeros 8 chips + plegable «+N productos y marcas»), se añade `knowsAbout` al JSON-LD y se incluye en el bloque citable «Información del negocio» al pie.
+- Suma **3 puntos** a la calidad de la ficha (no es obligatorio para publicar). Pruebas en `npm run qa`: campo visible, límites (enlaces, longitud, más de 25), deduplicación, ficha, bloque citable, JSON-LD, búsqueda con y sin acento y calidad.
+
 ## Seguridad y anti-spam
 
 - Honeypot (`empresa`) + trampa de tiempo (≥ 3 s, sello `ts`) en formularios; descarte silencioso
   con `200 {ok:true}` sin enviar ni guardar.
 - Límites por IP y por correo con hash HMAC (`APP_SECRET`), tabla `limites` (ventana deslizante).
 - Validación de servidor en todos los campos (`src/lib/negocios.ts → validarNegocio`); sin enlaces en
-  descripción ni en «Quiénes somos»; URLs normalizadas y restringidas a `http(s)`.
+  descripción, «Quiénes somos» ni productos/marcas (hasta 25 términos de 2–40 caracteres, sin duplicados); URLs normalizadas y restringidas a `http(s)`.
 - Imágenes: el navegador convierte a WebP (`src/scripts/imagenes.ts`); el Worker valida MIME, firma
   real (RIFF/WEBP, JPEG, PNG), peso (logo ≤ 1.5 MB, foto ≤ 3.5 MB) y máximo 4 fotos.
 - Compartidos: clic en compartir (nativo, copiar o WhatsApp) suma en `negocio_metricas.compartidos`; el kit del panel muestra el total de 30 días. El mensaje de contacto por WhatsApp incluye el nombre del negocio y el enlace corto de su ficha.
@@ -290,7 +298,7 @@ datos de prueba. Detalle en [`docs/ESTADO.md`](docs/ESTADO.md).
 ## Estructura
 
 ```
-migrations/          0001_esquema.sql · 0002_semilla_categorias.sql · 0003_hibrido.sql · 0004_oportunidades.sql · 0005_cuenta_admin.sql · 0006_compartidos.sql · 0007_admin_moderacion.sql · 0008_stripe_impulsos.sql · 0009_stripe_idempotencia.sql
+migrations/          0001_esquema.sql · 0002_semilla_categorias.sql · 0003_hibrido.sql · 0004_oportunidades.sql · 0005_cuenta_admin.sql · 0006_compartidos.sql · 0007_admin_moderacion.sql · 0008_stripe_impulsos.sql · 0009_stripe_idempotencia.sql · 0010_productos.sql
 scripts/             importar-zips.mjs · seed-local.mjs · qa.mjs · qa-marca.mjs · qa-visual.mjs · generar-marca.mjs
 src/data/            siteConfig.ts (marca, lema, planes)
 src/lib/             tipos · entorno · seguridad · http · sesion · geo · horario · formato · limites · antispam ·

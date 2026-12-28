@@ -11,6 +11,7 @@ import {
   slugify,
   telefonoE164,
 } from './seguridad';
+import { normalizarProductos } from './productos';
 import type { Categoria, D1, Negocio, Ubicacion, Zip } from './tipos';
 
 type NegocioTarjeta = Negocio & { distancia_mi: number | null };
@@ -20,6 +21,7 @@ type DatosNegocio = {
   categoria_id: string;
   descripcion: string;
   sobre: string | null;
+  productos: string | null;
   telefono: string;
   whatsapp: string;
   correo_publico: string | null;
@@ -185,9 +187,9 @@ export async function buscarNegocios(db: D1, filtros: FiltrosBusqueda): Promise<
     } else {
       const like = `%${escaparLike(normalizarBusqueda(q))}%`;
       where.push(
-        "(lower(n.nombre) LIKE ? ESCAPE '\\' OR lower(n.descripcion) LIKE ? ESCAPE '\\' OR lower(n.ciudad) LIKE ? ESCAPE '\\' OR n.categoria_id LIKE ? ESCAPE '\\')"
+        "(lower(n.nombre) LIKE ? ESCAPE '\\' OR lower(n.descripcion) LIKE ? ESCAPE '\\' OR lower(COALESCE(n.productos, '')) LIKE ? ESCAPE '\\' OR lower(n.ciudad) LIKE ? ESCAPE '\\' OR n.categoria_id LIKE ? ESCAPE '\\')"
       );
-      binds.push(like, like, like, like);
+      binds.push(like, like, like, like, like);
     }
   }
 
@@ -375,6 +377,9 @@ export function validarNegocio(
   if (sobre && sobre.length > 1200) errores.sobre = '«Quiénes somos» admite hasta 1200 caracteres.';
   else if (sobre && contarEnlaces(sobre) > 0) errores.sobre = '«Quiénes somos» no puede incluir enlaces.';
 
+  const prod = normalizarProductos(cuerpo.productos);
+  if (prod.error) errores.productos = prod.error;
+
   const telefono = telefonoE164(texto(cuerpo.telefono, 30));
   if (!telefono) errores.telefono = 'Escribe un teléfono válido de EE. UU. (10 dígitos).';
 
@@ -426,6 +431,7 @@ export function validarNegocio(
       categoria_id,
       descripcion,
       sobre,
+      productos: prod.productos,
       telefono,
       whatsapp,
       correo_publico,
@@ -472,15 +478,15 @@ export async function insertarNegocio(db: D1, propietarioId: string, datos: Dato
   await db
     .prepare(
       `INSERT INTO negocios (
-        id, slug, propietario_id, categoria_id, nombre, descripcion, sobre,
+        id, slug, propietario_id, categoria_id, nombre, descripcion, sobre, productos,
         telefono, whatsapp, correo_publico, sitio_web, facebook, instagram,
         direccion, ciudad, estado_us, zip, lat, lon, zona_horaria,
         precio_desde, habla_espanol, abierto_24h, a_domicilio, cita_previa, horario,
         fotos, estado, creado, actualizado
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
-      id, slug, propietarioId, datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre,
+      id, slug, propietarioId, datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre, datos.productos,
       datos.telefono, datos.whatsapp, datos.correo_publico, datos.sitio_web, datos.facebook, datos.instagram,
       datos.direccion, datos.ciudad, datos.estado_us, datos.zip, datos.lat, datos.lon, datos.zona_horaria,
       datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio, datos.cita_previa,
@@ -501,7 +507,7 @@ export async function actualizarNegocio(
   return db
     .prepare(
       `UPDATE negocios SET
-        categoria_id = ?, nombre = ?, descripcion = ?, sobre = ?,
+        categoria_id = ?, nombre = ?, descripcion = ?, sobre = ?, productos = ?,
         telefono = ?, whatsapp = ?, correo_publico = ?, sitio_web = ?, facebook = ?, instagram = ?,
         direccion = ?, ciudad = ?, estado_us = ?, zip = ?, lat = ?, lon = ?, zona_horaria = ?,
         precio_desde = ?, habla_espanol = ?, abierto_24h = ?, a_domicilio = ?, cita_previa = ?, horario = ?,
@@ -509,7 +515,7 @@ export async function actualizarNegocio(
       WHERE id = ? AND propietario_id = ?`
     )
     .bind(
-      datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre,
+      datos.categoria_id, datos.nombre, datos.descripcion, datos.sobre, datos.productos,
       datos.telefono, datos.whatsapp, datos.correo_publico, datos.sitio_web, datos.facebook, datos.instagram,
       datos.direccion, datos.ciudad, datos.estado_us, datos.zip, datos.lat, datos.lon, datos.zona_horaria,
       datos.precio_desde, datos.habla_espanol, datos.abierto_24h, datos.a_domicilio, datos.cita_previa,

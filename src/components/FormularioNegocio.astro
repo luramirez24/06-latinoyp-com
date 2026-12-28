@@ -1,6 +1,7 @@
 ---
 import Icono from './Icono.astro';
 import { DIAS, NOMBRE_DIA, parsearHorario } from '../lib/horario';
+import { productosDe } from '../lib/productos';
 import { formatearTelefono } from '../lib/seguridad';
 import type { Categoria, Negocio } from '../lib/tipos';
 
@@ -23,6 +24,7 @@ const waMismo = !n || !n.whatsapp || n.whatsapp === n.telefono;
 const telVisible = n?.telefono ? formatearTelefono(n.telefono) : '';
 const waVisible = n?.whatsapp && !waMismo ? formatearTelefono(n.whatsapp) : '';
 const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu negocio y calculamos distancias en millas.';
+const productosTexto = n ? productosDe(n.productos).join(', ') : '';
 ---
 
 <form class="formulario" id="form-negocio" action={accionForm} method="post" data-modo={modo} data-negocio-id={n?.id || ''} data-panel={panel ? '1' : '0'}>
@@ -66,6 +68,14 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
       <p class="contador" id="f-desc-contador" aria-live="polite">0/280</p>
       <p class="campo__ayuda">De 40 a 280 caracteres. Una línea: lo que más vendes o haces. Sin enlaces ni datos de contacto.</p>
       <p class="campo__error" data-error="descripcion"></p>
+    </div>
+
+    <div class="campo">
+      <label class="campo__etiqueta" for="f-productos">Productos y marcas <span class="campo__opcional">(opcional)</span></label>
+      <textarea class="area" id="f-productos" name="productos" maxlength="700" rows="2" placeholder="Ej. insulina, glucómetro, vitaminas, Truper" aria-describedby="f-productos-ayuda">{productosTexto}</textarea>
+      <p class="contador" id="f-productos-contador" aria-live="polite">0/25</p>
+      <p class="campo__ayuda" id="f-productos-ayuda">Separa con comas lo que vendes o las marcas que manejas (hasta 25). Ayuda a que te encuentren al buscar productos específicos; ideal para farmacias, ferreterías y tiendas.</p>
+      <p class="campo__error" data-error="productos"></p>
     </div>
 
     <details class="desplegable">
@@ -256,6 +266,8 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
     const waInput = form.querySelector<HTMLInputElement>('#f-whatsapp');
     const descripcion = form.querySelector<HTMLTextAreaElement>('#f-descripcion');
     const contador = form.querySelector<HTMLElement>('#f-desc-contador');
+    const productosInput = form.querySelector<HTMLTextAreaElement>('#f-productos');
+    const productosContador = form.querySelector<HTMLElement>('#f-productos-contador');
     const zipInput = form.querySelector<HTMLInputElement>('#f-zip');
     const zipInfo = form.querySelector<HTMLElement>('#f-zip-info');
     const horas = Array.from(form.querySelectorAll<HTMLInputElement>('#f-horario input[type="time"]'));
@@ -291,6 +303,18 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
     }
     descripcion?.addEventListener('input', pintarContador);
     pintarContador();
+
+    function pintarProductos() {
+      if (!productosInput || !productosContador) return;
+      const total = productosInput.value
+        .split(/[,;\n\r]+/)
+        .map((t) => t.trim())
+        .filter(Boolean).length;
+      productosContador.textContent = `${total}/25`;
+      productosContador.classList.toggle('contador--limite', total > 25);
+    }
+    productosInput?.addEventListener('input', pintarProductos);
+    pintarProductos();
 
     // Revisión del ZIP contra la tabla de EE. UU.
     let zipTimer: number | undefined;
@@ -430,6 +454,7 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
         categoria_id: String(fd.get('categoria_id') || ''),
         descripcion: String(fd.get('descripcion') || ''),
         sobre: String(fd.get('sobre') || ''),
+        productos: String(fd.get('productos') || ''),
         telefono: String(fd.get('telefono') || ''),
         whatsapp: chkWaMismo?.checked ? '' : String(fd.get('whatsapp') || ''),
         correo_publico: String(fd.get('correo_publico') || ''),

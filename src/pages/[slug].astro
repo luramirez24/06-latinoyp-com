@@ -7,6 +7,7 @@ import { recortar, formatearUsd, precioDesde } from '../lib/formato';
 import { distanciaMi, leerUbicacionEfectiva } from '../lib/geo';
 import { estadoHorario, horarioSemanal, indiceDiaHoy, parsearHorario } from '../lib/horario';
 import { fotosDe, urlMedia } from '../lib/media';
+import { productosDe, textoProductos } from '../lib/productos';
 import { obtenerNegocioPorSlug, registrarVista } from '../lib/negocios';
 import { digitosTelefono, formatearTelefono } from '../lib/seguridad';
 import type { Negocio } from '../lib/tipos';
@@ -50,6 +51,8 @@ let filasHorario: ReturnType<typeof horarioSemanal> = [];
 let hoyIdx = 0;
 let logo = '';
 let fotos: string[] = [];
+let productos: string[] = [];
+let infoNegocio = '';
 let destacadoVigente = false;
 
 let waUrl = '';
@@ -79,6 +82,7 @@ if (negocio) {
   hoyIdx = indiceDiaHoy(n.zona_horaria);
   logo = n.logo_clave ? urlMedia(env, n.logo_clave) : '';
   fotos = fotosDe(n).map((clave) => urlMedia(env, clave));
+  productos = productosDe(n.productos);
   destacadoVigente = !!n.destacado_hasta && new Date(n.destacado_hasta).getTime() > Date.now();
 
   const telDigitos = digitosTelefono(n.telefono);
@@ -150,8 +154,22 @@ if (negocio) {
     ...(n.resenas_conteo > 0
       ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: n.resenas_promedio, reviewCount: n.resenas_conteo } }
       : {}),
+    ...(productos.length ? { knowsAbout: productos } : {}),
   };
   jsonLd = [ldNegocio];
+
+  // Bloque citable para buscadores y asistentes de IA, al pie de la ficha.
+  infoNegocio = [
+    `${n.nombre} es un negocio de ${(n.categoria_nombre || n.categoria_id).toLowerCase()} en ${n.ciudad}, ${n.estado_us} (ZIP ${n.zip}).`,
+    n.precio_desde != null ? `Precio desde ${formatearUsd(n.precio_desde)}.` : '',
+    n.a_domicilio ? 'Ofrece servicio a domicilio.' : '',
+    n.cita_previa ? 'Atiende con previa cita.' : '',
+    n.abierto_24h ? 'Abierto las 24 horas.' : estado.detalle ? `Horario: ${estado.detalle}.` : '',
+    productos.length ? `Productos y marcas: ${textoProductos(productos)}.` : '',
+    n.sobre ? recortar(n.sobre, 500) : recortar(n.descripcion, 280),
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 ---
 
@@ -251,6 +269,27 @@ if (negocio) {
               <section class="h-f-bloque">
                 <h2>Quiénes somos</h2>
                 <p>{negocio.sobre}</p>
+              </section>
+            )}
+
+            {productos.length > 0 && (
+              <section class="h-f-bloque h-f-productos">
+                <h2>Productos y marcas</h2>
+                <ul class="h-f-etqs">
+                  {productos.slice(0, 8).map((producto) => (
+                    <li class="h-etq">{producto}</li>
+                  ))}
+                </ul>
+                {productos.length > 8 && (
+                  <details class="h-f-mas">
+                    <summary>+{productos.length - 8} productos y marcas</summary>
+                    <ul class="h-f-etqs">
+                      {productos.slice(8).map((producto) => (
+                        <li class="h-etq">{producto}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </section>
             )}
 
@@ -417,6 +456,13 @@ if (negocio) {
             )}
           </aside>
         </div>
+
+        {infoNegocio && (
+          <section class="h-f-citable" aria-label="Información del negocio">
+            <h2>Información del negocio</h2>
+            <p>{infoNegocio}</p>
+          </section>
+        )}
 
         <p class="h-f-dueno">
           ¿Es tu negocio? <a href="/entrar">Entra a tu panel</a> o <a href="/crear-ficha">reclámalo aquí</a>.

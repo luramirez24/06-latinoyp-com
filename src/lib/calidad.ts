@@ -1,5 +1,6 @@
 import { parsearHorario } from './horario';
 import { fotosDe } from './media';
+import { productosDe } from './productos';
 import type { Negocio } from './tipos';
 
 type NivelCalidad = 'alto' | 'medio' | 'bajo';
@@ -82,9 +83,17 @@ export function calcularCalidad(n: Negocio): Calidad {
     {
       clave: 'sobre',
       etiqueta: 'Quiénes somos',
-      peso: 7,
+      peso: 6,
       ok: (n.sobre || '').trim().length >= 20,
       pista: 'Cuenta más de tu negocio en «Quiénes somos».',
+      ancla: '#datos',
+    },
+    {
+      clave: 'productos',
+      etiqueta: 'Productos y marcas',
+      peso: 3,
+      ok: productosDe(n.productos).length > 0,
+      pista: 'Agrega productos o marcas que vendes para que te encuentren al buscarlos.',
       ancla: '#datos',
     },
     {
@@ -98,7 +107,7 @@ export function calcularCalidad(n: Negocio): Calidad {
     {
       clave: 'redes',
       etiqueta: 'Sitio web o redes',
-      peso: 6,
+      peso: 5,
       ok: !!(n.sitio_web || n.facebook || n.instagram),
       pista: 'Agrega tu sitio web, Facebook o Instagram.',
       ancla: '#datos',
@@ -122,7 +131,7 @@ export function calcularCalidad(n: Negocio): Calidad {
     {
       clave: 'descripcion',
       etiqueta: 'Descripción amplia',
-      peso: 3,
+      peso: 2,
       ok: descripcion.length >= 120,
       pista: 'Amplía tu descripción a 120 caracteres o más.',
       ancla: '#datos',
