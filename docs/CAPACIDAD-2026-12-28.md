@@ -48,9 +48,9 @@ Supuestos conservadores por solicitud de páginas:
 |---|---|---|---|
 | Arranque (10k fichas, tráfico ligero) | 60,000 | 0.12 M | **$5/mes** (Workers Paid, todo incluido) |
 | Crecimiento (≈100k visitantes) | 300,000 | 0.6 M | **$5/mes** |
-| Tracción (≈500k visitantes) | 1.5 M | 3.0 M | **$5–6/mes** (CPU dentro o cerca del límite) |
-| Alto (≈1 M visitantes) | 3.0 M | 6.0 M | **$5–8/mes** (CPU extra ~$1–2; solicitudes aún dentro de 10 M) |
-| Muy alto (≈5 M visitantes) | 15 M | 30 M | **~$25–35/mes** (≈$6 de solicitudes + ≈$4 de CPU + R2 ops) |
+| Tracción (≈500k visitantes) | 1.5 M | 3.0 M | **$5/mes** (CPU cerca del límite incluido) |
+| Alto (≈1 M visitantes) | 3.0 M | 6.0 M | **$5–7/mes** (≈$0.6–1.2 de CPU extra; solicitudes dentro de 10 M) |
+| Muy alto (≈5 M visitantes) | 15 M | 30 M | **~$18–25/mes** ($5 base + ≈$6 de solicitudes + ≈$5–8 de CPU + R2 ops) |
 
 - **Workers:** hasta ~10 M solicitudes/mes y 30 M ms de CPU se paga solo el plan de **$5/mes**.
   Pasado eso, el costo crece linealmente y sigue siendo muy bajo para un directorio.
@@ -82,8 +82,8 @@ Supuestos conservadores por solicitud de páginas:
 ## Conclusión rápida
 
 Para **10,000 negocios con tráfico regular (decenas a cientos de miles de visitas al mes)**,
-Cloudflare cuesta alrededor de **$5 USD/mes** (Workers Paid), el almacenamiento D1/R2 está dentro de
-los mínimos incluidos por varios años y el primer límite a vigilar es el **CPU de 30 M ms/mes**
-(no el espacio ni las solicitudes). El trabajo previo importante no es pagar más infraestructura,
-sino **cambiar el prefiltro de búsqueda de `LIMIT 400` global a una consulta por zona** para que la
-búsqueda siga siendo correcta a esa escala.
+Cloudflare cuesta alrededor de **$5 USD/mes** (Workers Paid; incluso ~1 M de visitantes/mes ronda
+$5–7), el almacenamiento D1/R2 está dentro de los mínimos incluidos por varios años y el primer
+límite a vigilar es el **CPU de 30 M ms/mes** (no el espacio ni las solicitudes). El trabajo previo
+importante no es pagar más infraestructura, sino **cambiar el prefiltro de búsqueda de `LIMIT 400`
+global a una consulta por zona** para que la búsqueda siga siendo correcta a esa escala.
