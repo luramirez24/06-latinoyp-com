@@ -197,14 +197,17 @@ const detalleAccion = (entidad: string, detalle: string | null) => {
         <ul class="ad-mini-lista">
           {ultimas.results.map((f) => (
             <li>
-              <div>
-                <a class="ad-mini-nombre" href={`/admin/negocios?q=${encodeURIComponent(f.slug)}`}>{f.nombre}</a>
-                <p class="ad-mini-meta">{f.categoria} · {f.ciudad}, {f.estado_us} · {f.propietario_correo}</p>
-              </div>
-              <div class="ad-mini-der">
-                <span class:list={['pill', `pill--${f.estado}`]}>{textosEstado[f.estado] || f.estado}</span>
-                <span class="ad-mini-fecha">{fechaCorta(f.creado)}</span>
-              </div>
+              <a class="ad-mini-link" href={`/admin/negocios?q=${encodeURIComponent(f.slug)}`}>
+                <div>
+                  <span class="ad-mini-nombre">{f.nombre}</span>
+                  <p class="ad-mini-meta">{f.categoria} · {f.ciudad}, {f.estado_us} · {f.propietario_correo}</p>
+                </div>
+                <div class="ad-mini-der">
+                  <span class:list={['pill', `pill--${f.estado}`]}>{textosEstado[f.estado] || f.estado}</span>
+                  <span class="ad-mini-fecha">{fechaCorta(f.creado)}</span>
+                </div>
+                <span class="ad-mini-flecha" aria-hidden="true"><Icono nombre="flecha-der" tam={16} /></span>
+              </a>
             </li>
           ))}
         </ul>
@@ -216,20 +219,49 @@ const detalleAccion = (entidad: string, detalle: string | null) => {
         <h2 id="t-pendientes">Pendientes y avisos</h2>
         <ul class="ad-avisos">
           <li>
-            <span><strong>Reportes de fichas</strong><small>{pendientes > 0 ? 'Requieren revisión' : 'Sin reportes pendientes'}</small></span>
-            <a class:list={['pill', pendientes > 0 ? 'pill--rechazado' : 'pill--activo']} href="/admin/moderacion">{pendientes}</a>
+            <a class="ad-aviso-link" href="/admin/moderacion">
+              <span class="ad-aviso-txt">
+                <strong>Reportes de fichas</strong>
+                <small>{pendientes > 0 ? 'Requieren revisión' : 'Sin reportes pendientes'}</small>
+              </span>
+              <span class="ad-fila-der">
+                <span class:list={['pill', pendientes > 0 ? 'pill--rechazado' : 'pill--activo']}>{pendientes}</span>
+                <Icono nombre="flecha-der" tam={16} />
+              </span>
+            </a>
           </li>
           <li>
-            <span><strong>Búsquedas sin resultados · 30 días</strong><small>{plural(busquedas.veces, 'búsqueda', 'búsquedas')} en {plural(busquedas.total, 'combinación', 'combinaciones')} de consulta y zona</small></span>
-            <a class="enlace" href="/admin/demanda">Ver demanda</a>
+            <a class="ad-aviso-link" href="/admin/demanda">
+              <span class="ad-aviso-txt">
+                <strong>Búsquedas sin resultados · 30 días</strong>
+                <small>{plural(busquedas.veces, 'búsqueda', 'búsquedas')} en {plural(busquedas.total, 'combinación', 'combinaciones')} de consulta y zona</small>
+              </span>
+              <span class="ad-fila-der">
+                <span>Ver demanda</span>
+                <Icono nombre="flecha-der" tam={16} />
+              </span>
+            </a>
           </li>
           <li>
-            <span><strong>Usuarios registrados</strong><small>{plural(u.total, 'cuenta', 'cuentas')} · {u.nuevos === 1 ? '1 nueva' : `${u.nuevos} nuevas`} esta semana · {u.admins === 1 ? '1 admin' : `${u.admins} admins`}</small></span>
-            <a class="enlace" href="/admin/usuarios">Ver usuarios</a>
+            <a class="ad-aviso-link" href="/admin/usuarios">
+              <span class="ad-aviso-txt">
+                <strong>Usuarios registrados</strong>
+                <small>{plural(u.total, 'cuenta', 'cuentas')} · {u.nuevos === 1 ? '1 nueva' : `${u.nuevos} nuevas`} esta semana · {u.admins === 1 ? '1 admin' : `${u.admins} admins`}</small>
+              </span>
+              <span class="ad-fila-der">
+                <span>Ver usuarios</span>
+                <Icono nombre="flecha-der" tam={16} />
+              </span>
+            </a>
           </li>
           <li>
-            <span><strong>Stripe</strong><small>{stripeListo ? (stripeLive ? 'Pagos en línea activos (Stripe Live)' : 'Claves configuradas; pagos en modo de prueba') : 'Pendiente de configurar; la UI muestra «Muy pronto»'}</small></span>
-            <span class:list={['etiqueta', stripeListo ? 'etiqueta--apoyo' : '']}>{stripeListo ? 'Conectado' : 'Muy pronto'}</span>
+            <span class="ad-aviso-estatico">
+              <span class="ad-aviso-txt">
+                <strong>Stripe</strong>
+                <small>{stripeListo ? (stripeLive ? 'Pagos en línea activos (Stripe Live)' : 'Claves configuradas; pagos en modo de prueba') : 'Pendiente de configurar; la UI muestra «Muy pronto»'}</small>
+              </span>
+              <span class:list={['etiqueta', stripeListo ? 'etiqueta--apoyo' : '']}>{stripeListo ? 'Conectado' : 'Muy pronto'}</span>
+            </span>
           </li>
         </ul>
       </section>

@@ -422,6 +422,7 @@ let negocioSlug = '';
   const demoAdmin = await pedir('/api/dev/demo', { metodo: 'POST', sesion: sesionAdmin });
   revisar('Sesión demo local de administrador', demoAdmin.estado === 303 && sesionAdmin.cookies.has('lyp_sesion'));
   const adminPulso = await pedir('/admin', { sesion: sesionAdmin });
+  revisar('Admin: filas del Pulso son enlaces de fila completa', adminPulso.texto.includes('class="ad-aviso-link" href="/admin/moderacion"') && adminPulso.texto.includes('class="ad-aviso-link" href="/admin/demanda"') && adminPulso.texto.includes('class="ad-aviso-link" href="/admin/usuarios"') && adminPulso.texto.includes('class="ad-mini-link"') && !adminPulso.texto.includes('<a class="enlace" href="/admin/demanda">'));
   revisar('Admin: Pulso con KPIs y shell propio', adminPulso.estado === 200 && adminPulso.texto.includes('Pulso de LatinoYP') && adminPulso.texto.includes('class="pbar"') && adminPulso.texto.includes('Negocios') && adminPulso.texto.includes('Moderación') && adminPulso.texto.includes('Demanda') && !adminPulso.texto.includes('<footer'));
   const adminNegocios = await pedir('/admin/negocios', { sesion: sesionAdmin });
   revisar('Admin: Negocios con filtros y acciones', adminNegocios.estado === 200 && adminNegocios.texto.includes('Filtrar') && adminNegocios.texto.includes('Destacar 30 días') && adminNegocios.texto.includes('Pausar'));
