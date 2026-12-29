@@ -4,6 +4,7 @@ import { enviarTransaccional, mensajeBienvenida } from '../../../lib/correo';
 import { urlSitio } from '../../../data/siteConfig';
 import { esAdminGeneral } from '../../../lib/admin';
 import { entorno, secretoApp } from '../../../lib/entorno';
+import { registrarAltaNegocioHub } from '../../../lib/hub';
 import { buscarZip } from '../../../lib/geo';
 import { ipDe, json, leerJson, texto } from '../../../lib/http';
 import { limitar } from '../../../lib/limites';
@@ -52,6 +53,28 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   const { id, slug } = await insertarNegocio(db, usuario.id, datos);
+
+  // Panel interno de Tu Web Económica (D1 HUB_DB): guarda el lead del alta y su form_submit.
+  // Solo se ejecuta cuando la ficha ya quedó insertada en D1 local; si el hub falla, el alta sigue.
+  const categoriaNombre = categorias.find((c) => c.id === datos.categoria_id)?.nombre || datos.categoria_id;
+  await registrarAltaNegocioHub(env, {
+    usuario,
+    negocio: {
+      id,
+      slug,
+      nombre: datos.nombre,
+      categoria: categoriaNombre,
+      ciudad: datos.ciudad,
+      estado_us: datos.estado_us,
+      zip: datos.zip,
+      whatsapp: datos.whatsapp,
+      telefono: datos.telefono,
+    },
+    visitorId: cuerpo.visitor_id,
+    sessionId: cuerpo.session_id,
+    device: cuerpo.device,
+    pagina: cuerpo.pagina,
+  });
 
   // Enlace mágico de edición (un solo uso, 30 minutos) para el correo de bienvenida.
   const token = aleatorio(32);

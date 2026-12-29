@@ -66,6 +66,8 @@ export function marcarCarga(form: HTMLFormElement) {
 declare global {
   interface Window {
     lypEvento?: (nombre: string, parametros?: Record<string, unknown>) => void;
+    tweTrack?: (nombre: string, meta?: Record<string, unknown>) => void;
+    tweAnalytics?: { visitorId?: string; sessionId?: string; device?: string };
   }
 }
 

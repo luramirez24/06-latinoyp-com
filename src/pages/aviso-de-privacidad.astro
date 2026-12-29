@@ -10,7 +10,7 @@ import { SITIO } from '../data/siteConfig';
   <!-- Entidad operadora: LatinoYP.com · Contacto oficial de privacidad: soporte@latinoyp.com. Si se requiere dirección postal, añadirla en la sección 11. -->
   <section class="caja pagina-cabeza">
     <h1 class="pagina-titulo">Aviso de privacidad</h1>
-    <p class="prosa__fecha">Última actualización: 22 de diciembre de 2026</p>
+    <p class="prosa__fecha">Última actualización: 28 de diciembre de 2026</p>
   </section>
 
   <section class="bloque">
@@ -30,6 +30,7 @@ import { SITIO } from '../data/siteConfig';
           <li><strong>Favoritos:</strong> si guardas negocios, la lista vive en el almacenamiento local de tu navegador.</li>
           <li><strong>Datos técnicos de seguridad:</strong> dirección IP y marca de tiempo de las solicitudes a formularios, transformadas en un hash para limitar abusos; no se guarda la IP en claro.</li>
           <li><strong>Métricas de la ficha:</strong> contamos visitas y clics en botones de contacto por negocio y por día. Son contadores agregados, sin cookies ni perfiles personales.</li>
+          <li><strong>Medición propia del panel interno:</strong> usamos una medición de primera parte para alimentar el panel privado de Tu Web Económica (<code>tuwebeconomica.com/admin</code>). Guardamos un identificador aleatorio de visitante en el almacenamiento local de tu navegador (<code>twe_vid</code>) y otro de sesión en el almacenamiento de sesión (<code>twe_sid</code>), la página vista, el dominio de referencia, el tipo de dispositivo, clics en botones de contacto (WhatsApp, teléfono, SMS, correo y «Cómo llegar») y búsquedas realizadas sin guardar el texto buscado. Esta información se almacena en una base de datos Cloudflare D1 operada por Tu Web Económica (<code>tuwebeconomica_admin</code>), no se usa para publicidad ni se vende. Si tu navegador envía «Do Not Track», esta medición no se activa.</li>
           <li><strong>Reseñas (cuando estén disponibles):</strong> nombre visible, correo verificado (guardado solo como hash) y texto de la reseña.</li>
         </ul>
 
@@ -51,6 +52,7 @@ import { SITIO } from '../data/siteConfig';
           <li><code>lyp_sesion</code>: mantiene tu sesión iniciada en el panel. Es esencial; dura 30 días.</li>
           <li><code>lyp_ubi</code>: recuerda tu ZIP Code o ubicación aproximada para ordenar resultados. Dura 180 días; puedes borrarla desde el pie de página («Cambiar ubicación») o en tu navegador.</li>
           <li><code>lyp_favoritos</code> (almacenamiento local): tus negocios guardados en este dispositivo.</li>
+          <li><code>twe_vid</code> (almacenamiento local) y <code>twe_sid</code> (almacenamiento de sesión): identificadores aleatorios de nuestra medición propia para contar visitas, usuarios y clics en el panel interno de Tu Web Económica. No son cookies y puedes borrarlos limpiando los datos de tu navegador.</li>
           <li><strong>Medición (Google Tag Manager):</strong> usamos Google Tag Manager para administrar etiquetas de medición. Al interactuar con el sitio, las etiquetas configuradas (por ejemplo, Google Analytics 4 o Google Ads) pueden cargar cookies o identificadores como <code>_ga</code>, <code>_ga_*</code> o <code>_gcl_au</code> para medir visitas y conversiones de forma agregada. No vendemos audiencias ni usamos estos datos para identificar personas.</li>
         </ul>
         <p>
@@ -66,6 +68,7 @@ import { SITIO } from '../data/siteConfig';
           <li><strong>Amazon Web Services (SES)</strong>: envío del recordatorio mensual por correo.</li>
           <li><strong>Stripe</strong>: procesamiento de pagos y gestión de suscripciones. No recibimos ni almacenamos los números completos de tu tarjeta.</li>
           <li><strong>Google</strong>: Google Tag Manager, Analytics y Ads para medición (si las etiquetas están configuradas), o cuando eliges abrir «Cómo llegar» en Google Maps.</li>
+          <li><strong>Tu Web Económica</strong>: desarrollador y operador del panel interno de métricas; su base de datos Cloudflare D1 (<code>tuwebeconomica_admin</code>) guarda visitas, clics y los datos de contacto de las altas de negocio para seguimiento interno.</li>
         </ul>
 
         <h2>5. Cuánto tiempo conservamos los datos</h2>
@@ -74,6 +77,7 @@ import { SITIO } from '../data/siteConfig';
           <li>Códigos de verificación y enlaces mágicos: se invalidan a los 10 o 30 minutos y se borran en un máximo de 24 horas.</li>
           <li>Registros de límites anti-spam: máximo 48 horas.</li>
           <li>Registros de correos enviados y pagos: hasta 5 años por razones contables y de soporte.</li>
+          <li>Medición propia y contactos del panel interno: hasta 24 meses desde el registro o el último contacto.</li>
         </ul>
 
         <h2>6. Tus derechos (CCPA/CPRA y leyes estatales)</h2>

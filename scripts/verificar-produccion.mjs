@@ -100,6 +100,20 @@ try {
   ok(false, 'cabeceras de seguridad', `error=${err instanceof Error ? err.message : 'error'}`);
 }
 
+// 5b) Tracker first-party del hub interno: presente en portada, ausente en /entrar.
+try {
+  const { res, html } = await get('/');
+  ok(res.status === 200 && html.includes('__tweTrackerLoaded') && html.includes('/api/track'), 'tracker del hub en portada');
+} catch (err) {
+  ok(false, 'tracker del hub en portada', `error=${err instanceof Error ? err.message : 'error'}`);
+}
+try {
+  const { res, html } = await get('/entrar');
+  ok(res.status === 200 && !html.includes('__tweTrackerLoaded'), '/entrar sin tracker del hub');
+} catch (err) {
+  ok(false, '/entrar sin tracker del hub', `error=${err instanceof Error ? err.message : 'error'}`);
+}
+
 // 6) Salud y atajo de desarrollo apagado en producción.
 try {
   const salud = await fetch(cacheBust('/api/salud'), { headers: { 'cache-control': 'no-cache' } });

@@ -1,0 +1,185 @@
+---
+interface Props {
+  siteId?: string;
+}
+
+const { siteId = 'latinoyp' } = Astro.props;
+---
+
+<!-- Medición first-party del hub interno de Tu Web Economica. Solo escribe en HUB_DB (/api/track). -->
+<script is:inline define:vars={{ siteId }}>
+  (function () {
+    if (window.__tweTrackerLoaded) return;
+    window.__tweTrackerLoaded = true;
+
+    var path = location.pathname;
+    if (new RegExp('^/(admin|coordinar|mi-negocio|entrar|api|og|media)(/|$)|^/crear-ficha/(negocio|listo)(/|$)').test(path)) return;
+    if (navigator.doNotTrack === '1' || navigator.webdriver) return;
+
+    function uid() {
+      try {
+        if (crypto.randomUUID) return crypto.randomUUID();
+      } catch (e) {}
+      return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    }
+
+    var memV = '';
+    var memS = '';
+    function getVisitor() {
+      try {
+        var v = localStorage.getItem('twe_vid');
+        if (!v) {
+          v = uid();
+          localStorage.setItem('twe_vid', v);
+        }
+        return v;
+      } catch (e) {
+        if (!memV) memV = uid();
+        return memV;
+      }
+    }
+    function getSession() {
+      try {
+        var s = sessionStorage.getItem('twe_sid');
+        if (!s) {
+          s = uid();
+          sessionStorage.setItem('twe_sid', s);
+        }
+        return s;
+      } catch (e) {
+        if (!memS) memS = uid();
+        return memS;
+      }
+    }
+
+    var visitorId = getVisitor();
+    var sessionId = getSession();
+
+    function device() {
+      var w = window.innerWidth || 0;
+      if (w < 768) return 'mobile';
+      if (w < 1024) return 'tablet';
+      return 'desktop';
+    }
+
+    function referrerHost() {
+      try {
+        if (!document.referrer) return '';
+        var host = new URL(document.referrer).hostname;
+        return host === location.hostname ? '' : host;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function send(name, meta) {
+      try {
+        var payload = {
+          site: siteId,
+          name: String(name || ''),
+          path: location.pathname,
+          referrer: referrerHost(),
+          device: device(),
+          visitor: visitorId,
+          session: sessionId,
+          meta: meta && typeof meta === 'object' ? meta : {},
+        };
+        var body = JSON.stringify(payload);
+        if (navigator.sendBeacon) {
+          var blob = new Blob([body], { type: 'application/json' });
+          if (navigator.sendBeacon('/api/track', blob)) return;
+        }
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: body,
+          keepalive: true,
+          credentials: 'same-origin',
+        }).catch(function () {});
+      } catch (e) {}
+    }
+
+    window.tweTrack = send;
+    window.tweAnalytics = { visitorId: visitorId, sessionId: sessionId, device: device() };
+
+    send('page_view', {});
+
+    // Inicio del alta: primer foco en el formulario publico de correo.
+    var formStart = false;
+    var formAlta = document.getElementById('form-codigo');
+    if (formAlta) {
+      formAlta.addEventListener('focusin', function () {
+        if (formStart) return;
+        formStart = true;
+        send('form_start', { tipo: 'alta' });
+      });
+    }
+
+    // Busquedas: solo tipo y banda de radio; nunca el texto buscado ni el ZIP.
+    var sinBarras = path;
+    while (sinBarras.length > 1 && sinBarras.charAt(sinBarras.length - 1) === '/') sinBarras = sinBarras.slice(0, -1);
+    if (sinBarras === '/buscar') {
+      try {
+        var qs = new URLSearchParams(location.search);
+        var q = (qs.get('q') || '').trim();
+        var cat = (qs.get('cat') || '').trim();
+        var filtros = qs.get('veinticuatro') === '1' || qs.get('domicilio') === '1' || qs.get('cita') === '1' || qs.get('espanol') === '1';
+        if (q || cat || filtros) {
+          var metaBusqueda = { tipo: q ? 'texto' : cat ? 'categoria' : 'filtros', con_texto: q ? 1 : 0 };
+          var radio = Number(qs.get('radio') || 10);
+          if (radio === 10 || radio === 25 || radio === 50) metaBusqueda.radio_mi = radio;
+          send('search', metaBusqueda);
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('click', function (event) {
+      var target = event.target;
+      if (!(target instanceof Element)) return;
+
+      var wa = target.closest('a[data-wa]');
+      if (wa) {
+        send('whatsapp_click', {
+          origen: wa.getAttribute('data-origen') || 'ficha',
+          servicio: wa.getAttribute('data-servicio') || 'whatsapp',
+        });
+        return;
+      }
+
+      var tel = target.closest('a[data-tel], a[href^="tel:"]');
+      if (tel) {
+        send('tel_click', {
+          origen: tel.getAttribute('data-origen') || 'ficha',
+          servicio: tel.getAttribute('data-servicio') || 'telefono',
+        });
+        return;
+      }
+
+      var sms = target.closest('a[data-sms], a[href^="sms:"]');
+      if (sms) {
+        send('sms_click', {
+          origen: sms.getAttribute('data-origen') || 'ficha',
+          servicio: sms.getAttribute('data-servicio') || 'sms',
+        });
+        return;
+      }
+
+      var maps = target.closest('a[data-maps], a[href*="google.com/maps"]');
+      if (maps) {
+        send('maps_click', {
+          origen: maps.getAttribute('data-origen') || 'ficha',
+          servicio: maps.getAttribute('data-servicio') || 'como_llegar',
+        });
+        return;
+      }
+
+      var mail = target.closest('a[data-email], a[href^="mailto:"]');
+      if (mail) {
+        send('email_click', {
+          origen: mail.getAttribute('data-origen') || 'sitio',
+          servicio: mail.getAttribute('data-servicio') || '',
+        });
+      }
+    }, true);
+  })();
+</script>

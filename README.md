@@ -36,13 +36,14 @@ horaria, términos legales).
 
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
 - **Fase 1 (MVP público + alta de fichas + panel del dueño + Admin MVP):** completa, **en producción** en
-  https://latinoyp.com (`astro check` 0/0/0, build limpio, **205 pruebas HTTP** en local, 28 pantallas ×
+  https://latinoyp.com (`astro check` 0/0/0, build limpio, **216 pruebas HTTP** en local, 28 pantallas ×
   7 anchos sin desbordes; Resend, R2, enlace mágico y Stripe live verificados). Incluye panel de control
   con shell propio, oportunidades, Mi cuenta con contraseña opcional, calidad de ficha, campos
   **Productos y marcas** (búsqueda FTS + bloque citable), kit para compartir con URL corta/OG/QR/historia
   y administración general (`/admin`) con moderación de reportes.
 - **Infraestructura Cloudflare:** D1 `latinoyp_db` con migraciones 0001–0010 y **40,977 ZIP en remoto**
-  (0 negocios reales, 5 categorías, 1 admin `applogmx@gmail.com`); R2 `latinoyp-publico`; Worker
+  (0 negocios reales, 5 categorías, 1 admin `applogmx@gmail.com`); binding `HUB_DB` → D1 compartida
+  `tuwebeconomica_admin` (panel interno de Tu Web Económica); R2 `latinoyp-publico`; Worker
   `latinoyp-com` con rutas `latinoyp.com` y `www.latinoyp.com`; secretos `APP_SECRET`,
   `RESEND_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `STRIPE_SECRET_KEY` y
   `STRIPE_WEBHOOK_SECRET` cargados en **modo LIVE**. Cloudflare–Git despliega automáticamente desde `main`.
@@ -89,7 +90,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `npm run db:local` | Aplica migraciones a la D1 local |
 | `npm run zips` | Importa ZIPs a D1 local (`node scripts/importar-zips.mjs --local`; `--remote` para producción) |
 | `npm run seed:local` | Carga los datos demo en la D1 local |
-| `npm run qa` | 205 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, productos/marcas, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites) |
+| `npm run qa` | 216 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, productos/marcas, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites, tracker del hub) |
 | `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
 | `npm run verify:prod` | Verificación de producción tras cada push: GTM, `index, follow` en páginas públicas, Stripe activo, `noindex`/sin GTM en `/entrar`, redirección de rutas privadas, cabeceras de seguridad y `/api/dev/demo` 404 |
 | `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
@@ -151,6 +152,7 @@ panel del dueño ni `/entrar`.
 | `POST /api/negocios/fotos` | Sube logo o foto (multipart; valida firma real, tipo y peso; R2) |
 | `POST /api/negocios/fotos/eliminar` | Elimina logo o foto propia |
 | `POST /api/metrica` | `sendBeacon`: suma clics de contacto por día (sin cookies) |
+| `POST /api/track` | Colector first-party del panel interno: valida host/Origin/JSON, allowlist de eventos, rate limit 120/min y guarda en `HUB_DB.events` (`site_id = latinoyp`); siempre responde 204 |
 | `GET /api/favoritos/resumen?slugs=` | Fichas activas para `/favoritos` |
 
 ## Correos: esquema híbrido (Resend + Amazon SES)
@@ -249,6 +251,13 @@ crear las etiquetas de conversión con los eventos clave (`whatsapp_click`, `for
 `checkout_iniciado`/`donacion_click`). El contenedor por sí solo no mide eventos personalizados hasta
 crear esas etiquetas. Al activar la medición se actualizó el aviso de privacidad (cookies `_ga`,
 `_ga_*`, `_gcl_au`).
+
+### Medición propia del panel interno (hub)
+
+- Binding `HUB_DB` → D1 `tuwebeconomica_admin` (compartida con el panel interno de Tu Web Económica; `site_id = latinoyp`).
+- `src/components/HubTracker.astro` se incluye en `Base.astro` (nunca en `/admin*`, `/mi-negocio*`, `/entrar*` ni en los pasos privados `/crear-ficha/negocio` y `/crear-ficha/listo`) y envía a `POST /api/track` (`src/pages/api/track.ts`): `page_view`, `whatsapp_click`, `tel_click`, `sms_click`, `maps_click`, `email_click`, `search` (sin texto buscado ni ZIP) y `form_start` (primer foco en el alta). Usa `twe_vid` en localStorage y `twe_sid` en sessionStorage; no usa cookies; respeta Do Not Track y no se ejecuta con `navigator.webdriver`.
+- `/api/track` valida host (`latinoyp.com`, `www.latinoyp.com`, `localhost`, `127.0.0.1`), `Origin` same-host, `Content-Type` JSON, allowlist de eventos y límite de 120/min por IP hasheada en `rate_limits` del hub; responde siempre 204.
+- El alta de negocio confirmada (`POST /api/negocios`) guarda además un lead en `leads` (`source = 'alta-negocio'`) y un evento `form_submit` en `events` solo cuando la ficha ya se insertó en D1 local; un fallo de `HUB_DB` nunca bloquea el alta. No se registran intentos fallidos ni spam. Las métricas internas (`negocio_metricas`, `busquedas_sin_resultado`) y GTM/GA4 siguen intactas.
 
 ## Variables y secretos
 

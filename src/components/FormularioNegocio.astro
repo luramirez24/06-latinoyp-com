@@ -250,6 +250,14 @@ const productosTexto = n ? productosDe(n.productos).join(', ') : '';
   const DIAS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
   const form = document.getElementById('form-negocio') as HTMLFormElement | null;
 
+  function leerStorage(tipo: 'localStorage' | 'sessionStorage', clave: string): string {
+    try {
+      return window[tipo].getItem(clave) || '';
+    } catch {
+      return '';
+    }
+  }
+
   function iniciar(form: HTMLFormElement) {
     const modo = form.dataset.modo || 'alta';
     const aviso = form.querySelector<HTMLElement>('[data-aviso]');
@@ -471,6 +479,17 @@ const productosTexto = n ? productosDe(n.productos).join(', ') : '';
         horario,
         empresa: String(fd.get('empresa') || ''),
         ts: Number(fd.get('ts') || 0),
+        // Solo el alta usa estos ids para vincular el lead del hub; editar no genera lead.
+        ...(modo === 'alta'
+          ? {
+              visitor_id: window.tweAnalytics?.visitorId || leerStorage('localStorage', 'twe_vid'),
+              session_id: window.tweAnalytics?.sessionId || leerStorage('sessionStorage', 'twe_sid'),
+              device:
+                window.tweAnalytics?.device ||
+                (window.innerWidth < 768 ? 'mobile' : window.innerWidth < 1024 ? 'tablet' : 'desktop'),
+              pagina: window.location.pathname,
+            }
+          : {}),
       };
 
       if (boton) {

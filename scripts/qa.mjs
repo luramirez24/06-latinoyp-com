@@ -123,6 +123,7 @@ console.log('\n1) Portada y páginas públicas');
   revisar('Contacto oficial soporte@latinoyp.com en el pie', home.texto.includes('soporte@latinoyp.com'));
   revisar('Cabeceras de seguridad (HSTS, CSP frame-ancestors, X-Frame-Options DENY, nosniff)', String(home.headers.get('strict-transport-security') || '').includes('max-age=') && String(home.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'") && home.headers.get('x-frame-options') === 'DENY' && home.headers.get('x-content-type-options') === 'nosniff');
   revisar('En local no se carga GTM/GA (sin visitas de prueba a GA4)', !home.texto.includes('googletagmanager') && !home.texto.includes('GTM-P443GR8Z') && !home.texto.includes('gtm.js'));
+  revisar('Portada carga el tracker first-party del hub (separado de GTM)', home.texto.includes('__tweTrackerLoaded') && home.texto.includes('/api/track') && home.texto.includes('twe_vid'));
   higiene(home.texto, 'portada');
 
   const sDefault = new Sesion();
@@ -250,6 +251,7 @@ let negocioSlug = '';
   const pagina = await pedir('/crear-ficha/negocio', { sesion: sesionDueno });
   revisar('Formulario de alta accesible con sesión', pagina.estado === 200 && pagina.texto.includes('Datos de tu negocio') && pagina.texto.includes('Los campos con') && !pagina.texto.includes('Se habla español'));
   revisar('Formulario de alta incluye Productos y marcas (opcional)', pagina.texto.includes('id="f-productos"') && pagina.texto.includes('Productos y marcas'));
+  revisar('Formulario privado de alta no carga el tracker del hub', !pagina.texto.includes('__tweTrackerLoaded'));
 
   const base = {
     nombre: `Taquería QA ${sufijo}`,
@@ -271,6 +273,11 @@ let negocioSlug = '';
     horario: { lun: ['09:00', '18:00'], mar: ['09:00', '18:00'] },
     empresa: '',
     ts: sello,
+    // Vínculo del alta con el tracker first-party del hub (se guarda en HUB_DB.leads).
+    visitor_id: `qa-hub-vis-${sufijo}`,
+    session_id: `qa-hub-ses-${sufijo}`,
+    device: 'desktop',
+    pagina: '/crear-ficha/negocio',
   };
 
   revisar('Alta sin sesión → 401', (await pedir('/api/negocios', { metodo: 'POST', json: base })).estado === 401);
@@ -398,6 +405,7 @@ let negocioSlug = '';
   revisar('Panel del dueño carga su ficha', panel.estado === 200 && panel.texto.includes(`Taquería QA ${sufijo} Actualizada`) && panel.texto.includes('Estadísticas de los últimos 30 días'));
   revisar('Panel de control con shell propio y acciones superiores', panel.texto.includes('class="pbar"') && panel.texto.includes('Ver sitio público') && panel.texto.includes('Salir') && panel.texto.includes('Oportunidades') && !panel.texto.includes('<footer') && !panel.texto.includes('class="h-cab"'));
   revisar('Panel en local no carga GTM/GA', !panel.texto.includes('googletagmanager') && !panel.texto.includes('GTM-P443GR8Z') && !panel.texto.includes('gtm.js'));
+  revisar('Panel privado del dueño no carga el tracker del hub', !panel.texto.includes('__tweTrackerLoaded'));
   revisar('Panel muestra KPI de compartidos', panel.texto.includes('Compartidos · 30 días'));
   revisar('Listado con acciones Editar, Ver ficha, Boost y Pausar con tooltip', panel.texto.includes('Editar') && panel.texto.includes('Ver ficha') && panel.texto.includes(`href="/${negocioSlug}/"`) && !panel.texto.includes(`href="/negocio/${negocioSlug}/"`) && panel.texto.includes('Boost') && panel.texto.includes('Pausar') && (panel.texto.includes('Comprar') || panel.texto.includes('Aplicar (1)') || panel.texto.includes('Muy pronto')) && panel.texto.includes('data-tip='));
   revisar('Columna de calidad con porcentaje, color y campos faltantes', panel.texto.includes('pd-fila__calidad') && panel.texto.includes('64%') && panel.texto.includes('Mejorable') && panel.texto.includes('pd-calidad--medio') && panel.texto.includes('Faltan: Logo, Fotos'));
@@ -505,6 +513,9 @@ console.log('\n5) Enlace mágico y sesión');
   const entrarPagina = await pedir('/entrar');
   revisar('/entrar pide un solo correo y ofrece los 3 métodos', entrarPagina.estado === 200 && (entrarPagina.texto.match(/type="email"/g) || []).length === 1 && entrarPagina.texto.includes('id="form-identificar"') && entrarPagina.texto.includes('data-metodo="enlace"') && entrarPagina.texto.includes('data-metodo="codigo"') && entrarPagina.texto.includes('data-metodo="password"') && entrarPagina.texto.includes('id="paso-acceso"'));
   revisar('/entrar nunca incluye GTM/GA', !entrarPagina.texto.includes('googletagmanager') && !entrarPagina.texto.includes('GTM-P443GR8Z') && !entrarPagina.texto.includes('gtm.js'));
+  revisar('/entrar no carga el tracker del hub', !entrarPagina.texto.includes('__tweTrackerLoaded'));
+  const privacidad = await pedir('/aviso-de-privacidad/');
+  revisar('Aviso de privacidad menciona el panel interno (D1) y la medición propia', privacidad.estado === 200 && privacidad.texto.includes('tuwebeconomica_admin') && privacidad.texto.includes('Medición propia') && privacidad.texto.includes('twe_vid'));
   const identNoExiste = await pedir('/api/entrar/identificar', { metodo: 'POST', json: { correo: `qa.nadie.${sufijo}@latinoyp.com`, empresa: '', ts: sello } });
   revisar('Identificar correo inexistente → existe:false (crear cuenta)', identNoExiste.estado === 200 && identNoExiste.datos?.ok === true && identNoExiste.datos?.existe === false);
   const identExiste = await pedir('/api/entrar/identificar', { metodo: 'POST', json: { correo: correoNuevo, empresa: '', ts: sello } });
@@ -673,6 +684,44 @@ console.log('\n7) Stripe Fase 2 (si está configurado en local)');
       console.log('  (omitido: sin STRIPE_WEBHOOK_SECRET local para firmar webhook)');
     }
   }
+}
+
+console.log('\n8) Colector first-party del hub (/api/track)');
+{
+  const marcaHub = `qa-hub-${sufijo}`;
+  const rutaHub = `/qa-hub-${sufijo}/`;
+  const aceptado = await pedir('/api/track', {
+    metodo: 'POST',
+    headers: { origin: BASE },
+    json: { site: 'latinoyp', name: 'page_view', path: rutaHub, referrer: '', device: 'desktop', visitor: marcaHub, session: `ses-${marcaHub}`, meta: {} },
+  });
+  revisar('/api/track acepta page_view del mismo origen → 204', aceptado.estado === 204 && aceptado.texto === '');
+  const ajeno = await pedir('/api/track', {
+    metodo: 'POST',
+    headers: { origin: 'https://origen-ajeno.example' },
+    json: { site: 'latinoyp', name: 'page_view', path: `${rutaHub}ajeno/`, visitor: `${marcaHub}-ajeno`, session: 'x', meta: {} },
+  });
+  revisar('/api/track ignora un origen ajeno → 204', ajeno.estado === 204 && ajeno.texto === '');
+  const formCliente = await pedir('/api/track', {
+    metodo: 'POST',
+    headers: { origin: BASE },
+    json: { site: 'latinoyp', name: 'form_submit', path: rutaHub, visitor: marcaHub, session: `ses-${marcaHub}` },
+  });
+  revisar('/api/track ignora form_submit enviado por el cliente → 204', formCliente.estado === 204);
+  const rutaPrivada = await pedir('/api/track', {
+    metodo: 'POST',
+    headers: { origin: BASE },
+    json: { site: 'latinoyp', name: 'page_view', path: '/mi-negocio', visitor: marcaHub, session: `ses-${marcaHub}` },
+  });
+  revisar('/api/track ignora rutas privadas → 204', rutaPrivada.estado === 204);
+  const busqueda = await pedir('/api/track', {
+    metodo: 'POST',
+    headers: { origin: BASE },
+    json: { site: 'latinoyp', name: 'search', path: '/buscar', visitor: marcaHub, session: `ses-${marcaHub}`, meta: { tipo: 'texto', con_texto: 1, radio_mi: 10, q: 'no debe guardarse' } },
+  });
+  revisar('/api/track acepta search con meta acotada → 204', busqueda.estado === 204);
+  const noJson = await pedir('/api/track', { metodo: 'POST', headers: { origin: BASE }, form: { name: 'page_view' } });
+  revisar('/api/track exige JSON → 204', noJson.estado === 204);
 }
 
 console.log(`\nQA: ${pasaron} pruebas aprobadas, ${fallaron.length} fallas.`);

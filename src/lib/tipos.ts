@@ -35,6 +35,8 @@ type R2Bucket = {
 
 export type Entorno = {
   LATINOYP_DB: D1;
+  /** D1 compartida del panel interno de Tu Web Económica (tuwebeconomica_admin). */
+  HUB_DB?: D1;
   MEDIA_R2?: R2Bucket;
   SITE_URL?: string;
   APP_SECRET?: string;

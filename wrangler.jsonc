@@ -7,6 +7,11 @@
       "binding": "LATINOYP_DB",
       "database_name": "latinoyp_db",
       "database_id": "084ff44f-6d83-4541-a9e7-0ddb20b4b86f"
+    },
+    {
+      "binding": "HUB_DB",
+      "database_name": "tuwebeconomica_admin",
+      "database_id": "53d690b6-6413-4960-9d56-7d59d146350a"
     }
   ],
   "r2_buckets": [

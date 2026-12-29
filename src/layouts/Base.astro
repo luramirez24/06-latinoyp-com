@@ -5,6 +5,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ModalUbicacion from '../components/ModalUbicacion.astro';
 import Medicion from '../components/Medicion.astro';
+import HubTracker from '../components/HubTracker.astro';
+import { trackerHubActivo } from '../lib/hub';
 import { MEDICION, medicionActiva, SITIO } from '../data/siteConfig';
 import { entorno } from '../lib/entorno';
 import { leerUbicacionEfectiva, textoUbicacion } from '../lib/geo';
@@ -40,6 +42,7 @@ const db = env?.LATINOYP_DB || null;
 const usuario: Usuario | null = db ? await usuarioActual(db, Astro.cookies).catch(() => null) : null;
 const ubi = leerUbicacionEfectiva(Astro.cookies);
 const medir = medicionActiva(Astro.url.hostname) && !/^\/(?:entrar|admin)(?:\/|$)/.test(Astro.url.pathname);
+const medirHub = trackerHubActivo(Astro.url.hostname, Astro.url.pathname);
 const sitio = (env?.SITE_URL || SITIO.url).replace(/\/+$/, '');
 const ruta = Astro.url.pathname.endsWith('/') || Astro.url.pathname.includes('.') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const urlCanonica = canonical ? new URL(canonical, sitio).href : `${sitio}${ruta}`;
@@ -95,5 +98,6 @@ const seguroJsonLd = (valor: unknown) => JSON.stringify(valor).replace(/</g, '\\
     </main>
     <Footer />
     <ModalUbicacion ubicacion={ubicacionTexto} />
+    {medirHub && <HubTracker siteId="latinoyp" />}
   </body>
 </html>
