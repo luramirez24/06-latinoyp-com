@@ -72,4 +72,5 @@ Actualizado el 26 de diciembre de 2026 tras pasar Stripe Fase 2 a modo LIVE (pro
 3. **Recordatorio mensual SES:** conectar Cron y `enviarPorSES`/`mensajeRecordatorio` (ya existen en `src/lib/`); rotar llaves SES compartidas por chat.
 4. **Fase 3:** SuperAdmin, importación masiva, reseñas y favoritos con cuenta.
 5. **Datos reales:** cargar los primeros negocios de Houston; los 25 negocios demo viven solo en D1 local.
+6. **Escalabilidad cuando llegue el tráfico** (disparadores anotados en `docs/CAPACIDAD-2026-12-28.md`): al acercarse a **400 fichas activas** corregir la búsqueda (`LIMIT 400` global → prefiltro por caja lat/lon e índices); configurar `MEDIA_URL` con dominio de R2 antes de publicar fotos reales; pasar a **Workers Paid ($5/mes)** al lanzar con tráfico real o si hay errores de CPU (10 ms en Free); vigilar el 60 % del Free (60k solicitudes/día, 3 M lecturas/día, 60k escrituras/día, 6 GB R2, 6 M ops R2 Clase B/mes).
 

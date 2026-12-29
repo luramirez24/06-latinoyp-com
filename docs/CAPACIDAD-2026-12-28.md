@@ -87,3 +87,24 @@ $5–7), el almacenamiento D1/R2 está dentro de los mínimos incluidos por vari
 límite a vigilar es el **CPU de 30 M ms/mes** (no el espacio ni las solicitudes). El trabajo previo
 importante no es pagar más infraestructura, sino **cambiar el prefiltro de búsqueda de `LIMIT 400`
 global a una consulta por zona** para que la búsqueda siga siendo correcta a esa escala.
+
+## Disparadores para revisar en el futuro (anotado el 28 dic 2026)
+
+No hacer nada de esto por anticipación; revisar cuando se cumpla el disparador:
+
+| Disparador | Acción |
+|---|---|
+| **Más de ~400 fichas activas a nivel nacional** (el `LIMIT 400` global puede dejar fuera fichas cercanas antiguas) | Corregir `buscarNegocios()`: prefiltro SQL por caja `lat/lon` + índices `(estado, creado)` y `(estado, categoria_id, creado)` |
+| Primeras fichas con fotos reales / tráfico público | Configurar `MEDIA_URL` con dominio propio de R2 (`media.latinoyp.com`) para que las imágenes no pasen por el Worker |
+| Lanzamiento con tráfico real o **cualquier error de CPU en Free** (10 ms por invocación) | Pasar a **Workers Paid ($5/mes)**; incluye 10 M solicitudes y 30 M ms de CPU |
+| **60 % del Free:** 60k solicitudes/día, 3 M filas leídas/día, 60k filas escritas/día, 3 GB D1, 6 GB R2, 6 M ops R2 Clase B/mes | Revisar métricas de Cloudflare y decidir upgrade u optimización antes de llegar al 100 % |
+| R2 supera ~6 GB (~7k–15k fichas según número de fotos) | No es urgente: el excedente cuesta centavos ($0.0185/GB-mes); solo monitorear |
+| R2 supera 10 GB o las fotos pasan de 4 por ficha | Revisar compresión/calidad; el excedente sigue siendo barato |
+| `/og/[slug].png` o `/kit/[slug]/historia.png` con mucho tráfico o errores de CPU | Cachear la imagen generada (R2/Cache API) o servirla estática |
+| Búsquedas sin resultados cercanos o lentitud al crecer | Revisar `rows_read` de D1 por búsqueda y aplicar el prefiltro por zona |
+| Cualquier trimestre con tráfico establecido | Revisar Workers/D1 metrics y alertas de Cloudflare; el gasto serio recién aparece a millones de páginas vistas/mes (~$18–25/mes a 15 M PV) |
+
+**Nota:** con fotos optimizadas en el navegador (WebP, logo ≤320 px, fotos ≤1200 px, hasta 4), 10,000
+fichas usan ~35–60 % de los 10 GB gratis de R2 y ~2 % de D1; 10,000 cuentas registradas son
+irrelevantes para el límite. El primer límite realista es el **CPU de 10 ms del plan Free** y, en
+segundo lugar, las lecturas D1 mientras la búsqueda conserve el `LIMIT 400` global.
