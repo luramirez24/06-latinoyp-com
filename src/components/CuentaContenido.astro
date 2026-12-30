@@ -55,7 +55,7 @@ const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) :
     <form class="formulario carta cuenta-form" id="form-cuenta" action="/api/cuenta" method="post">
       <div class="campo-oculto" aria-hidden="true">
         <label for="cu-empresa">Empresa (no llenar)</label>
-        <input id="cu-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+        <input id="cu-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" readonly />
       </div>
 
       <div class="aviso" data-aviso role="status" aria-live="polite"></div>
@@ -158,7 +158,7 @@ const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) :
     <form class="formulario carta cuenta-form" id="form-password" action="/api/cuenta/password" method="post">
       <div class="campo-oculto" aria-hidden="true">
         <label for="pw-empresa">Empresa (no llenar)</label>
-        <input id="pw-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+        <input id="pw-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" readonly />
       </div>
 
       <div class="aviso" data-aviso-password role="status" aria-live="polite"></div>
@@ -273,11 +273,11 @@ const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) :
         telefono: String(fd.get('telefono') || ''),
         direccion_personal: String(fd.get('direccion_personal') || ''),
         genero: String(fd.get('genero') || ''),
-        empresa: String(fd.get('empresa') || ''),
+        empresa: '',
       };
 
       const { estado, datos } = await enviarJson<Record<string, any>>('/api/cuenta', cuerpo);
-      if (estado === 200 && datos.ok) {
+      if (estado === 200 && datos.ok && datos.mensaje) {
         window.location.href = `${baseCuenta}?guardado=1`;
         return;
       }
@@ -291,7 +291,7 @@ const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) :
       }
       if (aviso) {
         aviso.className = 'aviso aviso--error';
-        aviso.textContent = datos.error || 'No pudimos guardar tus datos. Inténtalo de nuevo.';
+        aviso.textContent = datos.error || 'No pudimos guardar tus datos. Recarga la página e inténtalo de nuevo.';
         aviso.scrollIntoView({ block: 'center', behavior: 'smooth' });
       }
     });
@@ -327,16 +327,16 @@ const telefonoVisible = usuario.telefono ? formatearTelefono(usuario.telefono) :
         password: String(fd.get('password') || ''),
         password_confirm: String(fd.get('password_confirm') || ''),
         quitar_password: Boolean(chkQuitar?.checked),
-        empresa: String(fd.get('empresa') || ''),
+        empresa: '',
       });
 
-      if (estado === 200 && datos.ok) {
+      if (estado === 200 && datos.ok && datos.mensaje) {
         window.location.href = `${baseCuenta}?password=1#t-password`;
         return;
       }
 
       if (botonPass) botonPass.disabled = false;
-      const mensaje = datos.campos?.password || datos.error || 'No pudimos guardar la contraseña. Inténtalo de nuevo.';
+      const mensaje = datos.campos?.password || datos.error || 'No pudimos guardar la contraseña. Recarga la página e inténtalo de nuevo.';
       if (errorPass) errorPass.textContent = mensaje;
       if (avisoPassword) {
         avisoPassword.className = 'aviso aviso--error';

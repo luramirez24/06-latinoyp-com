@@ -501,8 +501,12 @@ let negocioSlug = '';
   const passVieja = await pedir('/api/entrar/password', { metodo: 'POST', json: { correo: correoNuevo, password: passQA, empresa: '', ts: sello } });
   revisar('La contraseña anterior deja de funcionar tras el cambio', passVieja.estado === 401);
   const sesionPassword2 = new Sesion();
-  const passNuevaOk = await pedir('/api/entrar/password', { metodo: 'POST', sesion: sesionPassword2, json: { correo: correoNuevo, password: passQA2, empresa: '', ts: sello } });
+  const passNuevaOk = await pedir('/api/entrar/password', { metodo: 'POST', sesion: sesionPassword2, json: { correo: correoNuevo, password: passQA2, empresa: '', ts: sello, next: '/mi-negocio' } });
   revisar('La contraseña nueva inicia sesión', passNuevaOk.estado === 200 && passNuevaOk.datos?.ok === true && sesionPassword2.cookies.has('lyp_sesion'));
+  revisar('Dueño con next=/mi-negocio va a /mi-negocio', passNuevaOk.datos?.siguiente === '/mi-negocio');
+  const passHoneypot = await pedir('/api/entrar/password', { metodo: 'POST', json: { correo: correoNuevo, password: passQA2, empresa: 'autocompletado', ts: sello } });
+  const cookiesHoneypot = typeof passHoneypot.headers.getSetCookie === 'function' ? passHoneypot.headers.getSetCookie() : [];
+  revisar('Honeypot en login: 200 silencioso sin sesión ni destino', passHoneypot.estado === 200 && passHoneypot.datos?.ok === true && passHoneypot.datos?.siguiente === undefined && cookiesHoneypot.length === 0);
 
   const fav = await pedir(`/api/favoritos/resumen?slugs=${negocioSlug}`);
   revisar('Favoritos: resumen devuelve la ficha', fav.datos?.ok === true && fav.datos.items?.[0]?.slug === negocioSlug);
@@ -514,6 +518,7 @@ console.log('\n5) Enlace mágico y sesión');
   revisar('/entrar pide un solo correo y ofrece los 3 métodos', entrarPagina.estado === 200 && (entrarPagina.texto.match(/type="email"/g) || []).length === 1 && entrarPagina.texto.includes('id="form-identificar"') && entrarPagina.texto.includes('data-metodo="enlace"') && entrarPagina.texto.includes('data-metodo="codigo"') && entrarPagina.texto.includes('data-metodo="password"') && entrarPagina.texto.includes('id="paso-acceso"'));
   revisar('/entrar nunca incluye GTM/GA', !entrarPagina.texto.includes('googletagmanager') && !entrarPagina.texto.includes('GTM-P443GR8Z') && !entrarPagina.texto.includes('gtm.js'));
   revisar('/entrar no carga el tracker del hub', !entrarPagina.texto.includes('__tweTrackerLoaded'));
+  revisar('/entrar honeypots readonly (evita que el autollenado bloquee el acceso)', /<input[^>]*id="e-empresa"[^>]*readonly/.test(entrarPagina.texto) && /<input[^>]*id="lp-empresa"[^>]*readonly/.test(entrarPagina.texto) && /<input[^>]*id="lv-empresa"[^>]*readonly/.test(entrarPagina.texto));
   const privacidad = await pedir('/aviso-de-privacidad/');
   revisar('Aviso de privacidad menciona el panel interno (D1) y la medición propia', privacidad.estado === 200 && privacidad.texto.includes('tuwebeconomica_admin') && privacidad.texto.includes('Medición propia') && privacidad.texto.includes('twe_vid'));
   const identNoExiste = await pedir('/api/entrar/identificar', { metodo: 'POST', json: { correo: `qa.nadie.${sufijo}@latinoyp.com`, empresa: '', ts: sello } });
@@ -585,6 +590,33 @@ console.log('\n5) Enlace mágico y sesión');
   revisar('Admin con next=/mi-negocio va a /admin (no al panel de dueño)', entrarAdminPanel.estado === 303 && entrarAdminPanel.ubicacion === '/admin');
   const entrarAdminCuenta = await pedir('/entrar?next=%2Fmi-negocio%2Fcuenta', { sesion: sesionAdminMagica });
   revisar('Admin con next=/mi-negocio/cuenta va a /admin/cuenta', entrarAdminCuenta.estado === 303 && entrarAdminCuenta.ubicacion === '/admin/cuenta');
+  // Admin con contraseña: crear cuenta local con correo de ADMIN_EMAILS, definir contraseña y entrar con next=/mi-negocio.
+  const codigoAdminClave = await pedir('/api/codigo', { metodo: 'POST', json: { correo: 'applogmx@gmail.com', nombre: 'Admin QA', proposito: 'alta', empresa: '', ts: sello } });
+  const sesionAdminClave = new Sesion();
+  const verificarAdminClave = await pedir('/api/verificar', {
+    metodo: 'POST',
+    sesion: sesionAdminClave,
+    json: { correo: 'applogmx@gmail.com', codigo: String(codigoAdminClave.datos?.devCodigo || ''), proposito: 'alta', nombre: 'Admin QA', empresa: '', ts: sello },
+  });
+  const passAdminClave = 'AdminClaveQA2026';
+  const setPassAdminClave = await pedir('/api/cuenta/password', {
+    metodo: 'POST',
+    sesion: sesionAdminClave,
+    json: { password: passAdminClave, password_confirm: passAdminClave, empresa: '' },
+  });
+  const sesionAdminPassword = new Sesion();
+  const loginAdminPassword = await pedir('/api/entrar/password', {
+    metodo: 'POST',
+    sesion: sesionAdminPassword,
+    json: { correo: 'applogmx@gmail.com', password: passAdminClave, empresa: '', ts: sello, next: '/mi-negocio' },
+  });
+  revisar('Admin por contraseña con next=/mi-negocio → /admin', verificarAdminClave.estado === 200 && setPassAdminClave.estado === 200 && loginAdminPassword.estado === 200 && loginAdminPassword.datos?.ok === true && loginAdminPassword.datos?.siguiente === '/admin' && sesionAdminPassword.cookies.has('lyp_sesion'));
+  const adminPulsoPassword = await pedir('/admin', { sesion: sesionAdminPassword });
+  revisar('La sesión admin por contraseña entra directo al Pulso', adminPulsoPassword.estado === 200 && adminPulsoPassword.texto.includes('Pulso de LatinoYP'));
+  const adminMiNegocioPassword = await pedir('/mi-negocio', { sesion: sesionAdminPassword });
+  revisar('Admin por contraseña: /mi-negocio en prod redirige a /admin (en DEV local permite revisión)', adminMiNegocioPassword.estado === 200 || (adminMiNegocioPassword.estado === 303 && adminMiNegocioPassword.ubicacion === '/admin'));
+  const adminCrearFicha = await pedir('/crear-ficha/', { sesion: sesionAdminPassword });
+  revisar('Admin en /crear-ficha redirige a /admin (no al alta de dueño)', adminCrearFicha.estado === 303 && adminCrearFicha.ubicacion === '/admin');
   const ownerNextAdmin = await pedir('/entrar?next=%2Fadmin%2Fnegocios', { sesion: sesionDueno });
   revisar('Dueño con next de /admin va a su panel', ownerNextAdmin.estado === 303 && ownerNextAdmin.ubicacion === '/mi-negocio');
   const adminCuenta = await pedir('/admin/cuenta', { sesion: sesionAdminMagica });

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import FormularioNegocio from '../../components/FormularioNegocio.astro';
+import { esAdminGeneral } from '../../lib/admin';
 import { entorno } from '../../lib/entorno';
 import { listarCategorias } from '../../lib/negocios';
 import { usuarioActual } from '../../lib/sesion';
@@ -13,6 +14,7 @@ if (!db) return Astro.redirect(volver, 303);
 
 const usuario = await usuarioActual(db, Astro.cookies).catch(() => null);
 if (!usuario) return Astro.redirect(volver, 303);
+if (esAdminGeneral(env, usuario)) return Astro.redirect('/admin', 303);
 
 const categorias = await listarCategorias(db);
 const catParam = (Astro.url.searchParams.get('cat') || '').slice(0, 40);

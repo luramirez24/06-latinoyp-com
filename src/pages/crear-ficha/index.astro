@@ -1,12 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { esAdminGeneral } from '../../lib/admin';
 import { entorno } from '../../lib/entorno';
 import { normalizarCorreo, correoValido } from '../../lib/seguridad';
 import { usuarioActual } from '../../lib/sesion';
 
-const db = entorno()?.LATINOYP_DB || null;
+const env = entorno();
+const db = env?.LATINOYP_DB || null;
 const usuario = db ? await usuarioActual(db, Astro.cookies).catch(() => null) : null;
-if (usuario) return Astro.redirect('/crear-ficha/negocio', 303);
+if (usuario) return Astro.redirect(esAdminGeneral(env, usuario) ? '/admin' : '/crear-ficha/negocio', 303);
 
 const correoParam = normalizarCorreo((Astro.url.searchParams.get('correo') || '').slice(0, 120));
 const correoInicial = correoValido(correoParam) ? correoParam : '';
@@ -43,7 +45,7 @@ const desdeEntrar = Astro.url.searchParams.get('nueva') === '1';
         <form class="formulario" id="form-codigo" data-paso="1" method="post" action="/api/codigo">
           <div class="campo-oculto" aria-hidden="true">
             <label for="c-empresa">Empresa (no llenar)</label>
-            <input id="c-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+            <input id="c-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" readonly />
           </div>
           <input type="hidden" name="ts" value="" />
           <p class="alta-nota-obligatorios">Los campos con <span class="req">*</span> son obligatorios.</p>
@@ -93,7 +95,7 @@ const desdeEntrar = Astro.url.searchParams.get('nueva') === '1';
 
           <div class="campo-oculto" aria-hidden="true">
             <label for="v-empresa">Empresa (no llenar)</label>
-            <input id="v-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+            <input id="v-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" readonly />
           </div>
           <input type="hidden" name="ts" value="" />
 
@@ -174,7 +176,7 @@ const desdeEntrar = Astro.url.searchParams.get('nueva') === '1';
       correo,
       nombre,
       proposito: 'alta',
-      empresa: String(fd.get('empresa') || ''),
+      empresa: '',
       ts: Number(fd.get('ts') || 0),
     });
     if (boton) boton.disabled = false;
@@ -234,14 +236,23 @@ const desdeEntrar = Astro.url.searchParams.get('nueva') === '1';
       codigo: String(fd.get('codigo') || ''),
       proposito: 'alta',
       nombre,
-      empresa: String(fd.get('empresa') || ''),
+      empresa: '',
       ts: Number(fd.get('ts') || 0),
     });
 
     if (estado === 200 && datos.ok) {
+      const siguiente =
+        typeof datos.siguiente === 'string' && datos.siguiente.startsWith('/') && !datos.siguiente.startsWith('//')
+          ? datos.siguiente
+          : '';
+      if (!siguiente) {
+        if (boton) boton.disabled = false;
+        decir('No pudimos verificar tu correo. Recarga la página e inténtalo de nuevo.', 'error');
+        return;
+      }
       decir('¡Correo verificado! Ahora captura los datos de tu negocio.', 'ok');
       eventoMedicion('verificacion_correo', { proposito: 'alta' });
-      window.location.href = String(datos.siguiente || '/crear-ficha/negocio');
+      window.location.href = siguiente;
       return;
     }
     if (boton) boton.disabled = false;

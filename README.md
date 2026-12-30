@@ -36,7 +36,7 @@ horaria, términos legales).
 
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
 - **Fase 1 (MVP público + alta de fichas + panel del dueño + Admin MVP):** completa, **en producción** en
-  https://latinoyp.com (`astro check` 0/0/0, build limpio, **216 pruebas HTTP** en local, 28 pantallas ×
+  https://latinoyp.com (`astro check` 0/0/0, build limpio, **223 pruebas HTTP** en local, 28 pantallas ×
   7 anchos sin desbordes; Resend, R2, enlace mágico y Stripe live verificados). Incluye panel de control
   con shell propio, oportunidades, Mi cuenta con contraseña opcional, calidad de ficha, campos
   **Productos y marcas** (búsqueda FTS + bloque citable), kit para compartir con URL corta/OG/QR/historia
@@ -90,7 +90,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `npm run db:local` | Aplica migraciones a la D1 local |
 | `npm run zips` | Importa ZIPs a D1 local (`node scripts/importar-zips.mjs --local`; `--remote` para producción) |
 | `npm run seed:local` | Carga los datos demo en la D1 local |
-| `npm run qa` | 216 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, productos/marcas, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites, tracker del hub) |
+| `npm run qa` | 223 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, productos/marcas, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites, tracker del hub, accesos) |
 | `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
 | `npm run verify:prod` | Verificación de producción tras cada push: GTM, `index, follow` en páginas públicas, Stripe activo, `noindex`/sin GTM en `/entrar`, redirección de rutas privadas, cabeceras de seguridad y `/api/dev/demo` 404 |
 | `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
@@ -198,7 +198,9 @@ panel del dueño ni `/entrar`.
 ## Seguridad y anti-spam
 
 - Honeypot (`empresa`) + trampa de tiempo (≥ 3 s, sello `ts`) en formularios; descarte silencioso
-  con `200 {ok:true}` sin enviar ni guardar.
+  con `200 {ok:true}` sin enviar ni guardar. Los honeypots van `readonly` y el JS de los formularios no
+  los reenvía (evita que el autollenado del navegador dispare el descarte silencioso); los clientes de
+  acceso exigen un `siguiente` válido antes de navegar y nunca caen a `/mi-negocio` por defecto.
 - Límites por IP y por correo con hash HMAC (`APP_SECRET`), tabla `limites` (ventana deslizante).
 - Validación de servidor en todos los campos (`src/lib/negocios.ts → validarNegocio`); sin enlaces en
   descripción, «Quiénes somos» ni productos/marcas (hasta 25 términos de 2–40 caracteres, sin duplicados); URLs normalizadas y restringidas a `http(s)`.

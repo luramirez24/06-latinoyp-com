@@ -51,7 +51,7 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
         <form class="formulario" id="form-identificar" method="post" action="/api/entrar/identificar" style="margin-top: 12px;">
           <div class="campo-oculto" aria-hidden="true">
             <label for="e-empresa">Empresa (no llenar)</label>
-            <input id="e-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+            <input id="e-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" readonly />
           </div>
           <input type="hidden" name="ts" value="" />
           <input type="hidden" name="next" value={next ?? ''} />
@@ -104,7 +104,7 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
               <p class="campo__ayuda" data-destino-login></p>
               <div class="campo-oculto" aria-hidden="true">
                 <label for="lv-empresa">Empresa (no llenar)</label>
-                <input id="lv-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+                <input id="lv-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" readonly />
               </div>
               <input type="hidden" name="ts" value="" />
               <input type="hidden" name="next" value={next ?? ''} />
@@ -126,7 +126,7 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
             <form class="formulario" id="form-password-login" method="post" action="/api/entrar/password">
               <div class="campo-oculto" aria-hidden="true">
                 <label for="lp-empresa">Empresa (no llenar)</label>
-                <input id="lp-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+                <input id="lp-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" readonly />
               </div>
               <input type="hidden" name="ts" value="" />
               <input type="hidden" name="next" value={next ?? ''} />
@@ -176,6 +176,13 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
   let correoLogin = '';
   let tienePassword = false;
   let envioEnCurso = false;
+
+  // Los honeypots ocultos no se reenvían desde el JS: si el autollenado del navegador
+  // los llena, el servidor respondería ok sin crear sesión y el acceso quedaría en bucle.
+  // Los bots que postean directo a la API siguen cayendo por el honeypot del servidor.
+  function destinoSeguro(valor: unknown): string {
+    return typeof valor === 'string' && valor.startsWith('/') && !valor.startsWith('//') ? valor : '';
+  }
 
   function decir(texto: string, tipo: 'ok' | 'error' | 'info') {
     if (!aviso) return;
@@ -309,7 +316,7 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
 
     const { estado, datos } = await enviarJson<Record<string, any>>('/api/entrar/identificar', {
       correo,
-      empresa: String(fd.get('empresa') || ''),
+      empresa: '',
       ts: Number(fd.get('ts') || 0),
     });
     if (boton) boton.disabled = false;
@@ -363,13 +370,19 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
       correo: correoLogin,
       codigo: String(fd.get('codigo') || ''),
       proposito: 'entrar',
-      empresa: String(fd.get('empresa') || ''),
+      empresa: '',
       ts: Date.now() - 5000,
       next: nextValor,
     });
 
     if (estado === 200 && datos.ok) {
-      window.location.href = String(datos.siguiente || '/mi-negocio');
+      const destino = destinoSeguro(datos.siguiente);
+      if (destino) {
+        window.location.href = destino;
+        return;
+      }
+      if (boton) boton.disabled = false;
+      decir('No pudimos iniciar tu sesión. Recarga la página e inténtalo de nuevo.', 'error');
       return;
     }
     if (boton) boton.disabled = false;
@@ -388,13 +401,19 @@ const vaAAdmin = Boolean(next && (next === '/admin' || next.startsWith('/admin/'
     const { estado, datos } = await enviarJson<Record<string, any>>('/api/entrar/password', {
       correo: correoLogin,
       password: String(fd.get('password') || ''),
-      empresa: String(fd.get('empresa') || ''),
+      empresa: '',
       ts: Date.now() - 5000,
       next: nextValor,
     });
 
     if (estado === 200 && datos.ok) {
-      window.location.href = String(datos.siguiente || '/mi-negocio');
+      const destino = destinoSeguro(datos.siguiente);
+      if (destino) {
+        window.location.href = destino;
+        return;
+      }
+      if (boton) boton.disabled = false;
+      decir('No pudimos iniciar tu sesión. Recarga la página e inténtalo de nuevo.', 'error');
       return;
     }
     if (boton) boton.disabled = false;

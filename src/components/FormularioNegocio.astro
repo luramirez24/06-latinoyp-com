@@ -31,7 +31,7 @@ const productosTexto = n ? productosDe(n.productos).join(', ') : '';
   {n && <input type="hidden" name="id" value={n.id} />}
   <div class="campo-oculto" aria-hidden="true">
     <label for="f-empresa">Empresa (no llenar)</label>
-    <input id="f-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+    <input id="f-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" readonly />
   </div>
   <input type="hidden" name="ts" value="" />
 
@@ -477,7 +477,7 @@ const productosTexto = n ? productosDe(n.productos).join(', ') : '';
         a_domicilio: !!chkDom?.checked,
         cita_previa: !!chkCita?.checked,
         horario,
-        empresa: String(fd.get('empresa') || ''),
+        empresa: '',
         ts: Number(fd.get('ts') || 0),
         // Solo el alta usa estos ids para vincular el lead del hub; editar no genera lead.
         ...(modo === 'alta'
@@ -501,6 +501,18 @@ const productosTexto = n ? productosDe(n.productos).join(', ') : '';
 
       if (estado === 200 && datos.ok) {
         if (modo === 'alta') {
+          if (!datos.id || !datos.slug) {
+            if (aviso) {
+              aviso.className = 'aviso aviso--error';
+              aviso.textContent = 'No pudimos publicar tu ficha. Recarga la página e inténtalo de nuevo.';
+              aviso.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+            if (boton) {
+              boton.disabled = false;
+              boton.innerHTML = textoBoton;
+            }
+            return;
+          }
           eventoMedicion('form_submit', { formulario: 'alta', ok: true });
           if (datos.id) await subirArchivos(String(datos.id));
           if (form.dataset.panel === '1' && datos.id) {

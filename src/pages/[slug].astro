@@ -323,7 +323,7 @@ if (negocio) {
               <form class="h-f-reporte-form" data-reportar={negocio.id}>
                 <div class="campo-oculto" aria-hidden="true">
                   <label for="rep-empresa">Empresa (no llenar)</label>
-                  <input id="rep-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+                  <input id="rep-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" readonly />
                 </div>
                 <input type="hidden" name="ts" value="" />
                 <div class="campo">
@@ -564,7 +564,7 @@ if (negocio) {
                 negocio: formReporte.dataset.reportar || '',
                 motivo: String(fd.get('motivo') || ''),
                 detalle: String(fd.get('detalle') || ''),
-                empresa: String(fd.get('empresa') || ''),
+                empresa: '',
                 ts: Number(fd.get('ts') || 0),
               }),
             }).catch(() => null);

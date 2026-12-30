@@ -24,7 +24,7 @@ const urlNuevo = urlEntrar(next);
               <input type="hidden" name="next" value={next ?? ''} />
               <div class="campo-oculto" aria-hidden="true">
                 <label for="m-empresa">Empresa (no llenar)</label>
-                <input id="m-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" />
+                <input id="m-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" readonly />
               </div>
               <button class="boton boton--acento boton--ancho" type="submit"><Icono nombre="candado" tam={18} /> Entrar a mi panel</button>
             </form>
@@ -45,3 +45,13 @@ const urlNuevo = urlEntrar(next);
     </div>
   </section>
 </Base>
+
+<script>
+  // Limpia el honeypot antes de enviar: si el autollenado del navegador lo llena,
+  // el servidor trataría el enlace válido como intento de bot.
+  const formMagia = document.querySelector<HTMLFormElement>('form[action="/api/entrar/magia"]');
+  formMagia?.addEventListener('submit', () => {
+    const trampa = formMagia.querySelector<HTMLInputElement>('input[name="empresa"]');
+    if (trampa) trampa.value = '';
+  });
+</script>

@@ -5,7 +5,7 @@ Actualizado el 28 de diciembre de 2026 tras conectar LatinoYP al panel interno d
 ## Resumen
 
 - **Fase 0 y Fase 1 completas y en producción:** https://latinoyp.com (Worker `latinoyp-com`; `www.latinoyp.com` → 301 al apex). Cloudflare–Git despliega automáticamente desde `main`.
-- **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **216 pruebas aprobadas, 0 fallas**; QA visual en **28 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
+- **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **223 pruebas aprobadas, 0 fallas**; QA visual en **28 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
 - **D1 remota `latinoyp_db`** (`084ff44f-6d83-4541-a9e7-0ddb20b4b86f`): 40,977 ZIP, 5 categorías, 0 negocios reales, 1 admin (`applogmx@gmail.com`). Migraciones aplicadas en local y remota: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos, `0007` admin/moderación, `0008` Stripe impulsos, `0009` idempotencia Stripe, `0010` productos y marcas + FTS.
 - **R2 `latinoyp-publico`** operativo; imágenes por `https://latinoyp.com/media/…` (opcional `MEDIA_URL` con dominio propio).
 - **Hub interno:** binding `HUB_DB` → D1 compartida `tuwebeconomica_admin`; tracker first-party + `/api/track` + leads de altas de negocio en `HUB_DB.leads` + `form_submit` en `HUB_DB.events` (`site_id = latinoyp`). GTM/GA4 y la analítica interna D1 siguen intactos.
@@ -65,6 +65,13 @@ Actualizado el 28 de diciembre de 2026 tras conectar LatinoYP al panel interno d
 - **Helpsi (auto-deploy):** `PUBLIC_GTM_ID` vive en `wrangler.jsonc` (versionado) y `MEDICION.gtmId` es respaldo en `siteConfig.ts`; la indexación no depende de variables de build. `npm run verify:prod` confirma GTM + `index, follow` en el dominio tras cada push.
 - **enautobus (visitas desde local):** GTM se cargaba en local/previews y enviaba visitas de prueba a GA4. Ahora `medicionActiva(hostname)` en `src/data/siteConfig.ts` exige `import.meta.env.PROD` y hostname `latinoyp.com` o `*.latinoyp.com`; `Base.astro` y `BasePanel.astro` no renderizan `Medicion` en `localhost`, previews ni `*.workers.dev` (tampoco en `/entrar*` ni `/admin*`). `npm run qa` verifica que el HTML local de portada, panel y `/entrar` no contiene `googletagmanager`, `gtm.js` ni `GTM-P443GR8Z`; `verify:prod` sigue confirmando GTM en producción.
 - **Datos históricos:** si antes de este cambio se abrió el sitio en local con navegador (o la QA visual en Chrome headless), pudieron llegar `page_view`/eventos con hostname localhost a GA4 `G-9DCHJQ383N`. Revisar en GA4 la dimensión «Hostname»/«Page hostname», anotar la fecha del corte y, si hay contaminación, usar un segmento o filtro interno; no se borran datos históricos desde el código.
+
+## Accesos: corrección del bucle en `/entrar` (30 dic 2026)
+
+- **Síntoma:** al entrar con contraseña como `applogmx@gmail.com` desde `/entrar?next=%2Fmi-negocio`, el navegador podía volver a `/entrar?next=%2Fmi-negocio` sin iniciar sesión.
+- **Causa:** el honeypot oculto `empresa` podía ser llenado por el autollenado del navegador; el servidor respondía `200 {ok:true}` silencioso (sin sesión ni `siguiente`) y el JS antiguo hacía `datos.siguiente || '/mi-negocio'`, rebotando en `/mi-negocio` → `/entrar?next=/mi-negocio`.
+- **Corrección:** todos los honeypots `empresa` quedaron `readonly`; el JS de `/entrar`, `/crear-ficha/`, cuenta y formularios ya no reenvía el campo oculto; los flujos de código/contraseña exigen un `siguiente` interno válido antes de navegar y muestran error en lugar de caer a `/mi-negocio`. El servidor mantiene el descarte silencioso del honeypot para bots que postean directo.
+- **Auditoría de accesos:** admin por contraseña con `next=/mi-negocio` → `/admin` (API y navegador real); dueño → `/mi-negocio`; `/entrar` con sesión admin → `/admin`; admin en `/admin/cuenta`; `/mi-negocio` y `/mi-negocio/cuenta` redirigen a `/admin` y `/admin/cuenta` en producción; admin en `/crear-ficha` y `/crear-ficha/negocio` redirige a `/admin`; APIs de dueño rechazan admin (403); cambio de contraseña conserva la sesión actual y revoca las demás; `next` externo o inválido se ignora. Pruebas nuevas en `npm run qa` (223).
 
 ## Pendientes (Fase 2 y 3)
 
