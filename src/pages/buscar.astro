@@ -7,7 +7,7 @@ import { TEXTO_INVITACION } from '../data/siteConfig';
 import { leerFiltros, resolverUbicacion, urlConFiltros } from '../lib/consulta';
 import { entorno } from '../lib/entorno';
 import { UBICACION_POR_DEFECTO, textoUbicacion } from '../lib/geo';
-import { buscarNegocios, listarCategorias, registrarBusquedaSinResultado } from '../lib/negocios';
+import { buscarNegocios, esBusquedaHumana, listarCategorias, registrarBusquedaSinResultado } from '../lib/negocios';
 
 const env = entorno();
 const db = env?.LATINOYP_DB || null;
@@ -35,7 +35,7 @@ const resultado = db
     })
   : { items: [], total: 0, pagina: 1, paginas: 1, porPagina: 12 };
 
-if (db && f.q && resultado.total === 0) {
+if (db && f.q && resultado.total === 0 && esBusquedaHumana(f.q, Astro.request.headers.get('user-agent'))) {
   await registrarBusquedaSinResultado(db, f.q, ubi).catch(() => undefined);
 }
 

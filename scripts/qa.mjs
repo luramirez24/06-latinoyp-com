@@ -55,6 +55,9 @@ class Sesion {
 async function pedir(ruta, opciones = {}) {
   const { metodo = 'GET', json, form, multipart, sesion, headers = {} } = opciones;
   const cabeceras = { ...headers };
+  if (!Object.keys(cabeceras).some((k) => k.toLowerCase() === 'user-agent')) {
+    cabeceras['user-agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  }
   if (sesion && sesion.cookies.size) cabeceras.cookie = sesion.cabecera();
 
   let cuerpo;
@@ -124,6 +127,7 @@ console.log('\n1) Portada y páginas públicas');
   revisar('Cabeceras de seguridad (HSTS, CSP frame-ancestors, X-Frame-Options DENY, nosniff)', String(home.headers.get('strict-transport-security') || '').includes('max-age=') && String(home.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'") && home.headers.get('x-frame-options') === 'DENY' && home.headers.get('x-content-type-options') === 'nosniff');
   revisar('En local no se carga GTM/GA (sin visitas de prueba a GA4)', !home.texto.includes('googletagmanager') && !home.texto.includes('GTM-P443GR8Z') && !home.texto.includes('gtm.js'));
   revisar('Portada carga el tracker first-party del hub (separado de GTM)', home.texto.includes('__tweTrackerLoaded') && home.texto.includes('/api/track') && home.texto.includes('twe_vid'));
+  revisar('Búsquedas rápidas no se exponen como enlaces en el HTML (se crean al abrir el menú)', !home.texto.includes('/buscar?q=tacos') && home.texto.includes('data-chips-rapidas'));
   higiene(home.texto, 'portada');
 
   const sDefault = new Sesion();

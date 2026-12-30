@@ -270,6 +270,21 @@ export async function oportunidadesDeZona(
     .slice(0, 15);
 }
 
+const UA_BOT_RE = /(?:googlebot|googleother|google-inspectiontool|google-extended|mediapartners-google|adsbot-google|bingbot|bingpreview|yandexbot|duckduckbot|baiduspider|applebot|petalbot|gptbot|claudebot|ccbot|amazonbot|bytespider|facebookexternalhit|twitterbot|linkedinbot|slackbot|discordbot|telegrambot|pinterestbot|redditbot|semrushbot|ahrefsbot|mj12bot|dotbot|dataforseo|screaming\s?frog|headlesschrome|phantomjs|puppeteer|playwright|selenium|python-requests|python-httpx|httpx\/|curl\/|wget\/|okhttp|axios\/|node-fetch|undici|go-http-client|java\/|libwww|postmanruntime|insomnia)/i;
+
+/**
+ * ¿Cuenta esta búsqueda sin resultados como demanda humana?
+ * Descarta bots/crawlers, clientes HTTP sin navegador y plantillas como {search_term_string}.
+ */
+export function esBusquedaHumana(consulta: string, userAgent: string | null | undefined): boolean {
+  const q = String(consulta || '').trim();
+  if (q.length < 3) return false;
+  if (/[{}]/.test(q) || /search_term_string/i.test(q)) return false;
+  const ua = String(userAgent || '').trim();
+  if (!ua || !/^Mozilla\/5\.0\b/i.test(ua)) return false;
+  return !UA_BOT_RE.test(ua);
+}
+
 /** Registra una búsqueda de texto sin resultados (agregado anónimo; nunca rompe la página). */
 export async function registrarBusquedaSinResultado(
   db: D1,

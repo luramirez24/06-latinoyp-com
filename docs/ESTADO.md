@@ -5,7 +5,7 @@ Actualizado el 28 de diciembre de 2026 tras conectar LatinoYP al panel interno d
 ## Resumen
 
 - **Fase 0 y Fase 1 completas y en producción:** https://latinoyp.com (Worker `latinoyp-com`; `www.latinoyp.com` → 301 al apex). Cloudflare–Git despliega automáticamente desde `main`.
-- **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **223 pruebas aprobadas, 0 fallas**; QA visual en **28 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
+- **Calidad:** `npm run check` 0 errores / 0 warnings / 0 hints; `npm run build` limpio; `npm run qa` **224 pruebas aprobadas, 0 fallas**; QA visual en **28 pantallas × 7 anchos** (320–1440 px) sin desbordes; `npm run qa:marca` 2/2.
 - **D1 remota `latinoyp_db`** (`084ff44f-6d83-4541-a9e7-0ddb20b4b86f`): 40,977 ZIP, 5 categorías, 0 negocios reales, 1 admin (`applogmx@gmail.com`). Migraciones aplicadas en local y remota: `0001` esquema, `0002` categorías, `0003` híbrido/cita previa, `0004` oportunidades, `0005` cuenta del administrador, `0006` compartidos, `0007` admin/moderación, `0008` Stripe impulsos, `0009` idempotencia Stripe, `0010` productos y marcas + FTS.
 - **R2 `latinoyp-publico`** operativo; imágenes por `https://latinoyp.com/media/…` (opcional `MEDIA_URL` con dominio propio).
 - **Hub interno:** binding `HUB_DB` → D1 compartida `tuwebeconomica_admin`; tracker first-party + `/api/track` + leads de altas de negocio en `HUB_DB.leads` + `form_submit` en `HUB_DB.events` (`site_id = latinoyp`). GTM/GA4 y la analítica interna D1 siguen intactos.
@@ -72,6 +72,13 @@ Actualizado el 28 de diciembre de 2026 tras conectar LatinoYP al panel interno d
 - **Causa:** el honeypot oculto `empresa` podía ser llenado por el autollenado del navegador; el servidor respondía `200 {ok:true}` silencioso (sin sesión ni `siguiente`) y el JS antiguo hacía `datos.siguiente || '/mi-negocio'`, rebotando en `/mi-negocio` → `/entrar?next=/mi-negocio`.
 - **Corrección:** todos los honeypots `empresa` quedaron `readonly`; el JS de `/entrar`, `/crear-ficha/`, cuenta y formularios ya no reenvía el campo oculto; los flujos de código/contraseña exigen un `siguiente` interno válido antes de navegar y muestran error en lugar de caer a `/mi-negocio`. El servidor mantiene el descarte silencioso del honeypot para bots que postean directo.
 - **Auditoría de accesos:** admin por contraseña con `next=/mi-negocio` → `/admin` (API y navegador real); dueño → `/mi-negocio`; `/entrar` con sesión admin → `/admin`; admin en `/admin/cuenta`; `/mi-negocio` y `/mi-negocio/cuenta` redirigen a `/admin` y `/admin/cuenta` en producción; admin en `/crear-ficha` y `/crear-ficha/negocio` redirige a `/admin`; APIs de dueño rechazan admin (403); cambio de contraseña conserva la sesión actual y revoca las demás; `next` externo o inválido se ignora. Pruebas nuevas en `npm run qa` (223).
+
+## Demanda limpia: filtro de bots y búsquedas rápidas (30 dic 2026)
+
+- **Causa:** `/admin/demanda` sumaba 202 en 30 días, todos en el ZIP por defecto 77023, con solo 5 términos de las «Búsquedas rápidas» del menú móvil y `{search_term_string}` (plantilla del JSON-LD). No había vistas de ficha ni eventos `search` en el tracker del hub: eran crawlers/clientes HTTP sin navegador, no personas.
+- **Filtro:** `esBusquedaHumana()` en `src/lib/negocios.ts` exige User-Agent de navegador (`Mozilla/5.0`), descarta tokens de bots/crawlers (Googlebot, Bingbot, Ahrefs, GPTBot, curl, python, etc.) y plantillas con `{}`/`search_term_string`; `buscar.astro` solo llama a `registrarBusquedaSinResultado()` si pasa el filtro. Los clics en filtros sin `q` nunca escribieron en esa tabla.
+- **Enlaces rápidos:** `Header.astro` crea los chips de búsquedas rápidas con JS al abrir el menú (con `rel="nofollow"`); ya no están en el HTML inicial, por lo que los crawlers no los rastrean.
+- **Limpieza:** se respaldaron las 37 filas / 202 conteos en `.datos/backup-busquedas-sin-resultado-2026-12-30.json` (ignorado por Git) y se vació `busquedas_sin_resultado` en remoto; `/admin/demanda` y Oportunidades arrancan en cero. No afecta GA4/GTM, `negocio_metricas` ni el hub.
 
 ## Pendientes (Fase 2 y 3)
 
