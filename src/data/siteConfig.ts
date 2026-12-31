@@ -78,7 +78,6 @@ export const PLANES = {
 /** Servicios acotados de logo y página web (página aparte /servicios/). */
 export const SERVICIOS = {
   whatsapp: '528135730084',
-  whatsappVisible: '+52 81 3573 0084',
   logo: {
     nombre: 'Logo profesional',
     precio: '$397',
@@ -99,8 +98,10 @@ export const SERVICIOS = {
   },
   mantenimiento: {
     nombre: 'Mantenimiento web opcional',
-    precio: '$29–$49 USD/mes',
-    resumen: 'Dominio, hosting y cambios menores acordados. Sin permanencia.',
+    precio: '$49 USD/mes',
+    precioNumero: 49,
+    resumen:
+      'Dominio .com estándar, hosting en Cloudflare, 1 buzón de correo en MXroute y hasta 2 cambios menores al mes. Sin permanencia.',
   },
 } as const;
 

@@ -9,6 +9,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .ls-body main { background: transparent; }
 .ls-body img, .ls-body svg { max-width: 100%; }
 .ls-body img { height: auto; }
+:where(.ls-body) :where(a) { color: inherit; text-decoration: none; }
+:where(.ls-body) :where(button, input, select, textarea) { font: inherit; color: inherit; }
+:where(.ls-body) button { cursor: pointer; }
+:where(.ls-body) :where(h1, h2, h3, h4, p, ul, ol) { margin: 0; padding: 0; }
+:where(.ls-body) :where(ul, ol) { list-style: none; }
 .ls-body .saltar { position: absolute; left: -9999px; top: 0; z-index: 100; }
 .ls-body .saltar:focus { left: 12px; top: 10px; background: var(--tinta); color: #fbf4ea; border-radius: 999px; padding: 10px 16px; }
 
@@ -228,12 +233,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .ls-plan-etq--acento { background: var(--acento); color: #fff; }
 .ls-mantenimiento {
   margin-top: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 18px;
-  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 18px;
   border: 1px dashed var(--linea-fuerte);
   border-radius: 16px;
   background: var(--fondo);
@@ -241,7 +244,16 @@ html { scroll-behavior: smooth; scroll-padding-top: 84px; }
   line-height: 1.5;
   color: var(--tinta-2);
 }
-.ls-mantenimiento strong { color: var(--tinta); }
+.ls-mantenimiento-copy { display: grid; gap: 6px; min-width: 0; }
+.ls-mantenimiento-cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; color: var(--tinta); }
+.ls-mantenimiento-cab span { font: 700 0.98rem/1 var(--mono); color: var(--acento); white-space: nowrap; }
+.ls-mantenimiento-copy p { margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--tinta-2); }
+.ls-mantenimiento-copy .ls-mantenimiento-no { color: var(--suave); font-size: 0.8rem; }
+.ls-mantenimiento .boton { justify-self: start; }
+@media (min-width: 760px) {
+  .ls-mantenimiento { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; }
+  .ls-mantenimiento .boton { justify-self: end; }
+}
 @media (min-width: 900px) {
   .ls-planes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 }
@@ -305,7 +317,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .ls-faq-a { padding: 0 0 14px; font-size: 0.93rem; line-height: 1.6; color: var(--tinta-2); max-width: 66ch; }
 .ls-faq-a a { color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
-/* Contacto y formulario */
+/* Contacto y tarjeta de WhatsApp */
 .ls-contacto-grid { display: grid; gap: 26px; }
 .ls-contacto-copy h2 {
   margin: 0;
@@ -334,57 +346,51 @@ html { scroll-behavior: smooth; scroll-padding-top: 84px; }
 }
 .ls-contacto-links a:hover { color: #ff9fbe; }
 
-.ls-form-card {
+.ls-wa-card {
   min-width: 0;
+  display: grid;
+  gap: 14px;
   padding: 22px;
   border-radius: 22px;
   background: var(--papel);
   color: var(--tinta);
   box-shadow: 0 30px 60px -36px rgb(0 0 0 / 0.55);
 }
-.ls-form-card h3 { margin: 0; font: 700 1.3rem/1.2 var(--display); letter-spacing: -0.02em; color: var(--tinta); }
-.ls-form-card-cab p { margin: 4px 0 0; font-size: 0.86rem; color: var(--suave); }
-.ls-form { margin-top: 16px; display: grid; gap: 12px; }
-.ls-form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.ls-campo { display: grid; gap: 5px; min-width: 0; }
-.ls-campo label { font: 600 0.85rem/1.3 var(--texto); color: var(--tinta); }
-.ls-campo .ls-opcional { font-weight: 500; color: var(--suave); }
-.ls-campo input, .ls-campo select, .ls-campo textarea {
+.ls-form-card-cab h3 { margin: 0; font: 700 1.3rem/1.2 var(--display); letter-spacing: -0.02em; color: var(--tinta); }
+.ls-form-card-cab p { margin: 5px 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--suave); }
+.ls-wa-opciones { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.ls-wa-opcion {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   width: 100%;
-  min-width: 0;
-  min-height: 46px;
-  padding: 10px 12px;
+  min-height: 48px;
+  padding: 10px 14px;
   border: 1px solid var(--linea-fuerte);
-  border-radius: 12px;
+  border-radius: 14px;
   background: #fff;
-  font: 400 0.95rem/1.35 var(--texto);
   color: var(--tinta);
+  font: 600 0.9rem/1.3 var(--texto);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
-.ls-campo textarea { min-height: 96px; resize: vertical; }
-.ls-campo input::placeholder, .ls-campo textarea::placeholder { color: #8a7a82; }
-.ls-campo input:focus-visible, .ls-campo select:focus-visible, .ls-campo textarea:focus-visible { outline: 3px solid var(--acento); outline-offset: 1px; border-color: var(--acento); }
-.ls-check { display: flex; gap: 9px; align-items: flex-start; font-size: 0.84rem; line-height: 1.45; color: var(--tinta-2); }
-.ls-check input { flex: none; width: 20px; height: 20px; margin-top: 1px; accent-color: var(--acento); }
-.ls-check a { color: var(--acento); text-decoration: underline; text-underline-offset: 3px; }
-.ls-form-status { font-size: 0.88rem; line-height: 1.5; }
-.ls-form-status:empty { display: none; }
-.ls-form-status--error { padding: 11px 13px; border-radius: 12px; background: var(--mal-suave); color: var(--mal); border: 1px solid rgb(154 75 43 / 0.2); }
-.ls-form-status--error a { color: inherit; font-weight: 700; text-decoration: underline; }
-.ls-form-exito { display: grid; gap: 10px; padding: 6px 0 4px; }
-.ls-form-exito h3 { color: var(--ok); }
-.ls-form-exito p { margin: 0; font-size: 0.94rem; line-height: 1.6; color: var(--tinta-2); }
-.ls-form-exito[hidden] { display: none; }
-.ls-form[hidden] { display: none !important; }
-.ls-form [hidden] { display: none !important; }
-.ls-hp { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-.ls-form-card .campo-ayuda { font-size: 0.78rem; line-height: 1.45; color: var(--suave); }
-@media (min-width: 560px) {
-  .ls-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ls-campo--ancho { grid-column: 1 / -1; }
+.ls-wa-opcion:hover { border-color: var(--tinta); }
+.ls-wa-opcion--activa {
+  border-color: var(--acento);
+  background: var(--acento-suave);
+  color: var(--maiz-tinta);
+}
+.ls-wa-elegido { margin: 0; font-size: 0.84rem; line-height: 1.45; color: var(--tinta-2); min-height: 1.45em; }
+.ls-wa-grande { min-height: 54px; font-size: 1rem; padding-inline: 18px; }
+.ls-wa-nota { margin: 0; font-size: 0.8rem; line-height: 1.5; color: var(--suave); overflow-wrap: anywhere; }
+@media (min-width: 480px) {
+  .ls-wa-opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ls-wa-opcion:last-child { grid-column: 1 / -1; }
 }
 @media (min-width: 940px) {
   .ls-contacto-grid { grid-template-columns: 1.02fr 0.98fr; gap: 44px; align-items: start; }
-  .ls-form-card { padding: 28px; }
+  .ls-wa-card { padding: 28px; }
   .ls-contacto-copy { padding-top: 8px; }
 }
 

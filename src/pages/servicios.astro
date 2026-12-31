@@ -6,7 +6,7 @@ import { SERVICIOS, SITIO } from '../data/siteConfig';
 const faqs = [
   {
     q: '¿Los precios incluyen dominio y hosting?',
-    a: 'El pago de la página web cubre diseño, armado y publicación. El dominio y el hosting se pagan aparte y quedan a tu nombre; te ayudamos a configurarlos. El plan de mantenimiento opcional ($29–$49 USD/mes) incluye dominio, hosting y cambios menores acordados.',
+    a: 'El pago único de la página web cubre diseño, armado y publicación; el dominio y el hosting se pagan aparte y quedan a tu nombre. Si contratas el mantenimiento mensual de $49 USD, ahí sí incluimos dominio .com estándar, hosting en Cloudflare, 1 buzón de correo en MXroute y hasta 2 cambios menores al mes. Las renovaciones de dominio, hosting y buzón están incluidas mientras el mantenimiento siga activo; si cancelas, el dominio queda a tu nombre y puedes renovarlo por tu cuenta o transferirlo.',
   },
   {
     q: '¿Cuánto tarda mi proyecto?',
@@ -18,7 +18,7 @@ const faqs = [
   },
   {
     q: '¿Cómo pago?',
-    a: '50% de anticipo al aceptar la propuesta y 50% al entregar. Te compartimos la forma de pago al confirmar el proyecto. No pedimos propinas ni cargos extra.',
+    a: '50% de anticipo al aceptar la propuesta y 50% al entregar. Te compartimos la forma de pago por WhatsApp al confirmar el proyecto. No pedimos propinas ni cargos extra.',
   },
   {
     q: '¿Puedo contratar solo el logo o solo la página?',
@@ -26,16 +26,40 @@ const faqs = [
   },
   {
     q: '¿Trabajan con negocios de otras ciudades?',
-    a: 'Sí. Trabajamos en línea con negocios de Estados Unidos. Todo el proceso se puede hacer por WhatsApp, correo o videollamada.',
+    a: 'Sí. Trabajamos en línea con negocios de Estados Unidos. Todo el proceso se atiende por WhatsApp y, si hace falta, por videollamada.',
   },
   {
     q: '¿Qué pasa si necesito cambios después de la entrega?',
-    a: 'Los cambios fuera de las rondas incluidas se cotizan antes de hacerlos. Si quieres mantenimiento continuo, el plan mensual opcional cuesta entre $29 y $49 USD según lo que necesites.',
+    a: 'Los cambios fuera de las rondas incluidas se cotizan antes de hacerlos. Si quieres mantenimiento continuo, el plan mensual cuesta $49 USD e incluye dominio .com estándar, hosting, 1 buzón en MXroute y hasta 2 cambios menores al mes. Sin permanencia.',
   },
   {
     q: '¿Me garantizan más ventas?',
     a: 'No. Un buen logo y una página clara mejoran cómo te perciben y facilitan que te contacten, pero no garantizan ventas ni clientes. Cualquiera que te prometa eso te está vendiendo humo.',
   },
+  {
+    q: '¿Cómo los contacto?',
+    a: 'Todo el contacto es por WhatsApp: toca cualquier botón de WhatsApp de esta página y se abre la conversación con el mensaje listo. Te respondemos en 1 día hábil.',
+  },
+];
+
+const mensajes = {
+  general: 'Hola, me interesa un logo o una página web para mi negocio.',
+  logo: 'Hola, me interesa el logo profesional ($397 USD) para mi negocio.',
+  landing: 'Hola, me interesa la página web de 1 página ($897 USD) para mi negocio.',
+  combo: 'Hola, me interesa el combo de logo + página web ($1,197 USD) para mi negocio.',
+  mantenimiento: 'Hola, me interesa el mantenimiento web ($49 USD/mes) para mi negocio.',
+  'no-se': 'Hola, necesito orientación para decidir entre logo y página web para mi negocio.',
+} as const;
+type ClaveWa = keyof typeof mensajes;
+const waUrl = (clave: ClaveWa) =>
+  `https://wa.me/${SERVICIOS.whatsapp}?text=${encodeURIComponent(mensajes[clave])}`;
+
+const opcionesWa: Array<{ valor: ClaveWa; etiqueta: string; corta: string }> = [
+  { valor: 'logo', etiqueta: 'Logo profesional · $397 USD', corta: 'Logo ($397)' },
+  { valor: 'landing', etiqueta: 'Página web de 1 página · $897 USD', corta: 'Página web ($897)' },
+  { valor: 'combo', etiqueta: 'Combo logo + página web · $1,197 USD', corta: 'Combo ($1,197)' },
+  { valor: 'mantenimiento', etiqueta: 'Mantenimiento web · $49 USD/mes', corta: 'Mantenimiento ($49/mes)' },
+  { valor: 'no-se', etiqueta: 'Todavía no sé; quiero orientación', corta: 'orientación' },
 ];
 
 const serviceLd = {
@@ -80,6 +104,14 @@ const serviceLd = {
         url: `${SITIO.url}/servicios/#servicios`,
         itemOffered: { '@type': 'Service', name: 'Combo de logo y página web' },
       },
+      {
+        '@type': 'Offer',
+        name: 'Mantenimiento web mensual',
+        price: '49',
+        priceCurrency: 'USD',
+        url: `${SITIO.url}/servicios/#servicios`,
+        itemOffered: { '@type': 'Service', name: 'Mantenimiento web mensual' },
+      },
     ],
   },
 };
@@ -93,15 +125,11 @@ const faqLd = {
     acceptedAnswer: { '@type': 'Answer', text: f.a },
   })),
 };
-
-const waMensaje = encodeURIComponent('Hola, me interesa un logo o una página web para mi negocio.');
-const waLink = `https://wa.me/${SERVICIOS.whatsapp}?text=${waMensaje}`;
-const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Consulta de servicios web y logo')}`;
 ---
 
 <LandingLayout
   titulo="Logo y página web para tu negocio | LatinoYP Servicios"
-  descripcion="Diseñamos tu logo y una página web de una sola página para que te veas profesional y te contacten por WhatsApp. Logo $397, página web $897, combo $1,197 USD. Precio fijo y entrega en días."
+  descripcion="Diseñamos tu logo y una página web de una sola página para que te veas profesional y te contacten por WhatsApp. Logo $397, página web $897, combo $1,197 USD y mantenimiento $49 USD/mes. Precio fijo y contacto 100% por WhatsApp."
   canonicalPath="/servicios/"
   jsonLd={[serviceLd, faqLd]}
 >
@@ -116,11 +144,13 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
         <a href="#servicios">Servicios</a>
         <a href="#proceso">Cómo funciona</a>
         <a href="#preguntas">Preguntas</a>
-        <a class="boton boton--acento ls-nav-cta" href="#cotizar">Cotizar mi proyecto</a>
+        <a class="boton boton--acento ls-nav-cta" href={waUrl('general')} target="_blank" rel="noopener" data-wa data-origen="servicios_header" data-servicio="general">Cotizar por WhatsApp</a>
       </nav>
 
       <div class="ls-cab-acciones">
-        <a class="boton boton--acento ls-cab-cta" href="#cotizar">Cotizar mi proyecto</a>
+        <a class="boton boton--acento ls-cab-cta" href={waUrl('general')} target="_blank" rel="noopener" data-wa data-origen="servicios_header" data-servicio="general">
+          <Icono nombre="whatsapp" tam={17} /> Cotizar por WhatsApp
+        </a>
         <button class="ls-menu-btn" type="button" aria-controls="ls-nav" aria-expanded="false" aria-label="Abrir menú">
           <Icono nombre="menu" tam={20} clase="ls-abrir" />
           <Icono nombre="cerrar" tam={20} clase="ls-cerrar" />
@@ -146,22 +176,14 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
           <span>USD</span>
         </p>
         <div class="ls-hero-acciones">
-          <a class="boton boton--acento" href="#cotizar">
-            Cotizar mi proyecto <Icono nombre="flecha-der" tam={18} />
+          <a class="boton boton--acento" href={waUrl('general')} target="_blank" rel="noopener" data-wa data-origen="servicios_hero" data-servicio="general">
+            <Icono nombre="whatsapp" tam={18} /> Cotizar por WhatsApp
           </a>
-          <a
-            class="boton boton--contorno"
-            href={waLink}
-            target="_blank"
-            rel="noopener"
-            data-wa
-            data-origen="servicios_hero"
-            data-servicio="logo_web"
-          >
-            <Icono nombre="whatsapp" tam={18} /> Preguntar por WhatsApp
+          <a class="boton boton--contorno" href="#servicios">
+            Ver precios <Icono nombre="flecha-der" tam={18} />
           </a>
         </div>
-        <p class="ls-micro">Respuesta en 1 día hábil. Sin compromiso. Pago 50% al iniciar y 50% al entregar.</p>
+        <p class="ls-micro">Respuesta en 1 día hábil. Sin compromiso. Contacto 100% por WhatsApp. Pago 50% al iniciar y 50% al entregar.</p>
       </div>
 
       <aside class="ls-oferta" aria-label="Resumen de servicios y precios">
@@ -186,7 +208,7 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
         </div>
         <p class="ls-oferta-pie">
           <strong>Precio fijo por escrito.</strong> Sin mensualidades escondidas ni propinas en los servicios pagados.
-          Mantenimiento opcional desde $29 USD/mes.
+          Mantenimiento opcional de $49 USD/mes con dominio, hosting y 1 buzón MXroute.
         </p>
       </aside>
     </div>
@@ -208,8 +230,8 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
           <div><strong>Entrega en días</strong><span>Logo 5–7 días; landing 7–10 días hábiles.</span></div>
         </div>
         <div class="ls-trust-item">
-          <Icono nombre="usuario" tam={20} />
-          <div><strong>Trato directo</strong><span>Hablas con quien hace tu proyecto.</span></div>
+          <Icono nombre="whatsapp" tam={20} />
+          <div><strong>Todo por WhatsApp</strong><span>Sin formularios; hablas con quien hace tu proyecto.</span></div>
         </div>
       </div>
     </div>
@@ -283,7 +305,9 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
             <li><Icono nombre="cerrar" tam={16} /> No incluye manual de marca completo ni papelería</li>
           </ul>
           <div class="ls-plan-pie">
-            <a class="boton boton--contorno boton--ancho" href="#cotizar" data-elegir-servicio="logo">Cotizar logo</a>
+            <a class="boton boton--contorno boton--ancho" href={waUrl('logo')} target="_blank" rel="noopener" data-wa data-origen="servicios_precio" data-servicio="logo">
+              <Icono nombre="whatsapp" tam={17} /> Cotizar logo
+            </a>
           </div>
         </article>
 
@@ -307,7 +331,9 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
             <li><Icono nombre="cerrar" tam={16} /> Dominio y hosting se pagan aparte</li>
           </ul>
           <div class="ls-plan-pie">
-            <a class="boton boton--acento boton--ancho" href="#cotizar" data-elegir-servicio="landing">Cotizar página web</a>
+            <a class="boton boton--acento boton--ancho" href={waUrl('landing')} target="_blank" rel="noopener" data-wa data-origen="servicios_precio" data-servicio="landing">
+              <Icono nombre="whatsapp" tam={17} /> Cotizar página web
+            </a>
           </div>
         </article>
 
@@ -326,21 +352,28 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
             <li><Icono nombre="check" tam={17} /> Entrega estimada: 10–14 días hábiles</li>
           </ul>
           <div class="ls-plan-pie">
-            <a class="boton boton--contorno boton--ancho" href="#cotizar" data-elegir-servicio="combo">Cotizar combo</a>
+            <a class="boton boton--contorno boton--ancho" href={waUrl('combo')} target="_blank" rel="noopener" data-wa data-origen="servicios_precio" data-servicio="combo">
+              <Icono nombre="whatsapp" tam={17} /> Cotizar combo
+            </a>
           </div>
         </article>
       </div>
 
-      <div class="ls-mantenimiento">
-        <span>
-          <strong>Mantenimiento web opcional:</strong> {SERVICIOS.mantenimiento.precio}. Dominio, hosting y cambios
-          menores acordados. Sin permanencia.
-        </span>
-        <a class="enlace" href="#cotizar" data-elegir-servicio="mantenimiento">Preguntar por mantenimiento</a>
+      <div class="ls-mantenimiento" id="mantenimiento">
+        <div class="ls-mantenimiento-copy">
+          <p class="ls-mantenimiento-cab"><strong>Mantenimiento web opcional</strong> <span>{SERVICIOS.mantenimiento.precio}</span></p>
+          <p>Incluye dominio <strong>.com estándar</strong>, hosting en Cloudflare, <strong>1 buzón de correo en MXroute</strong> y hasta <strong>2 cambios menores al mes</strong> (textos, precios, horarios, fotos o enlaces). Sin permanencia.</p>
+          <p>Las renovaciones de dominio, hosting y buzón están incluidas mientras el plan siga activo; no se cobran aparte. Si cancelas, el dominio queda a tu nombre y puedes renovarlo por tu cuenta o transferirlo.</p>
+          <p class="ls-mantenimiento-no">No incluye rediseño, páginas nuevas, tienda en línea, reservas, SEO, anuncios ni buzones adicionales (se cotizan).</p>
+        </div>
+        <a class="boton boton--contorno" href={waUrl('mantenimiento')} target="_blank" rel="noopener" data-wa data-origen="servicios_mantenimiento" data-servicio="mantenimiento">
+          <Icono nombre="whatsapp" tam={17} /> Preguntar por WhatsApp
+        </a>
       </div>
       <p class="ls-micro">
-        Precios en dólares de EE. UU. (USD). El dominio y el hosting no están incluidos en el pago único de la página:
-        se pagan aparte y quedan a tu nombre. Te ayudamos a configurarlos.
+        Precios en dólares de EE. UU. (USD). En la página web de pago único, el dominio y el hosting se pagan aparte y
+        quedan a tu nombre. Si prefieres que los administremos, el mantenimiento de $49 USD/mes ya los incluye junto
+        con 1 buzón MXroute y hasta 2 cambios menores al mes.
       </p>
     </div>
   </section>
@@ -356,8 +389,8 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
         <article class="ls-paso">
           <span class="ls-paso-num" aria-hidden="true">1</span>
           <div>
-            <h3>Hablamos 15 minutos</h3>
-            <p>Por WhatsApp o llamada revisamos tu negocio, lo que necesitas y si el servicio te conviene. Si no, te lo decimos.</p>
+            <h3>Escríbenos por WhatsApp</h3>
+            <p>Cuéntanos de tu negocio y qué necesitas. Te respondemos en 1 día hábil y vemos si el servicio te conviene.</p>
           </div>
         </article>
         <article class="ls-paso">
@@ -397,7 +430,7 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
     <div class="ls-wrap">
       <div class="ls-cabecera">
         <h2 id="ls-encaje-titulo">¿Tiene sentido para tu negocio?</h2>
-        <p>No es para cualquier negocio ni para cualquier momento. Estas señales te dirán si vale la pena la llamada.</p>
+        <p>No es para cualquier negocio ni para cualquier momento. Estas señales te dirán si vale la pena escribirnos.</p>
       </div>
 
       <div class="ls-encaje">
@@ -430,7 +463,7 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
     <div class="ls-wrap">
       <div class="ls-cabecera">
         <h2 id="ls-faq-titulo">Lo que suele preguntarse antes de empezar</h2>
-        <p>Y si falta algo, lo vemos en la conversación.</p>
+        <p>Y si falta algo, lo vemos por WhatsApp.</p>
       </div>
       <div class="ls-faq">
         {faqs.map((f, i) => (
@@ -446,102 +479,65 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
   <section class="ls-seccion ls-seccion--oscura" id="cotizar" aria-labelledby="ls-contacto-titulo">
     <div class="ls-wrap ls-contacto-grid">
       <div class="ls-contacto-copy">
-        <h2 id="ls-contacto-titulo">Cuéntanos qué necesitas y te damos precio y fecha.</h2>
+        <h2 id="ls-contacto-titulo">Cotiza por WhatsApp y te damos precio y fecha.</h2>
         <p>
-          Llena el formulario o escríbenos por WhatsApp. Respondemos en 1 día hábil con alcance, precio fijo y fecha
-          de entrega. Sin compromiso.
+          Todo el contacto es por WhatsApp. Elige el servicio y abre la conversación con el mensaje listo.
+          Te respondemos en 1 día hábil con alcance, precio fijo y fecha de entrega. Sin compromiso.
         </p>
         <ul class="ls-contacto-puntos">
+          <li><Icono nombre="check" tam={18} /> <span>Contacto 100% por WhatsApp, sin formularios ni correos.</span></li>
           <li><Icono nombre="check" tam={18} /> <span>Respuesta en 1 día hábil.</span></li>
           <li><Icono nombre="check" tam={18} /> <span>Precio fijo por escrito antes de empezar.</span></li>
           <li><Icono nombre="check" tam={18} /> <span>Si no somos la opción adecuada para tu negocio, te lo decimos.</span></li>
           <li><Icono nombre="check" tam={18} /> <span>Sin propinas ni cargos extra en los servicios pagados.</span></li>
         </ul>
         <div class="ls-contacto-links">
-          <a href={waLink} target="_blank" rel="noopener" data-wa data-origen="servicios_contacto" data-servicio="logo_web">
-            <Icono nombre="whatsapp" tam={18} /> WhatsApp: {SERVICIOS.whatsappVisible}
-          </a>
-          <a href={correoConsulta} data-email data-origen="servicios_contacto" data-servicio="logo_web">
-            <Icono nombre="sobre" tam={18} /> {SITIO.correo}
+          <a href={waUrl('general')} target="_blank" rel="noopener" data-wa data-origen="servicios_contacto" data-servicio="general">
+            <Icono nombre="whatsapp" tam={18} /> Escríbenos por WhatsApp
           </a>
         </div>
       </div>
 
-      <div class="ls-form-card">
+      <div class="ls-wa-card">
         <div class="ls-form-card-cab">
-          <h3>Cotiza tu proyecto</h3>
-          <p>Cuéntanos lo básico. No hay compromiso.</p>
+          <h3>Cotiza tu proyecto por WhatsApp</h3>
+          <p>Elige el servicio y se abre WhatsApp con tu mensaje listo. No hay formulario ni correo.</p>
         </div>
 
-        <form class="ls-form" id="form-servicios" method="post" action="/api/servicios">
-          <div class="ls-hp" aria-hidden="true">
-            <label for="ls-empresa">Empresa (no llenar)</label>
-            <input id="ls-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" readonly />
-          </div>
-          <input type="hidden" name="ts" value="" />
-
-          <div class="ls-form-grid">
-            <div class="ls-campo">
-              <label for="ls-nombre">Tu nombre *</label>
-              <input id="ls-nombre" name="nombre" type="text" autocomplete="name" maxlength="120" required />
-            </div>
-            <div class="ls-campo">
-              <label for="ls-negocio">Nombre de tu negocio *</label>
-              <input id="ls-negocio" name="negocio" type="text" autocomplete="organization" maxlength="160" required />
-            </div>
-            <div class="ls-campo">
-              <label for="ls-whatsapp">WhatsApp *</label>
-              <input id="ls-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="(713) 555-0123" required />
-            </div>
-            <div class="ls-campo">
-              <label for="ls-correo">Correo *</label>
-              <input id="ls-correo" name="correo" type="email" autocomplete="email" maxlength="180" required />
-            </div>
-            <div class="ls-campo ls-campo--ancho">
-              <label for="ls-servicio">¿Qué te interesa? *</label>
-              <select id="ls-servicio" name="servicio" required>
-                <option value="" disabled selected>Selecciona una opción</option>
-                <option value="logo">Logo profesional · $397 USD</option>
-                <option value="landing">Página web de 1 página · $897 USD</option>
-                <option value="combo">Combo logo + página web · $1,197 USD</option>
-                <option value="mantenimiento">Mantenimiento web · $29–$49 USD/mes</option>
-                <option value="no-se">Todavía no sé; quiero orientación</option>
-              </select>
-            </div>
-            <div class="ls-campo ls-campo--ancho">
-              <label for="ls-mensaje">Cuéntanos de tu negocio <span class="ls-opcional">(opcional)</span></label>
-              <textarea id="ls-mensaje" name="mensaje" rows="3" maxlength="1000" placeholder="Ej. Tengo una taquería en Houston y quiero una página para pedidos por WhatsApp."></textarea>
-            </div>
-          </div>
-
-          <label class="ls-check" for="ls-consent">
-            <input id="ls-consent" name="consent" type="checkbox" required />
-            <span>Acepto el <a href="/aviso-de-privacidad/" target="_blank" rel="noopener">aviso de privacidad</a> y que LatinoYP me contacte por esta solicitud. *</span>
-          </label>
-
-          <button class="boton boton--acento boton--ancho" type="submit" data-form-boton>
-            Enviar solicitud <Icono nombre="flecha-der" tam={18} />
-          </button>
-          <p class="ls-form-status" data-form-status role="status" aria-live="polite"></p>
-          <p class="campo-ayuda" style="margin: 0; font-size: 0.78rem; line-height: 1.45; color: var(--suave);">
-            También puedes escribirnos a <a class="enlace" href={correoConsulta}>{SITIO.correo}</a>.
-          </p>
-          <noscript>
-            <p class="campo-ayuda" style="margin: 0; font-size: 0.78rem; line-height: 1.45; color: var(--suave);">
-              Para enviar tu solicitud activa JavaScript o escríbenos por
-              <a class="enlace" href={waLink} target="_blank" rel="noopener">WhatsApp</a> o a
-              <a class="enlace" href={correoConsulta}>{SITIO.correo}</a>.
-            </p>
-          </noscript>
-        </form>
-
-        <div class="ls-form-exito" data-form-exito tabindex="-1" hidden>
-          <h3>Recibimos tu solicitud</h3>
-          <p>
-            Te responderemos en 1 día hábil con alcance, precio fijo y fecha de entrega. Si quieres adelantar algo,
-            escríbenos por WhatsApp.
-          </p>
+        <div class="ls-wa-opciones" role="group" aria-label="Elige el servicio para tu mensaje de WhatsApp">
+          {opcionesWa.map((op) => (
+            <button
+              type="button"
+              class="ls-wa-opcion"
+              data-wa-opcion
+              data-servicio={op.valor}
+              data-wa-url={waUrl(op.valor)}
+              data-etiqueta={op.etiqueta}
+              aria-pressed="false"
+            >
+              {op.etiqueta}
+            </button>
+          ))}
         </div>
+
+        <p class="ls-wa-elegido" data-wa-elegido aria-live="polite">Mensaje general listo para enviar.</p>
+
+        <a
+          class="boton boton--acento boton--ancho ls-wa-grande"
+          href={waUrl('general')}
+          target="_blank"
+          rel="noopener"
+          data-wa
+          data-wa-cta
+          data-origen="servicios_cotizar"
+          data-servicio="general"
+        >
+          <Icono nombre="whatsapp" tam={20} /> <span data-wa-cta-texto>Abrir WhatsApp y cotizar</span>
+        </a>
+
+        <p class="ls-wa-nota">
+          Al tocar el botón se abre WhatsApp con tu mensaje listo. Te respondemos en 1 día hábil.
+        </p>
       </div>
     </div>
   </section>
@@ -573,20 +569,15 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
             <li><a href="#servicios">Precios</a></li>
             <li><a href="#proceso">Cómo funciona</a></li>
             <li><a href="#preguntas">Preguntas</a></li>
-            <li><a href="#cotizar">Cotizar proyecto</a></li>
+            <li><a href="#cotizar">Cotizar por WhatsApp</a></li>
           </ul>
         </div>
         <div>
           <h2>Contacto</h2>
           <ul>
             <li>
-              <a href={waLink} target="_blank" rel="noopener" data-wa data-origen="servicios_footer" data-servicio="logo_web">
-                <Icono nombre="whatsapp" tam={16} /> {SERVICIOS.whatsappVisible}
-              </a>
-            </li>
-            <li>
-              <a href={correoConsulta} data-email data-origen="servicios_footer" data-servicio="logo_web">
-                <Icono nombre="sobre" tam={16} /> {SITIO.correo}
+              <a href={waUrl('general')} target="_blank" rel="noopener" data-wa data-origen="servicios_footer" data-servicio="general">
+                <Icono nombre="whatsapp" tam={16} /> Escríbenos por WhatsApp
               </a>
             </li>
             <li><a href="/aviso-de-privacidad/">Aviso de privacidad</a></li>
@@ -596,22 +587,13 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
       </div>
       <div class="ls-pie-legal">
         <span>{SITIO.copyright}</span>
-        <span>
-          Servicios operados por
-          <a href="https://tuwebeconomica.com/" target="_blank" rel="noopener">Tu Web Económica</a>
-        </span>
+        <span>Servicios de LatinoYP.com · Precios en USD</span>
       </div>
     </div>
   </footer>
 </LandingLayout>
 
 <script>
-  const w = window as unknown as {
-    lypEvento?: (nombre: string, params?: Record<string, string>) => void;
-    tweTrack?: (nombre: string, meta?: Record<string, unknown>) => void;
-    tweAnalytics?: { visitorId?: string; sessionId?: string; device?: string };
-  };
-
   // Menú móvil del embudo.
   const menuBtn = document.querySelector<HTMLButtonElement>('.ls-menu-btn');
   const nav = document.getElementById('ls-nav');
@@ -639,89 +621,27 @@ const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Con
     if (e.matches) setMenu(false);
   });
 
-  // Formulario de cotización.
-  const form = document.getElementById('form-servicios') as HTMLFormElement | null;
-  const status = document.querySelector<HTMLElement>('[data-form-status]');
-  const exito = document.querySelector<HTMLElement>('[data-form-exito]');
-  const boton = document.querySelector<HTMLButtonElement>('[data-form-boton]');
-  const tsInput = form?.querySelector<HTMLInputElement>('input[name="ts"]');
-  if (tsInput) tsInput.value = String(Date.now());
-
-  if (form) {
-    let inicioEnviado = false;
-    form.addEventListener('focusin', () => {
-      if (inicioEnviado) return;
-      inicioEnviado = true;
-      w.tweTrack?.('form_start', { tipo: 'servicios' });
-    });
-
-    // Los botones de las tarjetas preseleccionan el servicio.
-    document.querySelectorAll<HTMLElement>('[data-elegir-servicio]').forEach((el) => {
-      el.addEventListener('click', () => {
-        const valor = el.dataset.elegirServicio || '';
-        const select = form.querySelector<HTMLSelectElement>('select[name="servicio"]');
-        if (select && [...select.options].some((o) => o.value === valor)) select.value = valor;
+  // Selector de servicio: actualiza el enlace de WhatsApp con el mensaje correspondiente.
+  const waCta = document.querySelector<HTMLAnchorElement>('[data-wa-cta]');
+  const waElegido = document.querySelector<HTMLElement>('[data-wa-elegido]');
+  const waCtaTexto = document.querySelector<HTMLElement>('[data-wa-cta-texto]');
+  const opciones = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-wa-opcion]'));
+  opciones.forEach((boton) => {
+    boton.addEventListener('click', () => {
+      const url = boton.dataset.waUrl || '';
+      const etiqueta = boton.dataset.etiqueta || '';
+      const servicio = boton.dataset.servicio || 'general';
+      opciones.forEach((otro) => {
+        const activo = otro === boton;
+        otro.classList.toggle('ls-wa-opcion--activa', activo);
+        otro.setAttribute('aria-pressed', activo ? 'true' : 'false');
       });
+      if (waCta && url) {
+        waCta.href = url;
+        waCta.dataset.servicio = servicio;
+      }
+      if (waCtaTexto) waCtaTexto.textContent = 'Abrir WhatsApp y cotizar';
+      if (waElegido) waElegido.textContent = `Servicio elegido: ${etiqueta}. Toca el botón para abrir WhatsApp.`;
     });
-
-    const mostrarError = (texto: string) => {
-      if (!status) return;
-      status.className = 'ls-form-status ls-form-status--error';
-      status.textContent = texto;
-    };
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!form.checkValidity()) {
-        form.reportValidity();
-        return;
-      }
-      if (status) {
-        status.className = 'ls-form-status';
-        status.textContent = '';
-      }
-      if (boton) boton.disabled = true;
-
-      const fd = new FormData(form);
-      const payload = {
-        nombre: String(fd.get('nombre') || ''),
-        negocio: String(fd.get('negocio') || ''),
-        whatsapp: String(fd.get('whatsapp') || ''),
-        correo: String(fd.get('correo') || ''),
-        servicio: String(fd.get('servicio') || ''),
-        mensaje: String(fd.get('mensaje') || ''),
-        consent: fd.get('consent') === 'on',
-        empresa: String(fd.get('empresa') || ''),
-        ts: Number(fd.get('ts') || 0),
-        visitor_id: w.tweAnalytics?.visitorId || '',
-        session_id: w.tweAnalytics?.sessionId || '',
-        device: w.tweAnalytics?.device || '',
-        pagina: location.pathname,
-      };
-
-      try {
-        const r = await fetch('/api/servicios', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const data = await r.json().catch(() => ({}));
-        if (r.ok && data.ok) {
-          form.hidden = true;
-          if (exito) {
-            exito.hidden = false;
-            exito.focus();
-          }
-          w.lypEvento?.('form_submit', { origen: 'servicios', servicio: payload.servicio });
-          return;
-        }
-        mostrarError(
-          data.error || 'No pudimos enviar tu solicitud. Inténtalo de nuevo o escríbenos a soporte@latinoyp.com.'
-        );
-      } catch {
-        mostrarError('No pudimos enviar tu solicitud. Revisa tu conexión o escríbenos a soporte@latinoyp.com.');
-      }
-      if (boton) boton.disabled = false;
-    });
-  }
+  });
 </script>

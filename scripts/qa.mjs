@@ -202,29 +202,14 @@ console.log('\n1) Portada y páginas públicas');
 }
 
 
-  // Página de servicios (embudo) y API del formulario.
+  // Página de servicios (embudo 100% WhatsApp).
   const servicios = await pedir('/servicios/');
-  revisar('GET /servicios/ 200 con precio fijo de logo, página y combo', servicios.estado === 200 && servicios.texto.includes('$397') && servicios.texto.includes('$897') && servicios.texto.includes('$1,197'));
+  revisar('GET /servicios/ 200 con logo, página, combo y mantenimiento de $49', servicios.estado === 200 && servicios.texto.includes('$397') && servicios.texto.includes('$897') && servicios.texto.includes('$1,197') && servicios.texto.includes('$49 USD/mes'));
   revisar('Servicios con JSON-LD de Service y FAQPage', servicios.texto.includes('"@type":"Service"') && servicios.texto.includes('"@type":"FAQPage"'));
-  revisar('Servicios con enlace a WhatsApp y formulario propios', servicios.texto.includes('data-wa') && servicios.texto.includes('id="form-servicios"') && servicios.texto.includes('/api/servicios'));
+  revisar('Servicios con contacto 100% por WhatsApp (sin formulario, correo ni número visible)', servicios.texto.includes('wa.me/528135730084') && servicios.texto.includes('data-wa') && servicios.texto.includes('data-wa-cta') && !servicios.texto.includes('form-servicios') && !servicios.texto.includes('/api/servicios') && !servicios.texto.includes('href="mailto:') && !servicios.texto.includes('soporte@latinoyp.com') && !servicios.texto.includes('81 3573 0084') && !servicios.texto.includes('+52 81'));
+  revisar('Servicios sin enlace al sitio de México ni precios en pesos', !servicios.texto.includes('tuwebeconomica.com') && !servicios.texto.includes('MXN'));
+  revisar('Servicios con renovaciones incluidas en el mantenimiento de $49', servicios.texto.includes('renovaciones de dominio, hosting y buzón están incluidas') && servicios.texto.includes('MXroute'));
   higiene(servicios.texto, 'servicios');
-
-  const ipServ = `203.0.113.${(parseInt(sufijo, 36) % 200) + 10}`;
-  const serviciosInvalido = await pedir('/api/servicios', { metodo: 'POST', headers: { 'cf-connecting-ip': ipServ }, json: { nombre: 'A', negocio: '', whatsapp: '123', correo: 'mal', servicio: 'otro', ts: hace(8000) } });
-  revisar('API /api/servicios rechaza campos inválidos → 422', serviciosInvalido.estado === 422 && serviciosInvalido.datos?.ok === false && Boolean(serviciosInvalido.datos?.campos));
-  const serviciosHoneypot = await pedir('/api/servicios', { metodo: 'POST', headers: { 'cf-connecting-ip': ipServ }, json: { nombre: 'Ana', negocio: 'Taquería', whatsapp: '7135550100', correo: 'ana@ejemplo.com', servicio: 'logo', consent: true, empresa: 'bot', ts: hace(8000) } });
-  revisar('API /api/servicios descarta honeypot en silencio → 200 ok', serviciosHoneypot.estado === 200 && serviciosHoneypot.datos?.ok === true);
-  const serviciosRapido = await pedir('/api/servicios', { metodo: 'POST', headers: { 'cf-connecting-ip': ipServ }, json: { nombre: 'Ana', negocio: 'Taquería', whatsapp: '7135550100', correo: 'ana@ejemplo.com', servicio: 'logo', consent: true, ts: Date.now() } });
-  revisar('API /api/servicios descarta trampa de tiempo (<3 s) → 200 ok', serviciosRapido.estado === 200 && serviciosRapido.datos?.ok === true);
-  const serviciosPitch = await pedir('/api/servicios', { metodo: 'POST', headers: { 'cf-connecting-ip': ipServ }, json: { nombre: 'Ana', negocio: 'Agencia', whatsapp: '7135550100', correo: 'ana@ejemplo.com', servicio: 'logo', mensaje: 'Ofrecemos SEO y backlinks para aumentar tu tráfico, visita www.ejemplo.com y www.otro.com', consent: true, ts: hace(8000) } });
-  revisar('API /api/servicios descarta pitch en silencio → 200 ok', serviciosPitch.estado === 200 && serviciosPitch.datos?.ok === true);
-  const ipLimite = `198.51.100.${(parseInt(sufijo, 36) % 200) + 10}`;
-  const estadosLimite = [];
-  for (let i = 0; i < 7; i += 1) {
-    const r = await pedir('/api/servicios', { metodo: 'POST', headers: { 'cf-connecting-ip': ipLimite }, json: { nombre: 'A', negocio: '', whatsapp: '1', correo: 'x', servicio: 'otro', ts: hace(8000) } });
-    estadosLimite.push(r.estado);
-  }
-  revisar('API /api/servicios limita a 6 intentos por hora y el 7.º → 429', estadosLimite.slice(0, 6).every((e) => e === 422) && estadosLimite[6] === 429, estadosLimite.join(','));
 
 console.log('\n2) ZIP, geolocalización y ubicación');
 {
@@ -471,7 +456,7 @@ let negocioSlug = '';
   higiene(adminNegocios.texto, 'admin negocios');
 
   const adminMonetizacion = await pedir('/admin/monetizacion', { sesion: sesionAdmin });
-  revisar('Admin: Monetización con KPIs, paquetes y suscripciones', adminMonetizacion.estado === 200 && adminMonetizacion.texto.includes('Monetización') && adminMonetizacion.texto.includes('MRR estimado') && adminMonetizacion.texto.includes('Paquetes publicados') && adminMonetizacion.texto.includes('$79 USD/mes') && adminMonetizacion.texto.includes('$397 USD') && adminMonetizacion.texto.includes('$897 USD'));
+  revisar('Admin: Monetización con KPIs, paquetes, clics de WhatsApp y suscripciones', adminMonetizacion.estado === 200 && adminMonetizacion.texto.includes('Monetización') && adminMonetizacion.texto.includes('MRR estimado') && adminMonetizacion.texto.includes('Paquetes publicados') && adminMonetizacion.texto.includes('$79 USD/mes') && adminMonetizacion.texto.includes('$49 USD/mes') && adminMonetizacion.texto.includes('$397 USD') && adminMonetizacion.texto.includes('$897 USD') && adminMonetizacion.texto.includes('Clics a WhatsApp en servicios'));
   higiene(adminMonetizacion.texto, 'admin monetización');
   const adminAltaNueva = await pedir('/admin/negocios/nuevo', { sesion: sesionAdmin });
   revisar('Admin: alta de negocio abre formulario propio', adminAltaNueva.estado === 200 && adminAltaNueva.texto.includes('Alta de negocio') && adminAltaNueva.texto.includes('action="/api/admin/negocios"') && adminAltaNueva.texto.includes('data-destino="admin"'));

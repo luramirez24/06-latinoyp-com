@@ -36,7 +36,7 @@ horaria, términos legales).
 
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
 - **Fase 1 (MVP público + alta de fichas + panel del dueño + Admin MVP):** completa, **en producción** en
-  https://latinoyp.com (`astro check` 0/0/0, build limpio, **246 pruebas HTTP** en local, 31 pantallas ×
+  https://latinoyp.com (`astro check` 0/0/0, build limpio, **243 pruebas HTTP** en local, 31 pantallas ×
   7 anchos sin desbordes; Resend, R2, enlace mágico y Stripe live verificados). Incluye panel de control
   con shell propio, oportunidades, Mi cuenta con contraseña opcional, calidad de ficha, campos
   **Productos y marcas** (búsqueda FTS + bloque citable), kit para compartir con URL corta/OG/QR/historia
@@ -92,7 +92,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `npm run db:local` | Aplica migraciones a la D1 local |
 | `npm run zips` | Importa ZIPs a D1 local (`node scripts/importar-zips.mjs --local`; `--remote` para producción) |
 | `npm run seed:local` | Carga los datos demo en la D1 local |
-| `npm run qa` | 246 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, productos/marcas, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites, tracker del hub, accesos, demanda sin bots) |
+| `npm run qa` | 243 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, productos/marcas, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites, tracker del hub, accesos, demanda sin bots) |
 | `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
 | `npm run verify:prod` | Verificación de producción tras cada push: GTM, `index, follow` en páginas públicas, Stripe activo, `noindex`/sin GTM en `/entrar`, redirección de rutas privadas, cabeceras de seguridad y `/api/dev/demo` 404 |
 | `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
@@ -114,14 +114,14 @@ panel del dueño ni `/entrar`.
 | `/categorias` | Índice de categorías con conteo |
 | `/[slug]` | Ficha pública con URL corta: contacto directo (WhatsApp con link de ficha en el mensaje, llamar, SMS, Cómo llegar), fotos con lightbox, horario, «Productos y marcas» (opcional), bloque citable «Información del negocio», JSON-LD `LocalBusiness` + `knowsAbout`, OG por negocio, barra fija móvil, guardar/compartir. |
 | `/og/[slug].png` · `/kit/[slug]/historia.png` · `/qr/[slug].svg` | Tarjeta Open Graph 1200×630, historia vertical 1080×1920 y QR descargable por negocio |
-| `/admin` · `/admin/negocios` · `/admin/moderacion` · `/admin/usuarios` · `/admin/demanda` · `/admin/cuenta` | Administración general (solo rol admin o `ADMIN_EMAILS`): dashboard al pulsar el logo, negocios (con alta y edición propias), moderación de reportes, usuarios, demanda, **monetización** (MRR, cobros, impulsos, paquetes y solicitudes de servicios) y cuenta/contraseña del administrador. La cuenta admin no usa `/mi-negocio`: si cae ahí se redirige a `/admin` (y `/mi-negocio/cuenta` a `/admin/cuenta`); las APIs de dueño rechazan cuentas admin con 403 |
+| `/admin` · `/admin/negocios` · `/admin/moderacion` · `/admin/usuarios` · `/admin/demanda` · `/admin/cuenta` | Administración general (solo rol admin o `ADMIN_EMAILS`): dashboard al pulsar el logo, negocios (con alta y edición propias), moderación de reportes, usuarios, demanda, **monetización** (MRR, cobros, impulsos, paquetes y clics de WhatsApp en servicios) y cuenta/contraseña del administrador. La cuenta admin no usa `/mi-negocio`: si cae ahí se redirige a `/admin` (y `/mi-negocio/cuenta` a `/admin/cuenta`); las APIs de dueño rechazan cuentas admin con 403 |
 | `/admin/negocios/nuevo` · `/admin/negocios/[id]` | Alta y edición de fichas desde administración (la ficha queda a nombre de la cuenta admin; APIs `POST /api/admin/negocios` y `POST /api/admin/negocios/actualizar`) |
 | `/crear-ficha` → `/crear-ficha/negocio` → `/crear-ficha/listo` | Alta en 3 pasos: código de 6 dígitos al correo → formulario → publicación inmediata + confirmación |
 | `/entrar` · `/entrar/enlace` | Acceso en dos pasos: primero solo el correo; si no existe, lleva a `/crear-ficha/?correo=…&nueva=1` con el correo prefiltrado; si existe, muestra las 3 opciones (enlace mágico, código de 6 dígitos o contraseña si ya se definió) sin volver a pedir el correo. Conserva `next` (también dentro del enlace del correo) y, sin `next`, manda a administradores a `/admin` y a dueños a `/mi-negocio`; con sesión activa redirige al destino que corresponde |
 | `/mi-negocio` · `/mi-negocio/oportunidades` · `/mi-negocio/nuevo` · `/mi-negocio/cuenta` · `/mi-negocio/[id]` | Panel de control con shell propio: listado horizontal con estadísticas, sello Impulsado y acciones (editar, ver ficha en URL corta, Boost funcional, pausar); oportunidades en pantalla propia; alta dentro del panel; cuenta y contraseña opcional; Boost con Solidario, Destacado e Impulsos (billetera, compra, aplicar a una o todas las fichas y portal de pagos) |
 | `/favoritos` | Guardados en `localStorage` del dispositivo |
 | `/para-negocios` · `/apoya` | Planes (ficha $0 / Destacado $79 / Impulsos 5/$19 y 10/$29 / Solidario $5–$50 sugerido $10) y transparencia del apoyo voluntario |
-| `/servicios` | Embudo propio de servicios de logo y página web (logo $397, landing $897, combo $1,197, mantenimiento $29–$49/mes) con formulario `/api/servicios` |
+| `/servicios` | Embudo propio de servicios de logo y página web: logo $397, landing $897, combo $1,197 y mantenimiento $49/mes (dominio .com estándar, hosting, 1 buzón MXroute y hasta 2 cambios menores/mes; renovaciones incluidas mientras esté activo). Contacto 100% por WhatsApp con selector de servicio y mensaje prellenado; sin formulario, correo ni número visible. |
 | `/terminos` · `/aviso-de-privacidad` · `/politica-de-reembolsos` | Legales para EE. UU. (CCPA/CPRA, CAN-SPAM, cancelaciones) |
 | `/sitemap.xml` · `/robots.txt` · `/api/salud` | SEO y salud |
 | `/api/*` | Ver tabla siguiente |
@@ -144,7 +144,6 @@ panel del dueño ni `/entrar`.
 | `POST /api/cuenta/password` | Cambia o quita solo la contraseña de la cuenta con sesión activa (PBKDF2-SHA256), sin exigir los datos personales del perfil |
 | `POST /api/salir` | Cierra sesión |
 | `POST /api/reportar` | Reporte público de una ficha (datos incorrectos, cerrado, spam, otro); anti-spam y límite por IP |
-| `POST /api/servicios` | Solicitud de cotización de `/servicios/`: valida campos, honeypot, trampa de tiempo, límite 6/h por IP hasheada, filtro de pitch, envía correo interno con Resend (`reply_to` del visitante) y guarda lead + `form_submit` en el hub |
 | `POST /api/admin/negocios` · `POST /api/admin/negocios/actualizar` | Alta y edición de fichas por administrador (gate `esAdminGeneral`, validación y bitácora); las fotos del alta admin se suben por `/api/negocios/fotos` porque la cuenta admin es la propietaria |
 | `POST /api/admin/negocio` | Admin: pausar, reactivar, retirar, destacar 30 días o quitar Destacado |
 | `POST /api/admin/moderacion` | Admin: resolver, descartar, reabrir, pausar o retirar la ficha desde un reporte |

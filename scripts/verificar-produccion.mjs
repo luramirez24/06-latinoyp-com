@@ -67,7 +67,7 @@ for (const [path, revisarPago] of pagosProduccion) {
 try {
   const { res, html } = await get('/servicios/');
   ok(
-    res.status === 200 && html.includes('$397') && html.includes('$897') && html.includes('$1,197') && !html.includes('MXN') && html.includes('form-servicios'),
+    res.status === 200 && html.includes('$397') && html.includes('$897') && html.includes('$1,197') && html.includes('$49 USD/mes') && !html.includes('MXN') && !html.includes('81 3573 0084') && !html.includes('tuwebeconomica.com') && html.includes('wa.me/528135730084') && html.includes('data-wa-cta') && !html.includes('form-servicios'),
     'página /servicios/ con precios y formulario',
     `status=${res.status}`
   );

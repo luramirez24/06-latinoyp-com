@@ -23,7 +23,7 @@ Directorio de negocios latinos en Estados Unidos, **100% en español (`es-US`)**
 | **Solidario** (apoyo voluntario) | Desde **$5 USD/mes** (sugerido $10; montos $5/$10/$25/$50) | Insignia Solidario en la ficha; no da prioridad ni descuentos; la ficha sigue gratis |
 | **Destacado** | **$79 USD/mes** | Prioridad en búsqueda y categorías de la zona, tarjeta destacada con logo o foto, insignia «Destacado» con «Pagan por aparecer aquí» y bloque «Negocios destacados» en portada y categorías |
 | **Impulsos** | 5 por **$19 USD** / 10 por **$29 USD** | 24 h de mayor visibilidad por encima de fichas gratis y recientes; activación manual del dueño; no reemplaza a Destacado |
-| **Servicios de logo y página web** (`/servicios/`) | Logo **$397** · Landing **$897** · Combo **$1,197** · Mantenimiento **$29–$49/mes** | Servicios acotados con precio fijo, 50% anticipo y 50% al entregar, cupo de 4 proyectos/mes. Sin propinas ni cargos extra |
+| **Servicios de logo y página web** (`/servicios/`) | Logo **$397** · Landing **$897** · Combo **$1,197** · Mantenimiento **$49/mes** | Servicios acotados con precio fijo, 50% anticipo y 50% al entregar, cupo de 4 proyectos/mes. Mantenimiento incluye dominio .com estándar, hosting, 1 buzón MXroute y hasta 2 cambios menores/mes (renovaciones incluidas mientras esté activo). Contacto 100% por WhatsApp; sin propinas ni cargos extra |
 
 Los cobros con Stripe están activos en **modo LIVE (producción)** y **todos los cargos se hacen en USD** (`adaptive_pricing` desactivado; sin conversión a MXN): Solidario, Destacado, Impulsos y Portal de Clientes.
 
@@ -37,10 +37,11 @@ Los cobros con Stripe están activos en **modo LIVE (producción)** y **todos lo
 - **Compartir:** OG 1200×630, historia vertical 1080×1920, QR descargable y contador de compartidos en el panel (30 días).
 - **Alta:** 3 pasos (código de 6 dígitos → datos → publicada). Obligatorios: nombre, categoría, descripción (40–280), teléfono EE. UU. y ZIP. Logo 320 px y hasta 4 fotos de 1200 px convertidas a WebP en el navegador.
 - **Panel del dueño:** shell propio sin cabecera/pie públicos; inicio con resumen (incluye compartidos), listado horizontal con estadísticas, calidad y acciones (Editar, Ver ficha, Boost, Pausar/Reactivar); Oportunidades en pantalla propia con CTA; alta dentro del panel; edición simple con Kit para compartir y Boost al lado.
-- **Administrador general (`/admin`):** solo rol admin/ADMIN_EMAILS; áreas Pulso, Negocios (con alta en `/admin/negocios/nuevo` y edición en `/admin/negocios/[id]`), Moderación (reportes públicos de fichas), Usuarios, Demanda y **Monetización** (`/admin/monetizacion`: MRR, cobrado 30 días, impulsos, paquetes, suscripciones, pagos y solicitudes de servicios); bitácora de acciones.
+- **Administrador general (`/admin`):** solo rol admin/ADMIN_EMAILS; áreas Pulso, Negocios (con alta en `/admin/negocios/nuevo` y edición en `/admin/negocios/[id]`), Moderación (reportes públicos de fichas), Usuarios, Demanda y **Monetización** (`/admin/monetizacion`: MRR, cobrado 30 días, impulsos, paquetes, suscripciones, pagos y clics de WhatsApp en servicios); bitácora de acciones.
 - **Calidad de la ficha:** porcentaje con color (Completo ≥80% verde, Mejorable 50–79% ámbar, Incompleto <50% terracota) y lista de campos faltantes; se muestra en el listado y en la edición.
 - **Cuenta del administrador:** nombre completo, correo, teléfono de contacto, dirección personal, género (Hombre/Mujer) y contraseña opcional en formulario separado (`/api/cuenta/password`, sin depender del perfil). Acceso por código de 6 dígitos, enlace mágico o correo + contraseña (PBKDF2-SHA256).
 - **Anti-spam:** honeypot, trampa de tiempo, límite por IP/correo y filtros de contenido en formularios públicos.
+- **Contacto de servicios:** 100% por WhatsApp desde `/servicios/` (selector de servicio que arma el mensaje); sin formulario, sin correo y sin mostrar el número como texto. El mantenimiento de $49/mes incluye dominio .com estándar, hosting, 1 buzón MXroute y hasta 2 cambios menores/mes; renovaciones incluidas mientras esté activo.
 - **Medición:** Google Tag Manager `GTM-P443GR8Z` integrado en `src/components/Medicion.astro` (`PUBLIC_GTM_ID` en `wrangler.jsonc`), diferido tras la primera interacción o 3.5 s y sin convivir con gtag para no duplicar eventos. Envía a `dataLayer` (`event` + `pagina` + parámetros) `whatsapp_click`, `sms_click`, `tel_click`, `maps_click`, `email_click`, `form_submit` (solo con `ok: true`), `verificacion_correo`, `favorito_guardado`, `ubicacion_aplicada` y `checkout_iniciado` (`plan`, `negocio`). Se excluye `/admin`; el panel del dueño sí mide para captar checkout. `PUBLIC_GA4_ID`/`PUBLIC_ADS_ID` quedan vacíos como respaldo de `gtag.js`. Aviso de privacidad actualizado (GTM y cookies `_ga`, `_ga_*`, `_gcl_au`).
 
 ## Stack y operación
@@ -53,5 +54,5 @@ Los cobros con Stripe están activos en **modo LIVE (producción)** y **todos lo
 ## Fases
 
 - **Fase 0–1:** completa y en producción (sitio público, alta, panel, cuenta, calidad, oportunidades, Admin MVP).
-- **Fase 2:** Stripe **completo en modo LIVE** (Solidario $5–$50, Destacado $79, Impulsos $19/$29, portal y webhook) y embudo `/servicios/` con formulario propio. Pendientes: reseñas, favoritos con cuenta y recordatorio mensual SES.
+- **Fase 2:** Stripe **completo en modo LIVE** (Solidario $5–$50, Destacado $79, Impulsos $19/$29, portal y webhook) y embudo `/servicios/` con contacto 100% por WhatsApp (sin formulario ni correo). Pendientes: reseñas, favoritos con cuenta y recordatorio mensual SES.
 - **Fase 3:** SuperAdmin, importación y crecimiento.

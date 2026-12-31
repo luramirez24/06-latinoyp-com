@@ -26,7 +26,7 @@ import { SITIO } from '../data/siteConfig';
         <h2>1. Datos que recabamos</h2>
         <ul>
           <li><strong>Dueños de negocios:</strong> nombre, correo electrónico, teléfono (opcional), datos del negocio (nombre, categoría, descripción, dirección, ZIP Code, horario, precios, fotos y redes sociales) y los registros de tus suscripciones.</li>
-          <li><strong>Solicitudes de servicios (logo y página web):</strong> nombre, nombre del negocio, WhatsApp, correo electrónico, servicio de interés y mensaje que escribes en el formulario de <code>/servicios/</code>. Lo usamos para responderte y dar seguimiento a tu cotización; el correo llega a nuestra bandeja con tu dirección como reply_to.</li>
+          <li><strong>Contacto por WhatsApp (servicios):</strong> los botones de <code>/servicios/</code> abren una conversación en WhatsApp (WhatsApp/Meta) con un mensaje prellenado; no usamos formulario ni correo para esas cotizaciones. Solo recibimos tu número y los datos que tú decidas enviarnos en la conversación, y los usamos para responder tu solicitud.</li>
           <li><strong>Ubicación:</strong> si escribes tu ZIP Code o eliges «Usar mi ubicación», guardamos tu ubicación aproximada (ZIP, ciudad, estado y coordenadas del centro del ZIP) en una cookie de tu navegador para ordenar resultados y mostrar distancias en millas. No guardamos tu dirección exacta ni rastreamos tu ubicación en segundo plano.</li>
           <li><strong>Favoritos:</strong> si guardas negocios, la lista vive en el almacenamiento local de tu navegador.</li>
           <li><strong>Datos técnicos de seguridad:</strong> dirección IP y marca de tiempo de las solicitudes a formularios, transformadas en un hash para limitar abusos; no se guarda la IP en claro.</li>
@@ -65,11 +65,12 @@ import { SITIO } from '../data/siteConfig';
         <p>Compartimos lo estrictamente necesario con proveedores que nos ayudan a operar el sitio:</p>
         <ul>
           <li><strong>Cloudflare</strong>: alojamiento, base de datos, almacenamiento de imágenes y seguridad.</li>
-          <li><strong>Resend</strong>: envío de correos transaccionales inmediatos (código de verificación, enlace mágico, confirmación de alta y avisos de solicitudes de servicios).</li>
+          <li><strong>Resend</strong>: envío de correos transaccionales inmediatos (código de verificación, enlace mágico y confirmación de alta).</li>
+          <li><strong>WhatsApp (Meta)</strong>: canal de contacto para cotizar los servicios de <code>/servicios/</code>; solo se usa cuando tú abres la conversación desde la página.</li>
           <li><strong>Amazon Web Services (SES)</strong>: envío del recordatorio mensual por correo.</li>
           <li><strong>Stripe</strong>: procesamiento de pagos y gestión de suscripciones. No recibimos ni almacenamos los números completos de tu tarjeta.</li>
           <li><strong>Google</strong>: Google Tag Manager, Analytics y Ads para medición (si las etiquetas están configuradas), o cuando eliges abrir «Cómo llegar» en Google Maps.</li>
-          <li><strong>Tu Web Económica</strong>: desarrollador y operador del panel interno de métricas; su base de datos Cloudflare D1 (<code>tuwebeconomica_admin</code>) guarda visitas, clics y los datos de contacto de las altas de negocio y de las solicitudes de servicios para seguimiento interno.</li>
+          <li><strong>Tu Web Económica</strong>: desarrollador y operador del panel interno de métricas; su base de datos Cloudflare D1 (<code>tuwebeconomica_admin</code>) guarda visitas, clics y los datos de contacto de las altas de negocio para seguimiento interno.</li>
         </ul>
 
         <h2>5. Cuánto tiempo conservamos los datos</h2>

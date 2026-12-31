@@ -132,18 +132,31 @@ try {
   };
 } catch { /* sin fichas */ }
 
-let leadsServicios: Array<{ nombre: string; negocio: string; servicio: string; email: string; created_at: string }> = [];
-let leadsServiciosTotal = 0;
+let waServicios: Array<{ origen: string; servicio: string; device: string; created_at: string }> = [];
+let waServiciosTotal = 0;
 if (env?.HUB_DB) {
   try {
     const t = await env.HUB_DB.prepare(
-      "SELECT COUNT(*) AS total FROM leads WHERE site_id = 'latinoyp' AND source = 'servicios-web'"
+      "SELECT COUNT(*) AS total FROM events WHERE site_id = 'latinoyp' AND name = 'whatsapp_click' AND path LIKE '/servicios/%'"
     ).first<{ total: number }>();
-    leadsServiciosTotal = t?.total || 0;
+    waServiciosTotal = t?.total || 0;
     const r = await env.HUB_DB.prepare(
-      "SELECT nombre, negocio, servicio, email, created_at FROM leads WHERE site_id = 'latinoyp' AND source = 'servicios-web' ORDER BY created_at DESC LIMIT 5"
-    ).all<{ nombre: string; negocio: string; servicio: string; email: string; created_at: string }>();
-    leadsServicios = r.results;
+      "SELECT path, device, meta_json, created_at FROM events WHERE site_id = 'latinoyp' AND name = 'whatsapp_click' AND path LIKE '/servicios/%' ORDER BY created_at DESC LIMIT 6"
+    ).all<{ path: string; device: string; meta_json: string; created_at: string }>();
+    waServicios = r.results.map((e) => {
+      let meta: Record<string, unknown> = {};
+      try {
+        meta = JSON.parse(e.meta_json || '{}');
+      } catch {
+        /* meta inválida */
+      }
+      return {
+        origen: String(meta.origen || 'servicios'),
+        servicio: String(meta.servicio || 'general'),
+        device: e.device || '',
+        created_at: e.created_at,
+      };
+    });
   } catch { /* sin hub */ }
 }
 
@@ -180,7 +193,7 @@ const estadoSub: Record<string, string> = { activa: 'Activa', pago_pendiente: 'P
   <header class="pd-cab">
     <div>
       <h1 class="pagina-titulo">Monetización</h1>
-      <p class="pagina-sub">Ingresos recurrentes, impulsos, solicitudes de servicios y paquetes publicados en LatinoYP.com.</p>
+      <p class="pagina-sub">Ingresos recurrentes, impulsos, clics de WhatsApp de servicios y paquetes publicados en LatinoYP.com.</p>
     </div>
     <div class="pd-cab__acciones">
       <a class="boton boton--contorno" href="/para-negocios/" target="_blank" rel="noopener"><Icono nombre="globo" tam={18} /> Ver planes</a>
@@ -345,20 +358,20 @@ const estadoSub: Record<string, string> = { activa: 'Activa', pago_pendiente: 'P
         )}
       </section>
 
-      <section class="carta ad-bloque" aria-labelledby="t-leads-serv">
+      <section class="carta ad-bloque" aria-labelledby="t-wa-serv">
         <div class="ad-bloque__cab">
-          <h2 id="t-leads-serv">Solicitudes de servicios</h2>
-          <span class="mz-nota">{leadsServiciosTotal} en total</span>
+          <h2 id="t-wa-serv">Clics a WhatsApp en servicios</h2>
+          <span class="mz-nota">{waServiciosTotal} en total</span>
         </div>
-        {leadsServicios.length === 0 ? (
-          <p class="campo__ayuda">Aún no hay solicitudes de logo o página web desde <code>/servicios/</code>. Los servicios publicados son logo $397, landing $897, combo $1,197 y mantenimiento $29–$49/mes.</p>
+        {waServicios.length === 0 ? (
+          <p class="campo__ayuda">Aún no hay clics de WhatsApp desde <code>/servicios/</code>. Todo el contacto de servicios es por WhatsApp; los servicios publicados son logo $397, landing $897, combo $1,197 y mantenimiento $49/mes.</p>
         ) : (
           <ul class="mz-lista">
-            {leadsServicios.map((l) => (
+            {waServicios.map((w) => (
               <li class="mz-fila">
                 <div class="mz-fila__id">
-                  <span class="mz-nombre">{l.negocio} · {l.nombre}</span>
-                  <p class="mz-meta">{l.servicio} · {l.email} · {fechaCorta(l.created_at)}</p>
+                  <span class="mz-nombre">WhatsApp · {w.servicio}</span>
+                  <p class="mz-meta">Origen: {w.origen}{w.device ? ` · ${w.device}` : ''} · {fechaCorta(w.created_at)}</p>
                 </div>
               </li>
             ))}
