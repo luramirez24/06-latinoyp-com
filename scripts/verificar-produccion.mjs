@@ -48,11 +48,14 @@ for (const path of PATHS) {
 }
 
 // 2) Stripe activo (si falta STRIPE_SECRET_KEY la UI vuelve a «Muy pronto»).
-for (const path of ['/para-negocios/', '/apoya/']) {
+const pagosProduccion = [
+  ['/para-negocios/', (html) => html.includes('/api/stripe/checkout?plan=propina&monto=1000') && html.includes('$79 USD/mes')],
+  ['/apoya/', (html) => html.includes('plan=propina') && html.includes('monto=1000') && html.includes('monto=5000') && html.includes('Apoyar con $10 USD/mes')],
+];
+for (const [path, revisarPago] of pagosProduccion) {
   try {
     const { res, html } = await get(path);
-    const activo =
-      html.includes('/api/stripe/checkout?plan=propina&monto=1000') && html.includes('$79 USD/mes') && !html.includes('Muy pronto');
+    const activo = revisarPago(html) && !html.includes('Muy pronto');
     ok(res.status === 200 && activo, `Stripe activo en ${path}`, `status=${res.status}`);
   } catch (err) {
     ok(false, `Stripe activo en ${path}`, `error=${err instanceof Error ? err.message : 'error'}`);

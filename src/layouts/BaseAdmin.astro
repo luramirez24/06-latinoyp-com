@@ -19,7 +19,6 @@ const {
 } = Astro.props;
 
 const enlaces = [
-  { id: 'pulso', href: '/admin', texto: 'Pulso', icono: 'bombilla' },
   { id: 'negocios', href: '/admin/negocios', texto: 'Negocios', icono: 'tienda' },
   { id: 'moderacion', href: '/admin/moderacion', texto: 'Moderación', icono: 'escudo' },
   { id: 'usuarios', href: '/admin/usuarios', texto: 'Usuarios', icono: 'usuario' },
@@ -49,7 +48,12 @@ const enlaces = [
 
     <header class="pbar">
       <div class="pbar-in adbar-in">
-        <a class="pbar-logo adbar-logo" href="/admin" aria-label="LatinoYP.com, ir al pulso de administración">
+        <a
+          class="pbar-logo adbar-logo"
+          href="/admin"
+          aria-label="LatinoYP.com, ir al pulso de administración"
+          aria-current={activa === 'pulso' ? 'page' : undefined}
+        >
           <span class="pbar-word">LatinoYP<span class="pbar-com"><span class="pbar-dot">.</span>com</span></span>
           <span class="pbar-tag pbar-tag--admin">Admin</span>
         </a>

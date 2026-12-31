@@ -1565,6 +1565,8 @@ body.panel-body main.panel-main {
 @media (max-width: 519px) {
   .adbar-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-inline: 0; }
   .adbar-tab { grid-column: span 2; }
+  .adbar-tab:nth-child(4),
+  .adbar-tab:nth-child(5) { grid-column: span 3; }
 }
 @media (min-width: 720px) {
   .adbar-tab { padding: 0 11px; }
