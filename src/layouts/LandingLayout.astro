@@ -1,0 +1,85 @@
+---
+/**
+ * Layout de embudo para páginas de servicio (sin cabecera ni pie del directorio).
+ * Conserva la misma medición (GTM/GA4 y tracker del hub) que el resto del sitio.
+ */
+import '../styles/hibrido.css';
+import '../styles/servicios.css';
+import HubTracker from '../components/HubTracker.astro';
+import Medicion from '../components/Medicion.astro';
+import { trackerHubActivo } from '../lib/hub';
+import { MEDICION, medicionActiva, SITIO } from '../data/siteConfig';
+import { entorno } from '../lib/entorno';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  canonicalPath?: string;
+  ogImagen?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  cuerpoClase?: string;
+}
+const {
+  titulo,
+  descripcion,
+  canonicalPath = Astro.url.pathname,
+  ogImagen,
+  jsonLd,
+  cuerpoClase = '',
+} = Astro.props;
+
+const env = entorno();
+const medir = medicionActiva(Astro.url.hostname) && !/^\/(?:entrar|admin)(?:\/|$)/.test(Astro.url.pathname);
+const medirHub = trackerHubActivo(Astro.url.hostname, Astro.url.pathname);
+const sitio = (env?.SITE_URL || SITIO.url).replace(/\/+$/, '');
+const ruta = canonicalPath.endsWith('/') || canonicalPath.includes('.') ? canonicalPath : `${canonicalPath}/`;
+const urlCanonica = `${sitio}${ruta}`;
+const ogAbsoluta = ogImagen ? new URL(ogImagen, sitio).href : `${sitio}/marca/og.png`;
+const listaJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const seguroJsonLd = (valor: unknown) => JSON.stringify(valor).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="es-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={urlCanonica} />
+    <meta name="theme-color" content={SITIO.tema} />
+
+    <meta property="og:site_name" content="LatinoYP" />
+    <meta property="og:locale" content="es_US" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={urlCanonica} />
+    <meta property="og:image" content={ogAbsoluta} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={ogAbsoluta} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/marca/isotipo-32.png" />
+    <link rel="apple-touch-icon" href="/marca/isotipo-180.png" />
+    <link rel="preload" href="/fuentes/figtree.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fuentes/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+
+    {listaJsonLd.map((j) => <script type="application/ld+json" set:html={seguroJsonLd(j)} />)}
+    {medir && (
+      <Medicion gtm={env?.PUBLIC_GTM_ID ?? MEDICION.gtmId} ga4={env?.PUBLIC_GA4_ID || ''} ads={env?.PUBLIC_ADS_ID || ''} />
+    )}
+  </head>
+  <body class:list={['ls-body', cuerpoClase]}>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <main id="contenido">
+      <slot />
+    </main>
+    {medirHub && <HubTracker siteId="latinoyp" />}
+  </body>
+</html>

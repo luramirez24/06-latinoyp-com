@@ -20,22 +20,24 @@ Directorio de negocios latinos en Estados Unidos, **100% en español (`es-US`)**
 | Plan | Precio | Qué incluye |
 |---|---|---|
 | Ficha básica | **Gratis** | Ficha pública, edición, logo + hasta 4 fotos, horario, estadísticas de visitas y clics, contacto directo |
-| **Solidario** (aporte voluntario) | Desde **$3 USD/mes** (sugerido $5; montos $3/$5/$10/$25) | Insignia Solidario en la ficha; no es obligatorio y la ficha sigue gratis |
-| **Destacados** | **$29 USD/mes** | Bloque superior del ZIP, ciudad y área (prefijo ZIP de 3 dígitos), etiqueta «Destacado» y aviso «Pagan por aparecer aquí» |
-| **Impulsos** | 5 por **$5 USD** / 10 por **$10 USD** | 24 h de mayor visibilidad; activación manual del dueño |
+| **Solidario** (apoyo voluntario) | Desde **$5 USD/mes** (sugerido $10; montos $5/$10/$25/$50) | Insignia Solidario en la ficha; no da prioridad ni descuentos; la ficha sigue gratis |
+| **Destacado** | **$79 USD/mes** | Prioridad en búsqueda y categorías de la zona, tarjeta destacada con logo o foto, insignia «Destacado» con «Pagan por aparecer aquí» y bloque «Negocios destacados» en portada y categorías |
+| **Impulsos** | 5 por **$19 USD** / 10 por **$29 USD** | 24 h de mayor visibilidad por encima de fichas gratis y recientes; activación manual del dueño; no reemplaza a Destacado |
+| **Servicios de logo y página web** (`/servicios/`) | Logo **$397** · Landing **$897** · Combo **$1,197** · Mantenimiento **$29–$49/mes** | Servicios acotados con precio fijo, 50% anticipo y 50% al entregar, cupo de 4 proyectos/mes. Sin propinas ni cargos extra |
 
 Los cobros con Stripe están activos en **modo LIVE (producción)** y **todos los cargos se hacen en USD** (`adaptive_pricing` desactivado; sin conversión a MXN): Solidario, Destacado, Impulsos y Portal de Clientes.
 
 ## Reglas de producto
 
-- **Búsqueda:** ZIP del visitante + radio de **10 mi** (ampliable a 25/50), sin fallback nacional; orden destacados vigentes primero, luego fichas con impulso de 24 h vigente y después más recientes.
-- **Impulsos:** créditos por cuenta (5/$5 USD o 10/$10 USD, pago único). Se aplican manualmente desde Boost en cada ficha o a todas las fichas (1 crédito por ficha = 24 h); si la ficha ya está impulsada, el crédito suma 24 h. Los pagos y suscripciones se administran en el Portal de Stripe.
+- **Búsqueda:** ZIP del visitante + radio de **10 mi** (ampliable a 25/50), sin fallback nacional; orden destacados vigentes primero, luego fichas con impulso de 24 h vigente y después más recientes. La ficha básica conserva todas las funciones; solo se acota la visibilidad. Los Destacados usan tarjeta propia con logo o foto y se muestran en el bloque «Negocios destacados» de portada y categorías (sin duplicarse en la lista).
+- **Sin propinas en productos pagados:** Destacado, Impulsos, logo y página web se cobran al precio publicado. Solidario es apoyo voluntario aparte y no da privilegios de visibilidad.
+- **Impulsos:** créditos por cuenta (5/$19 USD o 10/$29 USD, pago único). Se aplican manualmente desde Boost en cada ficha o a todas las fichas (1 crédito por ficha = 24 h); si la ficha ya está impulsada, el crédito suma 24 h. Los pagos y suscripciones se administran en el Portal de Stripe.
 - **Pastillas:** Restaurante / comida, Taller / Autos, Construcción / Handyman, Servicios, Tiendas, A domicilio, Abierto 24/7 y Previa cita. Se ocultan cuando no hay resultados.
 - **Ficha:** contacto directo, fotos con lightbox, horario plegable, «Cómo llegar» solo si hay calle, «Productos y marcas» cuando el dueño los captura y bloque citable «Información del negocio» al pie (sin repetir teléfono ni dirección); sin migas de pan. URL corta `latinoyp.com/{slug}/`, OG por negocio y botón «Compartir por WhatsApp»; el mensaje de contacto incluye el enlace de la ficha.
 - **Compartir:** OG 1200×630, historia vertical 1080×1920, QR descargable y contador de compartidos en el panel (30 días).
 - **Alta:** 3 pasos (código de 6 dígitos → datos → publicada). Obligatorios: nombre, categoría, descripción (40–280), teléfono EE. UU. y ZIP. Logo 320 px y hasta 4 fotos de 1200 px convertidas a WebP en el navegador.
 - **Panel del dueño:** shell propio sin cabecera/pie públicos; inicio con resumen (incluye compartidos), listado horizontal con estadísticas, calidad y acciones (Editar, Ver ficha, Boost, Pausar/Reactivar); Oportunidades en pantalla propia con CTA; alta dentro del panel; edición simple con Kit para compartir y Boost al lado.
-- **Administrador general (`/admin`):** solo rol admin/ADMIN_EMAILS; áreas Pulso, Negocios, Moderación (reportes públicos de fichas), Usuarios y Demanda; bitácora de acciones.
+- **Administrador general (`/admin`):** solo rol admin/ADMIN_EMAILS; áreas Pulso, Negocios (con alta en `/admin/negocios/nuevo` y edición en `/admin/negocios/[id]`), Moderación (reportes públicos de fichas), Usuarios, Demanda y **Monetización** (`/admin/monetizacion`: MRR, cobrado 30 días, impulsos, paquetes, suscripciones, pagos y solicitudes de servicios); bitácora de acciones.
 - **Calidad de la ficha:** porcentaje con color (Completo ≥80% verde, Mejorable 50–79% ámbar, Incompleto <50% terracota) y lista de campos faltantes; se muestra en el listado y en la edición.
 - **Cuenta del administrador:** nombre completo, correo, teléfono de contacto, dirección personal, género (Hombre/Mujer) y contraseña opcional en formulario separado (`/api/cuenta/password`, sin depender del perfil). Acceso por código de 6 dígitos, enlace mágico o correo + contraseña (PBKDF2-SHA256).
 - **Anti-spam:** honeypot, trampa de tiempo, límite por IP/correo y filtros de contenido en formularios públicos.
@@ -51,5 +53,5 @@ Los cobros con Stripe están activos en **modo LIVE (producción)** y **todos lo
 ## Fases
 
 - **Fase 0–1:** completa y en producción (sitio público, alta, panel, cuenta, calidad, oportunidades, Admin MVP).
-- **Fase 2:** Stripe **completo en modo LIVE** (Solidario, Destacados, Impulsos, portal y webhook). Pendientes: reseñas, favoritos con cuenta y recordatorio mensual SES.
+- **Fase 2:** Stripe **completo en modo LIVE** (Solidario $5–$50, Destacado $79, Impulsos $19/$29, portal y webhook) y embudo `/servicios/` con formulario propio. Pendientes: reseñas, favoritos con cuenta y recordatorio mensual SES.
 - **Fase 3:** SuperAdmin, importación y crecimiento.

@@ -110,6 +110,8 @@ const stripeLive = /^(sk|rk)_live_/.test(env?.STRIPE_SECRET_KEY || '');
 const plural = (valor: number, uno: string, varios: string) =>
   `${valor.toLocaleString('en-US')} ${valor === 1 ? uno : varios}`;
 const ACCIONES_ADMIN: Record<string, string> = {
+  'negocio:crear': 'Ficha creada por admin',
+  'negocio:editar': 'Ficha editada por admin',
   'negocio:activar': 'Ficha reactivada',
   'negocio:pausar': 'Ficha pausada',
   'negocio:retirar': 'Ficha retirada',
@@ -188,7 +190,7 @@ const detalleAccion = (entidad: string, detalle: string | null) => {
             <p><strong>Aún no hay fichas publicadas.</strong></p>
             <p class="campo__ayuda">Cuando un dueño publique su negocio desde <code>/crear-ficha/</code>, aparecerá aquí y en Negocios.</p>
             <div class="ad-vacio__acciones">
-              <a class="boton boton--acento boton--chico" href="/crear-ficha/" target="_blank" rel="noopener"><Icono nombre="mas" tam={15} /> Abrir alta de negocios</a>
+              <a class="boton boton--acento boton--chico" href="/admin/negocios/nuevo"><Icono nombre="mas" tam={15} /> Abrir alta de negocios</a>
               <a class="boton boton--contorno boton--chico" href="/admin/usuarios">Ver usuarios</a>
             </div>
           </div>

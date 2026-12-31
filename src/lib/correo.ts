@@ -114,7 +114,7 @@ export function mensajeBienvenida(datos: { negocio: string; fichaUrl: string; pa
     {
       titulo: 'Una comunidad que se sostiene junta',
       html: parrafo(
-        'LatinoYP no tiene anuncios invasivos: se sostiene gracias a nuestra comunidad. Muy pronto podrás hacerte Solidario desde tu panel (tú eliges el monto, desde $3 USD al mes) y llevar la insignia Solidario. Es totalmente opcional: tu ficha sigue gratis.'
+        'LatinoYP no tiene anuncios invasivos: se sostiene gracias a nuestra comunidad. Puedes hacerte Solidario desde tu panel (tú eliges el monto, desde $5 USD al mes, sugerido $10 USD) y llevar la insignia Solidario. Es totalmente opcional: tu ficha sigue gratis.'
       ),
     },
   ]);
@@ -150,7 +150,7 @@ export function mensajeRecordatorio(datos: {
             titulo: 'Hazte Solidario',
             html:
               parrafo(
-                'Tu ficha ya está activa totalmente gratis. LatinoYP se sostiene gracias a nuestra comunidad: ¿nos invitas un café y apareces con la insignia Solidario? Tú eliges el monto desde $3 USD/mes y puedes cancelar cuando quieras.'
+                'Tu ficha ya está activa totalmente gratis. LatinoYP se sostiene gracias a nuestra comunidad: ¿nos invitas un café y apareces con la insignia Solidario? Tú eliges el monto desde $5 USD/mes (sugerido $10 USD) y puedes cancelar cuando quieras.'
               ) + `<div style="margin:14px 0 6px;">${boton(datos.apoyoUrl, 'Hazte Solidario')}</div>`,
           },
         ]),

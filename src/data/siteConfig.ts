@@ -41,20 +41,67 @@ export const PLANES = {
     etiqueta: 'Solidario',
     lema: 'De latinos para latinos en EE. UU.',
     moneda: 'USD',
-    minimoCentavos: 300,
-    sugeridoCentavos: 500,
-    sugerencias: [3, 5, 10, 25],
+    minimoCentavos: 500,
+    sugeridoCentavos: 1000,
+    sugerencias: [5, 10, 25, 50],
     texto:
       'Tu ficha ya está activa totalmente gratis. LatinoYP se sostiene gracias a nuestra comunidad: ¿nos invitas un café y apareces con la insignia Solidario?',
-    detalle: 'Aporte mensual voluntario desde $3 USD. Tú eliges el monto; puedes cancelar cuando quieras.',
+    detalle:
+      'Aporte mensual voluntario desde $5 USD (sugerido $10 USD). Tú eliges el monto: $5, $10, $25 o $50. No da prioridad ni descuentos; puedes cancelar cuando quieras.',
   },
   destacado: {
-    nombre: 'Destacados',
-    precio: '$29 USD/mes',
-    precioCentavos: 2900,
-    detalle: 'Aparece en el bloque superior de tu ZIP Code y tu ciudad, con la etiqueta «Destacado».',
+    nombre: 'Destacado',
+    precio: '$79 USD/mes',
+    precioCentavos: 7900,
+    detalle:
+      'Prioridad en búsqueda y categorías dentro de tu zona, tarjeta con logo o foto e insignia Destacado, y bloque de Negocios destacados en la portada y categorías.',
   },
+  impulsos: [
+    {
+      pack: 5,
+      nombre: '5 impulsos',
+      precio: '$19 USD',
+      precioCentavos: 1900,
+      detalle: '5 créditos de impulso de 24 h para tus fichas.',
+    },
+    {
+      pack: 10,
+      nombre: '10 impulsos',
+      precio: '$29 USD',
+      precioCentavos: 2900,
+      detalle: '10 créditos de impulso de 24 h para tus fichas.',
+    },
+  ],
   etiquetaDestacados: 'Pagan por aparecer aquí',
+} as const;
+
+/** Servicios acotados de logo y página web (página aparte /servicios/). */
+export const SERVICIOS = {
+  whatsapp: '528135730084',
+  whatsappVisible: '+52 81 3573 0084',
+  logo: {
+    nombre: 'Logo profesional',
+    precio: '$397',
+    precioNumero: 397,
+    resumen: 'Una marca clara para tu negocio, lista para usar en letreros, redes, ropa y facturas.',
+  },
+  landing: {
+    nombre: 'Página web de 1 página',
+    precio: '$897',
+    precioNumero: 897,
+    resumen: 'Una landing enfocada en que te escriban por WhatsApp o te llamen, sin menús ni relleno.',
+  },
+  combo: {
+    nombre: 'Combo logo + página web',
+    precio: '$1,197',
+    precioNumero: 1197,
+    resumen: 'Logo y landing trabajando juntos desde el primer día. Ahorras $97 frente a comprarlos por separado.',
+  },
+  mantenimiento: {
+    nombre: 'Mantenimiento web opcional',
+    precio: '$29–$49 USD/mes',
+    resumen: 'Dominio, hosting y cambios menores acordados. Sin permanencia.',
+  },
 } as const;
 
 /** Medición: GTM activo; GA4 se configura dentro del contenedor. Respaldo si falta la var del Worker. */

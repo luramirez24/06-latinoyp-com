@@ -66,6 +66,7 @@ const filas = res.results.map((n) => ({
   destacado: !!n.destacado_hasta && new Date(n.destacado_hasta).getTime() > Date.now(),
 }));
 const textosEstado: Record<string, string> = { activo: 'Publicada', pausado: 'Pausada', rechazado: 'Retirada' };
+const creada = (Astro.url.searchParams.get('creada') || '').replace(/[^a-z0-9-]/gi, '').slice(0, 80);
 const fechaCorta = (iso: string) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat('es-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
@@ -79,9 +80,17 @@ const fechaCorta = (iso: string) => {
       <p class="pagina-sub">Modera, pausa, retira y destaca fichas. Los cambios se aplican de inmediato en el sitio público.</p>
     </div>
     <div class="pd-cab__acciones">
+      <a class="boton boton--acento" href="/admin/negocios/nuevo"><Icono nombre="mas" tam={18} /> Nuevo negocio</a>
       <a class="boton boton--contorno" href="/admin/moderacion"><Icono nombre="escudo" tam={18} /> Moderación {pendientes > 0 ? `(${pendientes})` : ''}</a>
     </div>
   </header>
+
+  {creada && (
+    <p class="aviso aviso--ok" role="status" style="margin-top: 12px;">
+      Ficha publicada correctamente.{' '}
+      <a class="enlace" href={`/${creada}/`} target="_blank" rel="noopener">Ver ficha pública</a>
+    </p>
+  )}
 
   <form class="carta ad-filtros" method="get" action="/admin/negocios">
     <div class="campo">
@@ -119,9 +128,9 @@ const fechaCorta = (iso: string) => {
   {totalGeneral === 0 && !hayFiltros ? (
     <div class="vacio" style="margin-top: 14px;">
       <h3>Aún no hay fichas publicadas</h3>
-      <p>Cuando un dueño publique su negocio desde <code>/crear-ficha/</code>, aparecerá aquí para revisarlo, pausarlo o destacarlo.</p>
+      <p>Cuando un dueño publique su negocio desde <code>/crear-ficha/</code> aparecerá aquí; también puedes crear una ficha tú desde el panel de administración.</p>
       <div class="vacio__acciones">
-        <a class="boton boton--acento" href="/crear-ficha/" target="_blank" rel="noopener">Abrir alta de negocios</a>
+        <a class="boton boton--acento" href="/admin/negocios/nuevo"><Icono nombre="mas" tam={15} /> Abrir alta de negocios</a>
         <a class="boton boton--contorno" href="/admin/demanda">Ver demanda</a>
       </div>
     </div>
@@ -159,6 +168,9 @@ const fechaCorta = (iso: string) => {
           <div class="ad-acciones">
             <a class="boton boton--contorno boton--chico" href={`/${n.slug}/`} target="_blank" rel="noopener">
               <Icono nombre="globo" tam={15} /> Ver ficha
+            </a>
+            <a class="boton boton--contorno boton--chico" href={`/admin/negocios/${n.id}`}>
+              <Icono nombre="editar" tam={15} /> Editar
             </a>
             {n.estado === 'activo' ? (
               <button class="boton boton--contorno boton--chico" type="button" data-admin-accion="pausar" data-negocio-id={n.id}>

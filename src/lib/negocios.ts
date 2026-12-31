@@ -50,7 +50,7 @@ const JOIN = `FROM negocios n JOIN categorias c ON c.id = n.categoria_id`;
 const RESERVADOS = new Set([
   'buscar', 'categoria', 'categorias', 'negocio', 'negocios', 'crear-ficha', 'entrar', 'salir', 'mi-negocio',
   'favoritos', 'admin', 'api', 'media', 'terminos', 'aviso-de-privacidad', 'politica-de-reembolsos',
-  'para-negocios', 'apoya', 'sitemap.xml', 'robots.txt', '404', 'inicio', 'assets', 'fuentes', 'marca',
+  'para-negocios', 'apoya', 'servicios', 'sitemap.xml', 'robots.txt', '404', 'inicio', 'assets', 'fuentes', 'marca',
   'qr', 'kit', 'og',
 ]);
 
@@ -72,6 +72,11 @@ export async function listarCategorias(db: D1) {
 
 export async function obtenerNegocioPorSlug(db: D1, slug: string) {
   return db.prepare(`SELECT ${CAMPOS} ${JOIN} WHERE n.slug = ?`).bind(slug).first<Negocio>();
+}
+
+/** Ficha por id (solo para vistas de administración; no comprueba propietario). */
+export async function obtenerNegocioPorId(db: D1, id: string) {
+  return db.prepare(`SELECT ${CAMPOS} ${JOIN} WHERE n.id = ?`).bind(id).first<Negocio>();
 }
 
 export async function negocioDePropietario(db: D1, id: string, propietarioId: string) {
@@ -116,6 +121,8 @@ type FiltrosBusqueda = {
   porPagina?: number;
   /** 'cercania' ordena por distancia (requiere ubi); 'recientes' por fecha; 'relevancia' por reseñas. */
   orden?: 'cercania' | 'recientes' | 'relevancia' | 'hibrido';
+  /** IDs que no deben repetirse en este listado (p. ej. los ya mostrados en el bloque de Destacados). */
+  excluirIds?: string[];
   maximo?: number;
 };
 
@@ -176,6 +183,11 @@ export async function buscarNegocios(db: D1, filtros: FiltrosBusqueda): Promise<
   if (filtros.veinticuatro) where.push('n.abierto_24h = 1');
   if (filtros.domicilio) where.push('n.a_domicilio = 1');
   if (filtros.cita) where.push('n.cita_previa = 1');
+  const excluidos = [...new Set((filtros.excluirIds || []).filter((id) => typeof id === 'string' && id).slice(0, 24))];
+  if (excluidos.length) {
+    where.push(`n.id NOT IN (${excluidos.map(() => '?').join(', ')})`);
+    binds.push(...excluidos);
+  }
 
   const q = (filtros.q || '').trim().slice(0, 80);
   if (q) {
@@ -222,6 +234,52 @@ export async function buscarNegocios(db: D1, filtros: FiltrosBusqueda): Promise<
     paginas,
     porPagina,
   };
+}
+
+type FiltrosDestacados = {
+  ubi?: Ubicacion | null;
+  radioMi?: number | null;
+  categoria?: string | null;
+  limite?: number;
+};
+
+/**
+ * Fichas con suscripción Destacado vigente, ordenadas por cercanía (o por fecha si no hay ubicación).
+ * Respeta el mismo radio que la búsqueda para que el bloque de portada/categoría sea coherente.
+ */
+export async function listarDestacados(db: D1, filtros: FiltrosDestacados = {}): Promise<NegocioTarjeta[]> {
+  const ubi = filtros.ubi || null;
+  const radio = filtros.radioMi && filtros.radioMi > 0 ? filtros.radioMi : null;
+  const limite = Math.min(12, Math.max(1, filtros.limite || 4));
+  const ahora = new Date().toISOString();
+  const where: string[] = ["n.estado = 'activo'", 'n.destacado_hasta IS NOT NULL', 'n.destacado_hasta > ?'];
+  const binds: unknown[] = [ahora];
+  if (filtros.categoria) {
+    where.push('n.categoria_id = ?');
+    binds.push(filtros.categoria);
+  }
+  if (ubi && radio) {
+    const dLat = radio / 69;
+    const dLon = radio / Math.max(0.2, 69 * Math.cos((ubi.lat * Math.PI) / 180));
+    where.push('n.lat BETWEEN ? AND ? AND n.lon BETWEEN ? AND ?');
+    binds.push(ubi.lat - dLat, ubi.lat + dLat, ubi.lon - dLon, ubi.lon + dLon);
+  }
+  const res = await db
+    .prepare(`SELECT ${CAMPOS} ${JOIN} WHERE ${where.join(' AND ')} ORDER BY n.creado DESC LIMIT ?`)
+    .bind(...binds, Math.max(24, limite * 4))
+    .all<Negocio>();
+  let items: NegocioTarjeta[] = res.results.map((n) => ({
+    ...n,
+    distancia_mi: ubi ? distanciaMi(ubi.lat, ubi.lon, n.lat, n.lon) : null,
+  }));
+  if (ubi && radio) items = items.filter((n) => (n.distancia_mi ?? Infinity) <= radio);
+  items.sort(
+    (a, b) =>
+      (a.distancia_mi ?? Infinity) - (b.distancia_mi ?? Infinity) ||
+      b.creado.localeCompare(a.creado) ||
+      a.nombre.localeCompare(b.nombre, 'es')
+  );
+  return items.slice(0, limite);
 }
 
 export type Oportunidad = { consulta: string; veces: number; ultima: string; tendencia: 'sube' | 'baja' | 'igual' };

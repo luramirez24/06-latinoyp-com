@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icono from '../components/Icono.astro';
-import { SITIO } from '../data/siteConfig';
+import { PLANES, SERVICIOS, SITIO } from '../data/siteConfig';
 import { entorno } from '../lib/entorno';
 
 const env = entorno();
@@ -13,24 +13,27 @@ const jsonLd = {
   name: 'Planes para negocios · LatinoYP.com',
   url: `${SITIO.url}/para-negocios/`,
   inLanguage: 'es-US',
-  description: 'Ficha gratis en LatinoYP.com, propina comunitaria voluntaria desde $3 USD/mes y Destacados por $29 USD/mes.',
+  description:
+    'Ficha gratis en LatinoYP.com, Destacado por $79 USD/mes, Impulsos desde $19 USD y apoyo Solidario voluntario desde $5 USD/mes.',
 };
 ---
 
 <Base
-  titulo="Planes para tu negocio: gratis, con apoyo voluntario y Destacados · LatinoYP.com"
-  descripcion="Publica tu negocio latino en EE. UU. gratis. Hazte Solidario con el monto que tú elijas desde $3 USD/mes (sugerido $5) o destaca tu ficha por $29 USD/mes."
+  titulo="Planes para tu negocio: ficha gratis, Destacado $79 y apoyo Solidario · LatinoYP.com"
+  descripcion="Publica tu negocio latino en EE. UU. gratis. Destaca tu ficha por $79 USD/mes, compra Impulsos desde $19 USD o apoya a la comunidad con Solidario desde $5 USD/mes (sugerido $10)."
   jsonLd={jsonLd}
 >
   <section class="hero" style="padding-bottom: 6px;">
     <div class="caja">
-      <h1 class="hero__titulo" style="margin-top: 10px; max-width: 16ch;">Tu negocio frente a la comunidad latina</h1>
+      <h1 class="hero__titulo" style="margin-top: 10px; max-width: 17ch;">Tu negocio frente a la comunidad latina</h1>
       <p class="hero__lead">
-        LatinoYP.com no tiene anuncios invasivos. La ficha básica es gratis para siempre y lo que sostiene el
-        directorio es el apoyo voluntario de los propios negocios.
+        La ficha básica es <strong>gratis para siempre</strong>. Si quieres más visibilidad, el plan{' '}
+        <strong>Destacado cuesta $79 USD/mes</strong>. Si además quieres apoyar al directorio, Solidario es
+        voluntario desde $5 USD/mes. En los productos pagados no pedimos propinas ni cargos extra.
       </p>
       <div class="ficha-acciones">
         <a class="boton boton--acento" href="/crear-ficha"><Icono nombre="mas" tam={18} /> Agregar mi negocio gratis</a>
+        <a class="boton boton--contorno" href="/servicios/"><Icono nombre="bombilla" tam={18} /> Logo y página web</a>
         <a class="boton boton--contorno" href="/entrar">Ya tengo cuenta</a>
       </div>
     </div>
@@ -39,20 +42,21 @@ const jsonLd = {
   <section class="bloque" aria-labelledby="t-planes">
     <div class="caja">
       <div class="bloque__cabeza">
-        <h2 class="bloque__titulo" id="t-planes">Tres formas de estar en LatinoYP</h2>
+        <h2 class="bloque__titulo" id="t-planes">Qué puedes contratar</h2>
       </div>
 
-      <div class="planes">
+      <div class="planes planes--cuatro">
         <article class="plan">
           <h3 class="plan__nombre">Ficha básica</h3>
           <p class="plan__precio">Gratis</p>
           <ul class="plan__lista">
             <li><Icono nombre="check" tam={16} /> Ficha pública en español, sin tarjeta de crédito</li>
-            <li><Icono nombre="check" tam={16} /> Botones de WhatsApp, llamada, SMS y «Cómo llegar»</li>
-            <li><Icono nombre="check" tam={16} /> Logo, hasta 4 fotos y horario de atención</li>
             <li><Icono nombre="check" tam={16} /> Búsqueda por ZIP Code y distancia en millas</li>
-            <li><Icono nombre="check" tam={16} /> Estadísticas de visitas y clics</li>
-            <li><Icono nombre="check" tam={16} /> Edición en cualquier momento desde tu panel</li>
+            <li><Icono nombre="check" tam={16} /> Logo, hasta 4 fotos y horario en tu ficha</li>
+            <li><Icono nombre="check" tam={16} /> Productos y marcas, «Quiénes somos» y botones de contacto</li>
+            <li><Icono nombre="check" tam={16} /> WhatsApp, llamada, SMS y «Cómo llegar»</li>
+            <li><Icono nombre="check" tam={16} /> Estadísticas de visitas y clics en tu panel</li>
+            <li><Icono nombre="check" tam={16} /> Posición estándar: sin prioridad ni bloque de destacados</li>
           </ul>
           <div class="plan__pie">
             <a class="boton boton--acento boton--ancho" href="/crear-ficha">Publicar mi ficha gratis</a>
@@ -60,20 +64,72 @@ const jsonLd = {
           </div>
         </article>
 
-        <article class="plan plan--destacado-plan">
+        <article class="plan plan--destacado-plan plan--premium">
+          <span class="etiqueta etiqueta--destacado" style="align-self: flex-start;"><Icono nombre="estrella-llena" tam={14} /> Más visibilidad</span>
+          <h3 class="plan__nombre">Destacado</h3>
+          <p class="plan__precio">{PLANES.destacado.precio.replace(' USD/mes', '')} <small>USD/mes</small></p>
+          <ul class="plan__lista">
+            <li><Icono nombre="check" tam={16} /> Prioridad en búsqueda y categorías dentro de tu zona (ZIP y radio)</li>
+            <li><Icono nombre="check" tam={16} /> Tarjeta destacada con tu logo o foto en los resultados</li>
+            <li><Icono nombre="check" tam={16} /> Insignia «Destacado» y aviso transparente «Pagan por aparecer aquí»</li>
+            <li><Icono nombre="check" tam={16} /> Bloque «Negocios destacados» en la portada y en las categorías</li>
+            <li><Icono nombre="check" tam={16} /> Conservas todas las ventajas de la ficha básica</li>
+            <li><Icono nombre="check" tam={16} /> Soporte prioritario para cambios de ficha</li>
+          </ul>
+          <div class="plan__pie">
+            {stripeActivo ? (
+              <a class="boton boton--primario boton--ancho" href="/mi-negocio">Destacar mi negocio · $79/mes</a>
+            ) : (
+              <>
+                <button class="boton boton--primario boton--ancho" type="button" disabled>Muy pronto</button>
+                <p class="campo__ayuda">Se contrata desde tu panel cuando conectemos Stripe.</p>
+              </>
+            )}
+            <p class="campo__ayuda">Sin propinas ni cargos extra. Cancelas cuando quieras.</p>
+          </div>
+        </article>
+
+        <article class="plan">
+          <h3 class="plan__nombre">Impulsos de 24 h</h3>
+          <p class="plan__precio">$19 <small>USD · 5 impulsos</small></p>
+          <p class="plan__nota">O 10 impulsos por $29 USD.</p>
+          <ul class="plan__lista">
+            <li><Icono nombre="check" tam={16} /> 5 impulsos por $19 USD o 10 por $29 USD (pago único)</li>
+            <li><Icono nombre="check" tam={16} /> Cada impulso sube una ficha durante 24 h por encima de las fichas gratis y recientes</li>
+            <li><Icono nombre="check" tam={16} /> Los créditos quedan en tu billetera y los aplicas cuando quieras</li>
+            <li><Icono nombre="check" tam={16} /> No reemplaza al Destacado: los Destacados siempre aparecen primero</li>
+            <li><Icono nombre="check" tam={16} /> Sin propinas ni cargos extra</li>
+          </ul>
+          <div class="plan__pie">
+            {stripeActivo ? (
+              <a class="boton boton--primario boton--ancho" href="/mi-negocio">Comprar impulsos desde mi panel</a>
+            ) : (
+              <>
+                <button class="boton boton--primario boton--ancho" type="button" disabled>Muy pronto</button>
+                <p class="campo__ayuda">Se compran desde tu panel cuando conectemos Stripe.</p>
+              </>
+            )}
+          </div>
+        </article>
+
+        <article class="plan">
           <span class="etiqueta etiqueta--apoyo" style="align-self: flex-start;">Solidario</span>
           <h3 class="plan__nombre">Hazte Solidario</h3>
-          <p class="plan__precio">Desde $3 <small>USD/mes</small></p>
-          <p class="plan__nota">Sugerido: $5 USD/mes. Tú eliges el monto.</p>
+          <p class="plan__precio">$5 <small>USD/mes</small></p>
+          <p class="plan__nota">Sugerido: $10 USD/mes. Tú eliges: $5, $10, $25 o $50.</p>
           <ul class="plan__lista">
-            <li><Icono nombre="check" tam={16} /> Tú eliges cuánto aportar cada mes: $3, $5, $10, $25 o el monto que quieras</li>
+            <li><Icono nombre="check" tam={16} /> Apoyo mensual voluntario a la comunidad</li>
             <li><Icono nombre="check" tam={16} /> Tu ficha recibe la insignia <strong>Solidario</strong></li>
+            <li><Icono nombre="check" tam={16} /> Misma visibilidad que la ficha gratis: no da prioridad ni descuentos</li>
             <li><Icono nombre="check" tam={16} /> Sin presión: tu ficha sigue activa aunque no apoyes</li>
             <li><Icono nombre="check" tam={16} /> Cancelas cuando quieras desde el portal de pagos</li>
           </ul>
           <div class="plan__pie">
             {stripeActivo ? (
-              <a class="boton boton--primario boton--ancho" href="/api/stripe/checkout?plan=propina&monto=500" data-checkout-iniciado="solidario">Invitar un café de $5 USD/mes</a>
+              <>
+                <a class="boton boton--primario boton--ancho" href="/api/stripe/checkout?plan=propina&monto=1000" data-checkout-iniciado="solidario">Apoyar con $10 USD/mes</a>
+                <p class="campo__ayuda">¿Otro monto? <a class="enlace" href="/apoya">Elige $5, $25 o $50</a>.</p>
+              </>
             ) : (
               <>
                 <button class="boton boton--primario boton--ancho" type="button" disabled>Muy pronto</button>
@@ -82,33 +138,30 @@ const jsonLd = {
             )}
           </div>
         </article>
-
-        <article class="plan">
-          <h3 class="plan__nombre">Destacados</h3>
-          <p class="plan__precio">$29 <small>USD/mes</small></p>
-          <ul class="plan__lista">
-            <li><Icono nombre="check" tam={16} /> Tu ficha aparece en el bloque superior de tu ZIP Code y tu ciudad</li>
-            <li><Icono nombre="check" tam={16} /> También en tu área metropolitana (mismo prefijo ZIP de 3 dígitos)</li>
-            <li><Icono nombre="check" tam={16} /> Etiqueta clara «Destacado» y aviso «Pagan por aparecer aquí»</li>
-            <li><Icono nombre="check" tam={16} /> Conservas todas las ventajas de la ficha básica</li>
-          </ul>
-          <div class="plan__pie">
-            {stripeActivo ? (
-              <a class="boton boton--primario boton--ancho" href="/mi-negocio">Destacar mi negocio</a>
-            ) : (
-              <>
-                <button class="boton boton--primario boton--ancho" type="button" disabled>Muy pronto</button>
-                <p class="campo__ayuda">Se contrata desde tu panel cuando conectemos Stripe.</p>
-              </>
-            )}
-          </div>
-        </article>
       </div>
 
       <p class="campo__ayuda" style="margin-top: 14px;">
-        Precios en dólares de EE. UU. (USD). Los cobros son mensuales y se renuevan automáticamente hasta que canceles.
-        Puedes cancelar en cualquier momento; revisa nuestra <a class="enlace" href="/politica-de-reembolsos">política de cancelaciones y reembolsos</a>.
+        Precios en dólares de EE. UU. (USD). Los planes Destacado y Solidario son mensuales y se renuevan
+        automáticamente hasta que canceles. Los Impulsos son pago único. Puedes cancelar en cualquier momento;
+        revisa nuestra <a class="enlace" href="/politica-de-reembolsos">política de cancelaciones y reembolsos</a>.
       </p>
+    </div>
+  </section>
+
+  <section class="bloque" aria-labelledby="t-servicios">
+    <div class="caja">
+      <div class="banda-cta">
+        <div>
+          <h2>¿Tu negocio necesita logo o página web?</h2>
+          <p>
+            Además del directorio, hacemos tu logo desde {SERVICIOS.logo.precio}, una página web de una sola página desde
+            {' '}{SERVICIOS.landing.precio} y el combo desde {SERVICIOS.combo.precio}. Precio fijo antes de empezar.
+          </p>
+        </div>
+        <div class="banda-cta__acciones">
+          <a class="boton boton--maiz" href="/servicios/">Ver servicios <Icono nombre="flecha-der" tam={18} /></a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -122,25 +175,37 @@ const jsonLd = {
         <details class="desplegable" style="margin-bottom: 8px;">
           <summary>¿De verdad es gratis publicar mi negocio?</summary>
           <div class="desplegable__cuerpo">
-            <p>Sí. La ficha básica es gratis para siempre, sin tarjeta de crédito. Solo verificas tu correo con un código de 6 dígitos y publicas.</p>
+            <p>Sí. La ficha básica es gratis para siempre, sin tarjeta de crédito. Solo verificas tu correo con un código de 6 dígitos y publicas. Incluye logo, hasta 4 fotos, horario, productos y botones de contacto.</p>
           </div>
         </details>
         <details class="desplegable" style="margin-bottom: 8px;">
-          <summary>¿La propina es obligatoria?</summary>
+          <summary>¿Qué gano con Destacado además de estar en la portada?</summary>
           <div class="desplegable__cuerpo">
-            <p>No. Es completamente voluntaria. Si decides apoyar, eliges el monto mensual (mínimo $3 USD, sugerido $5 USD) y recibes la insignia Solidario. Si no apoyas, tu ficha sigue funcionando igual.</p>
+            <p>Posición primero en búsqueda y categorías de tu zona, tarjeta visualmente distinta con tu logo o foto, insignia «Destacado» con el aviso «Pagan por aparecer aquí», bloque «Negocios destacados» en la portada y en las categorías, y soporte prioritario. Todo lo demás de la ficha básica se conserva.</p>
           </div>
         </details>
         <details class="desplegable" style="margin-bottom: 8px;">
-          <summary>¿Qué diferencia hay entre Destacado y aparecer primero por cercanía?</summary>
+          <summary>¿Solidario da prioridad o descuentos?</summary>
           <div class="desplegable__cuerpo">
-            <p>El orden normal de los resultados es por cercanía a tu ZIP Code (o por relevancia si no hay ubicación). Los Destacados aparecen antes en un bloque aparte, siempre marcados con la etiqueta «Destacado» y el aviso «Pagan por aparecer aquí».</p>
+            <p>No. Solidario es un apoyo voluntario a la comunidad: da la insignia Solidario y la misma visibilidad que la ficha básica. No pedimos propinas ni redondeos al comprar Destacado, Impulsos, logo o página web.</p>
           </div>
         </details>
-        <details class="desplegable">
+        <details class="desplegable" style="margin-bottom: 8px;">
+          <summary>¿Qué diferencia hay entre Destacado e Impulsos?</summary>
+          <div class="desplegable__cuerpo">
+            <p>Destacado es una suscripción mensual que te mantiene primero en tu zona, con tarjeta destacada y presencia en la portada y categorías. Un Impulso es un crédito de 24 h que sube tu ficha por encima de las fichas gratis y recientes, sin reemplazar a los Destacados. Ambos son productos pagados con precio fijo y sin propinas.</p>
+          </div>
+        </details>
+        <details class="desplegable" style="margin-bottom: 8px;">
           <summary>¿Puedo cancelar o cambiar mi ficha cuando quiera?</summary>
           <div class="desplegable__cuerpo">
             <p>Sí. Desde tu panel puedes editar tus datos, pausar tu ficha o cancelar tu Solidario o Destacado. Las cancelaciones se hacen desde el portal de pagos (Stripe) y aplican al final del periodo ya pagado.</p>
+          </div>
+        </details>
+        <details class="desplegable">
+          <summary>¿Cómo contrato un logo o una página web?</summary>
+          <div class="desplegable__cuerpo">
+            <p>Los servicios de logo y página web se cotizan en <a class="enlace" href="/servicios/">LatinoYP.com/servicios</a>. Tienen precio fijo publicado, anticipo del 50% y cupo limitado de proyectos al mes.</p>
           </div>
         </details>
       </div>
@@ -161,3 +226,22 @@ const jsonLd = {
     </div>
   </section>
 </Base>
+
+<style>
+  @media (min-width: 860px) {
+    .planes--cuatro {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .plan--premium {
+    background: #fff8ec;
+    border-color: #e8c78a;
+  }
+  .etiqueta--destacado {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--acento);
+    color: #fff;
+  }
+</style>

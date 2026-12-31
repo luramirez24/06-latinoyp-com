@@ -1,8 +1,10 @@
 ---
 import Icono from './Icono.astro';
+import { entorno } from '../lib/entorno';
 import { formatearMillas } from '../lib/geo';
 import { precioDesde } from '../lib/formato';
 import { estadoHorario, parsearHorario } from '../lib/horario';
+import { fotosDe, urlMedia } from '../lib/media';
 import type { Negocio } from '../lib/tipos';
 
 interface Props {
@@ -17,39 +19,60 @@ const precio = precioDesde(n.precio_desde);
 const href = `/${n.slug}/`;
 const vigente = !!n.destacado_hasta && new Date(n.destacado_hasta).getTime() > Date.now();
 const esDestacado = enDestacados || vigente;
+const env = entorno();
+const fotoPrincipal = esDestacado ? fotosDe(n)[0] || '' : '';
+const mediaClave = esDestacado ? n.logo_clave || fotoPrincipal : '';
+const mediaUrl = mediaClave ? urlMedia(env, mediaClave) : '';
+const mediaAlt = n.logo_clave
+  ? `Logo de ${n.nombre}`
+  : `Foto de ${n.nombre}`;
 const numMillas = n.distancia_mi != null && Number.isFinite(n.distancia_mi)
   ? (n.distancia_mi < 0.1 ? '0.0' : n.distancia_mi < 10 ? n.distancia_mi.toFixed(1) : String(Math.round(n.distancia_mi)))
   : '';
 const millasAria = n.distancia_mi != null ? `A ${formatearMillas(n.distancia_mi).replace(/^a\s+/, '')} millas` : '';
 ---
 
-<article class="h-t">
-  <div class="h-t-cab">
-    <h3><a href={href}>{n.nombre}</a></h3>
-    {numMillas && (
-      <div class="h-t-dist" aria-label={millasAria}><strong>{numMillas}</strong><span>mi</span></div>
+<article class:list={['h-t', { 'h-t--dest': esDestacado, 'h-t--con-media': Boolean(mediaUrl) }]}>
+  {esDestacado && mediaUrl && (
+    <div class="h-t-media">
+      <img src={mediaUrl} alt={mediaAlt} width="96" height="96" loading="lazy" decoding="async" />
+    </div>
+  )}
+
+  <div class="h-t-cuerpo">
+    <div class="h-t-cab">
+      <h3><a href={href}>{n.nombre}</a></h3>
+      {numMillas && (
+        <div class="h-t-dist" aria-label={millasAria}><strong>{numMillas}</strong><span>mi</span></div>
+      )}
+    </div>
+
+    {esDestacado && (
+      <p class="h-t-sello">
+        <span class="h-t-dest"><Icono nombre="estrella-llena" tam={13} /> Destacado</span>
+        <span class="h-t-pagan">Pagan por aparecer aquí</span>
+      </p>
     )}
+
+    <p class="h-t-meta">
+      {n.categoria_nombre && <span>{n.categoria_nombre}</span>}
+      {precio && <span class="h-t-precio">{precio}</span>}
+    </p>
+
+    <p class="h-t-desc">{n.descripcion}</p>
+
+    <p class="h-t-pie">
+      {!!n.abierto_24h ? (
+        <span class="h-abierto"><i aria-hidden="true"></i>Abierto 24/7</span>
+      ) : estado.conocido ? (
+        <span class:list={[estado.abierto ? 'h-abierto' : 'h-cerrado']}>
+          <i aria-hidden="true"></i>{estado.texto}
+        </span>
+      ) : null}
+      {!!n.a_domicilio && <span class="h-etq">A domicilio</span>}
+      {!!n.cita_previa && <span class="h-etq">Previa cita</span>}
+      {!!n.apoya_comunidad && <span class="h-etq h-etq-apoyo"><Icono nombre="cafe" tam={14} /><span>Solidario</span></span>}
+      <span class="h-t-ver">Ver ficha <Icono nombre="flecha-der" tam={15} /></span>
+    </p>
   </div>
-
-  <p class="h-t-meta">
-    {esDestacado && <span class="h-t-dest">Destacado · pagan por aparecer aquí</span>}
-    {n.categoria_nombre && <span>{n.categoria_nombre}</span>}
-    {precio && <span class="h-t-precio">{precio}</span>}
-  </p>
-
-  <p class="h-t-desc">{n.descripcion}</p>
-
-  <p class="h-t-pie">
-    {!!n.abierto_24h ? (
-      <span class="h-abierto"><i aria-hidden="true"></i>Abierto 24/7</span>
-    ) : estado.conocido ? (
-      <span class:list={[estado.abierto ? 'h-abierto' : 'h-cerrado']}>
-        <i aria-hidden="true"></i>{estado.texto}
-      </span>
-    ) : null}
-    {!!n.a_domicilio && <span class="h-etq">A domicilio</span>}
-    {!!n.cita_previa && <span class="h-etq">Previa cita</span>}
-    {!!n.apoya_comunidad && <span class="h-etq h-etq-apoyo"><Icono nombre="cafe" tam={14} /><span>Solidario</span></span>}
-    <span class="h-t-ver">Ver ficha <Icono nombre="flecha-der" tam={15} /></span>
-  </p>
 </article>

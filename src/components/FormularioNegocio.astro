@@ -13,9 +13,11 @@ interface Props {
   accion?: string;
   /** true cuando el alta se hace desde el panel: al publicar vuelve al panel, no a la página pública. */
   panel?: boolean;
+  /** 'admin' cuando el alta se hace desde /admin: al publicar vuelve a /admin/negocios. */
+  destino?: 'admin' | '';
 }
 
-const { modo, negocio: n = null, categorias, categoriaInicial = '', accion, panel = false } = Astro.props;
+const { modo, negocio: n = null, categorias, categoriaInicial = '', accion, panel = false, destino = '' } = Astro.props;
 const esAlta = modo === 'alta';
 const horario = parsearHorario(n?.horario ?? null);
 const catSel = n?.categoria_id || categoriaInicial || '';
@@ -27,7 +29,7 @@ const infoZip = n ? `${n.ciudad}, ${n.estado_us}` : 'Con tu ZIP ubicamos tu nego
 const productosTexto = n ? productosDe(n.productos).join(', ') : '';
 ---
 
-<form class="formulario" id="form-negocio" action={accionForm} method="post" data-modo={modo} data-negocio-id={n?.id || ''} data-panel={panel ? '1' : '0'}>
+<form class="formulario" id="form-negocio" action={accionForm} method="post" data-modo={modo} data-negocio-id={n?.id || ''} data-panel={panel ? '1' : '0'} data-destino={destino}>
   {n && <input type="hidden" name="id" value={n.id} />}
   <div class="campo-oculto" aria-hidden="true">
     <label for="f-empresa">Empresa (no llenar)</label>
@@ -515,6 +517,10 @@ const productosTexto = n ? productosDe(n.productos).join(', ') : '';
           }
           eventoMedicion('form_submit', { formulario: 'alta', ok: true });
           if (datos.id) await subirArchivos(String(datos.id));
+          if (form.dataset.destino === 'admin' && datos.id) {
+            window.location.href = `/admin/negocios?creada=${encodeURIComponent(String(datos.slug || ''))}`;
+            return;
+          }
           if (form.dataset.panel === '1' && datos.id) {
             window.location.href = `/mi-negocio/${encodeURIComponent(String(datos.id))}?publicada=1`;
             return;

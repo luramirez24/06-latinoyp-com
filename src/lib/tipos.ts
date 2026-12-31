@@ -59,10 +59,10 @@ export type Entorno = {
   // Stripe (Fase 2)
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
-  STRIPE_PRICE_SOLIDARIO_3?: string;
   STRIPE_PRICE_SOLIDARIO_5?: string;
   STRIPE_PRICE_SOLIDARIO_10?: string;
   STRIPE_PRICE_SOLIDARIO_25?: string;
+  STRIPE_PRICE_SOLIDARIO_50?: string;
   STRIPE_PRICE_DESTACADO?: string;
   STRIPE_PRICE_IMPULSOS_5?: string;
   STRIPE_PRICE_IMPULSOS_10?: string;

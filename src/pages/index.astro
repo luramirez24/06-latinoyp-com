@@ -1,12 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
+import BloqueDestacados from '../components/BloqueDestacados.astro';
 import Chips from '../components/Chips.astro';
 import Icono from '../components/Icono.astro';
 import TarjetaNegocio from '../components/TarjetaNegocio.astro';
 import { SITIO, TEXTO_INVITACION } from '../data/siteConfig';
 import { entorno } from '../lib/entorno';
 import { leerUbicacionEfectiva } from '../lib/geo';
-import { buscarNegocios, listarCategorias } from '../lib/negocios';
+import { buscarNegocios, listarCategorias, listarDestacados } from '../lib/negocios';
 
 const env = entorno();
 const db = env?.LATINOYP_DB || null;
@@ -16,9 +17,11 @@ const categoriaIcono = new Map<string, string>();
 
 const categorias = db ? await listarCategorias(db) : [];
 for (const c of categorias) categoriaIcono.set(c.id, c.icono || 'servicios');
+const destacados = db ? await listarDestacados(db, { ubi, radioMi: 10, limite: 4 }) : [];
 const resultado = db
-  ? await buscarNegocios(db, { ubi, radioMi: 10, orden: 'hibrido', porPagina: 12 })
+  ? await buscarNegocios(db, { ubi, radioMi: 10, orden: 'hibrido', porPagina: 12, excluirIds: destacados.map((n) => n.id) })
   : { items: [], total: 0, pagina: 1, paginas: 1, porPagina: 12 };
+const hayNegocios = resultado.items.length > 0 || destacados.length > 0;
 
 const invitarUrl = `https://wa.me/?text=${encodeURIComponent(TEXTO_INVITACION)}`;
 
@@ -85,6 +88,8 @@ const jsonLd = [
     <Chips categorias={categorias} modo="home" />
   </div>
 
+  <BloqueDestacados negocios={destacados} />
+
   <section class="caja h-lista" aria-labelledby="t-cerca">
     <div class="h-lista-cab">
       <h2 id="t-cerca">Negocios cerca de ti</h2>
@@ -95,6 +100,12 @@ const jsonLd = [
       <div class="h-filas">
         {resultado.items.map((n) => <TarjetaNegocio negocio={n} />)}
       </div>
+    ) : hayNegocios ? (
+      <p class="h-lista-nota">
+        Por ahora estos son todos los negocios en {ubi.zip} y a 10 mi. ¿Falta el tuyo?
+        <a href="/crear-ficha">Agrégalo gratis</a> o amplía tu búsqueda a
+        <a href="/buscar?radio=25">25 mi</a>.
+      </p>
     ) : (
       <div class="h-vacio">
         <div>

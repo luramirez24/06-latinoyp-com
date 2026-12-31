@@ -80,7 +80,7 @@ export async function sincronizarSuscripcion(
   else if (priceId && priceId === env.STRIPE_PRICE_DESTACADO) tipoDb = 'destacado';
   else if (
     priceId &&
-    [env.STRIPE_PRICE_SOLIDARIO_3, env.STRIPE_PRICE_SOLIDARIO_5, env.STRIPE_PRICE_SOLIDARIO_10, env.STRIPE_PRICE_SOLIDARIO_25].includes(
+    [env.STRIPE_PRICE_SOLIDARIO_5, env.STRIPE_PRICE_SOLIDARIO_10, env.STRIPE_PRICE_SOLIDARIO_25, env.STRIPE_PRICE_SOLIDARIO_50].includes(
       priceId
     )
   ) {
@@ -110,7 +110,7 @@ export async function sincronizarSuscripcion(
 
   let monto = typeof precio?.unit_amount === 'number' && precio.unit_amount > 0 ? precio.unit_amount : 0;
   if (!monto) monto = Number(metadata.lyp_monto_centavos || 0);
-  if (!Number.isFinite(monto) || monto <= 0) monto = tipoDb === 'destacado' ? 2900 : 500;
+  if (!Number.isFinite(monto) || monto <= 0) monto = tipoDb === 'destacado' ? 7900 : 1000;
   const moneda = String(precio?.currency || 'usd').toLowerCase();
   const customerId = idDe(sub.customer);
   const plan = tipoDb === 'destacado' ? 'destacado_mensual' : 'propina_mensual';

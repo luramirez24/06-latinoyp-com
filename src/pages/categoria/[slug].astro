@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import BloqueDestacados from '../../components/BloqueDestacados.astro';
 import Chips from '../../components/Chips.astro';
 import Icono from '../../components/Icono.astro';
 import TarjetaNegocio from '../../components/TarjetaNegocio.astro';
@@ -7,7 +8,7 @@ import { SITIO } from '../../data/siteConfig';
 import { leerFiltros, resolverUbicacion, urlConFiltros } from '../../lib/consulta';
 import { entorno } from '../../lib/entorno';
 import { UBICACION_POR_DEFECTO, textoUbicacion } from '../../lib/geo';
-import { buscarNegocios, listarCategorias } from '../../lib/negocios';
+import { buscarNegocios, listarCategorias, listarDestacados } from '../../lib/negocios';
 
 const { slug = '' } = Astro.params;
 const env = entorno();
@@ -21,6 +22,10 @@ const categoria = categorias.find((c) => c.id === slug) || null;
 if (!categoria) Astro.response.status = 404;
 
 const ubi = categoria && db ? await resolverUbicacion(db, Astro.cookies, f.zip, url.protocol === 'https:') : UBICACION_POR_DEFECTO;
+const destacados =
+  categoria && db
+    ? await listarDestacados(db, { ubi, radioMi: f.radio, categoria: categoria.id, limite: 4 })
+    : [];
 const resultado =
   categoria && db
     ? await buscarNegocios(db, {
@@ -34,8 +39,11 @@ const resultado =
         orden: 'hibrido',
         pagina: f.pagina,
         porPagina: 12,
+        excluirIds: destacados.map((n) => n.id),
       })
     : { items: [], total: 0, pagina: 1, paginas: 1, porPagina: 12 };
+const totalVisible = resultado.total + destacados.length;
+const hayResultados = totalVisible > 0;
 
 const zonaTexto = ubi ? `en ${textoUbicacion(ubi)}` : 'en todo Estados Unidos';
 const tituloH1 = categoria ? `${categoria.nombre} cerca de ti` : 'Categoría no encontrada';
@@ -75,8 +83,8 @@ const jsonLd = categoria
         inLanguage: 'es-US',
         mainEntity: {
           '@type': 'ItemList',
-          numberOfItems: resultado.total,
-          itemListElement: resultado.items.slice(0, 12).map((n, i) => ({
+          numberOfItems: totalVisible,
+          itemListElement: [...destacados, ...resultado.items].slice(0, 12).map((n, i) => ({
             '@type': 'ListItem',
             position: i + 1,
             url: `${SITIO.url}/${n.slug}/`,
@@ -103,8 +111,8 @@ const jsonLd = categoria
       <section class="caja h-pag-cab">
         <h1 class="h-pag-titulo">{tituloH1}</h1>
         <p class="h-pag-resumen">
-          <strong>{resultado.total}</strong>
-          {resultado.total === 1 ? 'negocio' : 'negocios'} en <strong>{ubi.zip}</strong>, a {f.radio} mi · más recientes
+          <strong>{totalVisible}</strong>
+          {totalVisible === 1 ? 'negocio' : 'negocios'} en <strong>{ubi.zip}</strong>, a {f.radio} mi · más recientes
           <button
             type="button"
             class="h-ubi-edit"
@@ -137,7 +145,7 @@ const jsonLd = categoria
           </form>
         </div>
 
-        {resultado.total > 0 && (
+        {hayResultados && (
           <Chips
             categorias={categorias}
             activos={{ veinticuatro: f.veinticuatro, domicilio: f.domicilio, cita: f.cita, categoria: categoria.id }}
@@ -145,6 +153,8 @@ const jsonLd = categoria
           />
         )}
       </section>
+
+      <BloqueDestacados negocios={destacados} />
 
       <section class="caja h-lista" aria-label="Resultados de la categoría">
         {resultado.items.length > 0 ? (
@@ -169,6 +179,11 @@ const jsonLd = categoria
               </nav>
             )}
           </>
+        ) : hayResultados ? (
+          <p class="h-lista-nota">
+            Por ahora no hay más negocios de esta categoría en {ubi.zip} a {f.radio} mi. ¿Tienes uno?
+            <a href="/crear-ficha?cat={categoria.id}">Agrégalo gratis</a>.
+          </p>
         ) : (
           <div class="h-vacio">
             <div>

@@ -7,11 +7,17 @@ import { entorno } from '../lib/entorno';
 const env = entorno();
 const stripeActivo = Boolean(env?.STRIPE_SECRET_KEY);
 const p = PLANES.propina;
+const montos = [
+  { monto: 5, etiqueta: '$5' },
+  { monto: 10, etiqueta: '$10 · sugerido' },
+  { monto: 25, etiqueta: '$25' },
+  { monto: 50, etiqueta: '$50' },
+];
 ---
 
 <Base
   titulo="Hazte Solidario · LatinoYP.com"
-  descripcion="LatinoYP.com no tiene anuncios invasivos: se sostiene con el apoyo voluntario de los negocios, desde $3 USD/mes (sugerido $5 USD)."
+  descripcion="LatinoYP.com no tiene anuncios invasivos: se sostiene con el apoyo voluntario de los negocios, desde $5 USD/mes (sugerido $10 USD)."
 >
   <section class="hero" style="padding-bottom: 6px;">
     <div class="caja">
@@ -30,21 +36,35 @@ const p = PLANES.propina;
           <h2 class="carta__titulo"><Icono nombre="cafe" tam={20} /> ¿Nos invitas un café?</h2>
           <p style="margin-bottom: 12px;">{p.texto}</p>
           <ul class="plan__lista" style="margin-bottom: 16px;">
-            <li><Icono nombre="check" tam={16} /> <span><strong>Tú eliges el monto:</strong> desde $3 USD al mes. Lo más común es $5 USD; también puedes aportar $10, $25 o más.</span></li>
+            <li><Icono nombre="check" tam={16} /> <span><strong>Tú eliges el monto:</strong> desde $5 USD al mes. El sugerido es $10 USD; también puedes aportar $25 o $50 USD.</span></li>
             <li><Icono nombre="check" tam={16} /> <span><strong>Insignia discreta:</strong> tu ficha muestra «Solidario».</span></li>
+            <li><Icono nombre="check" tam={16} /> <span><strong>Sin privilegios de visibilidad:</strong> Solidario no te sube en resultados ni da descuentos. Si quieres aparecer primero, ese es el plan Destacado.</span></li>
             <li><Icono nombre="check" tam={16} /> <span><strong>Sin presión:</strong> si algún mes no puedes o no quieres, tu ficha sigue activa y gratis.</span></li>
             <li><Icono nombre="check" tam={16} /> <span><strong>Cancelas cuando quieras</strong> desde el portal de pagos seguro (Stripe).</span></li>
             <li><Icono nombre="check" tam={16} /> <span><strong>Transparencia:</strong> el apoyo paga hosting, dominio, correos y el mantenimiento del directorio.</span></li>
           </ul>
 
           {stripeActivo ? (
-            <a class="boton boton--acento" href="/api/stripe/checkout?plan=propina&monto=500" data-checkout-iniciado="solidario"><Icono nombre="cafe" tam={18} /> Invitar un café de $5 USD/mes</a>
+            <div class="solidario-montos" role="group" aria-label="Elige tu aporte mensual Solidario">
+              {montos.map((m) => (
+                <a
+                  class:list={['boton', m.monto === 10 ? 'boton--acento' : 'boton--contorno']}
+                  href={`/api/stripe/checkout?plan=propina&monto=${m.monto * 100}`}
+                  data-checkout-iniciado="solidario"
+                >
+                  <Icono nombre="cafe" tam={18} /> {m.monto === 10 ? 'Apoyar con $10 USD/mes' : `Apoyar con ${m.etiqueta} USD/mes`}
+                </a>
+              ))}
+            </div>
           ) : (
             <div class="aviso aviso--info">
               <strong>Muy pronto podrás hacerlo desde aquí.</strong> Estamos terminando de conectar los pagos seguros con Stripe.
               Mientras tanto, si ya tienes ficha, tu negocio sigue apareciendo gratis.
             </div>
           )}
+          <p class="campo__ayuda" style="margin-top: 10px;">
+            Precios en dólares de EE. UU. (USD). Se renueva cada mes hasta que canceles desde el portal de pagos.
+          </p>
         </div>
 
         <aside class="layout-ficha__lado">
@@ -58,6 +78,7 @@ const p = PLANES.propina;
             </ul>
             <p class="campo__ayuda" style="margin-top: 12px;">
               ¿Tienes un negocio? <a class="enlace" href="/crear-ficha">Publica tu ficha gratis</a>.
+              ¿Buscas más visibilidad? Conoce el plan <a class="enlace" href="/para-negocios">Destacado</a>.
               ¿Dudas sobre tu apoyo? Escríbenos a <a class="enlace" href={`mailto:${SITIO.correo}`} data-email data-origen="apoya">{SITIO.correo}</a>.
             </p>
           </div>
@@ -66,3 +87,26 @@ const p = PLANES.propina;
     </div>
   </section>
 </Base>
+
+<style>
+  .solidario-montos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .solidario-montos .boton {
+    width: 100%;
+    padding-inline: 12px;
+    font-size: 0.88rem;
+  }
+  @media (min-width: 560px) {
+    .solidario-montos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 359px) {
+    .solidario-montos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

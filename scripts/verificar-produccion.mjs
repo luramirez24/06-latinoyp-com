@@ -8,7 +8,7 @@
  */
 const BASE = (process.env.SITE_URL || 'https://latinoyp.com').replace(/\/+$/, '');
 const GTM = process.env.GTM_ID || 'GTM-P443GR8Z';
-const PATHS = (process.env.VERIFY_PATHS || '/,/para-negocios/,/apoya/,/crear-ficha/,/buscar/')
+const PATHS = (process.env.VERIFY_PATHS || '/,/para-negocios/,/servicios/,/apoya/,/crear-ficha/,/buscar/')
   .split(',')
   .map((p) => p.trim())
   .filter(Boolean);
@@ -52,11 +52,24 @@ for (const path of ['/para-negocios/', '/apoya/']) {
   try {
     const { res, html } = await get(path);
     const activo =
-      html.includes('/api/stripe/checkout?plan=propina&monto=500') && !html.includes('Muy pronto');
+      html.includes('/api/stripe/checkout?plan=propina&monto=1000') && html.includes('$79 USD/mes') && !html.includes('Muy pronto');
     ok(res.status === 200 && activo, `Stripe activo en ${path}`, `status=${res.status}`);
   } catch (err) {
     ok(false, `Stripe activo en ${path}`, `error=${err instanceof Error ? err.message : 'error'}`);
   }
+}
+
+
+// 2b) Servicios (/servicios/): página pública con precios publicados y sin MXN.
+try {
+  const { res, html } = await get('/servicios/');
+  ok(
+    res.status === 200 && html.includes('$397') && html.includes('$897') && html.includes('$1,197') && !html.includes('MXN') && html.includes('form-servicios'),
+    'página /servicios/ con precios y formulario',
+    `status=${res.status}`
+  );
+} catch (err) {
+  ok(false, 'página /servicios/ con precios y formulario', `error=${err instanceof Error ? err.message : 'error'}`);
 }
 
 // 3) Rutas privadas: sin sesión deben redirigir a /entrar.

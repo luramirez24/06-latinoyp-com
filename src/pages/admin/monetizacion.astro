@@ -1,0 +1,414 @@
+---
+import BaseAdmin from '../../layouts/BaseAdmin.astro';
+import Icono from '../../components/Icono.astro';
+import { PLANES, SERVICIOS } from '../../data/siteConfig';
+import { contarReportesPendientes, esAdminGeneral } from '../../lib/admin';
+import { entorno } from '../../lib/entorno';
+import { fechaCorta, formatearCentavos, formatearUsd } from '../../lib/formato';
+import { urlEntrar } from '../../lib/redireccion';
+import { usuarioDemoLocal } from '../../lib/sesion';
+
+const env = entorno();
+const db = env?.LATINOYP_DB || null;
+const volver = urlEntrar(Astro.url.pathname + Astro.url.search);
+if (!db) return Astro.redirect(volver, 303);
+const usuario = await usuarioDemoLocal(db, Astro.cookies);
+if (!usuario) return Astro.redirect(volver, 303);
+if (!esAdminGeneral(env, usuario)) return Astro.redirect('/mi-negocio', 303);
+
+const pendientes = await contarReportesPendientes(db);
+const ahora = new Date();
+const ahoraIso = ahora.toISOString();
+const hace30 = new Date(ahora.getTime() - 30 * 86400000).toISOString();
+
+type SubFila = {
+  id: string;
+  tipo: 'propina' | 'destacado';
+  plan: string;
+  monto_centavos: number;
+  estado: string;
+  periodo_fin: string | null;
+  creado: string;
+  negocio_nombre: string;
+  negocio_slug: string;
+};
+
+let subs: SubFila[] = [];
+try {
+  const r = await db
+    .prepare(
+      `SELECT s.id, s.tipo, s.plan, s.monto_centavos, s.estado, s.periodo_fin, s.creado,
+              n.nombre AS negocio_nombre, n.slug AS negocio_slug
+         FROM suscripciones s
+         JOIN negocios n ON n.id = s.negocio_id
+        WHERE s.estado IN ('activa', 'pago_pendiente')
+        ORDER BY s.creado DESC
+        LIMIT 50`
+    )
+    .all<SubFila>();
+  subs = r.results;
+} catch { /* sin suscripciones */ }
+
+let pagos30 = 0;
+let pagos30Count = 0;
+let pagosRecientes: Array<{ negocio_nombre: string | null; monto_centavos: number; estado: string; fecha: string }> = [];
+try {
+  const t = await db
+    .prepare(
+      "SELECT COALESCE(SUM(monto_centavos), 0) AS total, COUNT(*) AS n FROM pagos WHERE estado = 'pagado' AND COALESCE(pagado_en, creado) >= ?"
+    )
+    .bind(hace30)
+    .first<{ total: number; n: number }>();
+  pagos30 = t?.total || 0;
+  pagos30Count = t?.n || 0;
+  const r = await db
+    .prepare(
+      `SELECT n.nombre AS negocio_nombre, p.monto_centavos, p.estado, COALESCE(p.pagado_en, p.creado) AS fecha
+         FROM pagos p LEFT JOIN negocios n ON n.id = p.negocio_id
+        ORDER BY COALESCE(p.pagado_en, p.creado) DESC LIMIT 6`
+    )
+    .all<{ negocio_nombre: string | null; monto_centavos: number; estado: string; fecha: string }>();
+  pagosRecientes = r.results;
+} catch { /* sin pagos */ }
+
+type ImpTotales = { compras: number; creditos: number; centavos: number };
+async function impulsosTotales(desde?: string): Promise<ImpTotales> {
+  try {
+    const cond = desde ? 'AND creado >= ?' : '';
+    const sql = `SELECT COUNT(*) AS compras, COALESCE(SUM(cantidad), 0) AS creditos,
+                        COALESCE(SUM(CASE WHEN cantidad = 5 THEN 1900 WHEN cantidad = 10 THEN 2900 ELSE 0 END), 0) AS centavos
+                   FROM movimientos_impulsos WHERE tipo = 'compra' ${cond}`;
+    const st = db!.prepare(sql);
+    const fila = desde
+      ? await st.bind(desde).first<ImpTotales>()
+      : await st.first<ImpTotales>();
+    return { compras: fila?.compras || 0, creditos: fila?.creditos || 0, centavos: fila?.centavos || 0 };
+  } catch {
+    return { compras: 0, creditos: 0, centavos: 0 };
+  }
+}
+const impulsosTotal = await impulsosTotales();
+const impulsos30 = await impulsosTotales(hace30);
+
+let impCompras: Array<{ cantidad: number; motivo: string | null; creado: string; correo: string | null }> = [];
+try {
+  const r = await db
+    .prepare(
+      `SELECT m.cantidad, m.motivo, m.creado, u.correo
+         FROM movimientos_impulsos m LEFT JOIN usuarios u ON u.id = m.usuario_id
+        WHERE m.tipo = 'compra' ORDER BY m.creado DESC LIMIT 6`
+    )
+    .all<{ cantidad: number; motivo: string | null; creado: string; correo: string | null }>();
+  impCompras = r.results;
+} catch { /* sin movimientos */ }
+
+let cartera = { saldo: 0, cuentas: 0 };
+try {
+  const r = await db
+    .prepare('SELECT COALESCE(SUM(saldo), 0) AS saldo, COUNT(*) AS cuentas FROM creditos_impulsos WHERE saldo > 0')
+    .first<{ saldo: number; cuentas: number }>();
+  cartera = { saldo: r?.saldo || 0, cuentas: r?.cuentas || 0 };
+} catch { /* sin billetera */ }
+
+let fichas = { total: 0, activos: 0, destacados: 0, solidarios: 0, impulsadas: 0 };
+try {
+  const f = await db
+    .prepare(
+      `SELECT COUNT(*) AS total,
+              COALESCE(SUM(CASE WHEN estado = 'activo' THEN 1 ELSE 0 END), 0) AS activos,
+              COALESCE(SUM(CASE WHEN estado = 'activo' AND destacado_hasta > ? THEN 1 ELSE 0 END), 0) AS destacados,
+              COALESCE(SUM(CASE WHEN apoya_comunidad = 1 THEN 1 ELSE 0 END), 0) AS solidarios
+         FROM negocios`
+    )
+    .bind(ahoraIso)
+    .first<{ total: number; activos: number; destacados: number; solidarios: number }>();
+  const i = await db.prepare('SELECT COUNT(*) AS n FROM impulsos_activos WHERE fin > ?').bind(ahoraIso).first<{ n: number }>();
+  fichas = {
+    total: f?.total || 0,
+    activos: f?.activos || 0,
+    destacados: f?.destacados || 0,
+    solidarios: f?.solidarios || 0,
+    impulsadas: i?.n || 0,
+  };
+} catch { /* sin fichas */ }
+
+let leadsServicios: Array<{ nombre: string; negocio: string; servicio: string; email: string; created_at: string }> = [];
+let leadsServiciosTotal = 0;
+if (env?.HUB_DB) {
+  try {
+    const t = await env.HUB_DB.prepare(
+      "SELECT COUNT(*) AS total FROM leads WHERE site_id = 'latinoyp' AND source = 'servicios-web'"
+    ).first<{ total: number }>();
+    leadsServiciosTotal = t?.total || 0;
+    const r = await env.HUB_DB.prepare(
+      "SELECT nombre, negocio, servicio, email, created_at FROM leads WHERE site_id = 'latinoyp' AND source = 'servicios-web' ORDER BY created_at DESC LIMIT 5"
+    ).all<{ nombre: string; negocio: string; servicio: string; email: string; created_at: string }>();
+    leadsServicios = r.results;
+  } catch { /* sin hub */ }
+}
+
+const mrr = subs.reduce((total, s) => total + s.monto_centavos, 0);
+const mrrDestacado = subs.filter((s) => s.tipo === 'destacado').reduce((t, s) => t + s.monto_centavos, 0);
+const mrrSolidario = subs.filter((s) => s.tipo === 'propina').reduce((t, s) => t + s.monto_centavos, 0);
+const nDestacado = subs.filter((s) => s.tipo === 'destacado').length;
+const nSolidario = subs.filter((s) => s.tipo === 'propina').length;
+const cobrado30 = pagos30 + impulsos30.centavos;
+const stripeListo = Boolean(env?.STRIPE_SECRET_KEY);
+const stripeLive = /^(sk|rk)_live_/.test(env?.STRIPE_SECRET_KEY || '');
+const mrrUsd = mrr / 100;
+const pctDestacado = mrr > 0 ? Math.round((mrrDestacado / mrr) * 100) : 0;
+const pctSolidario = mrr > 0 ? Math.round((mrrSolidario / mrr) * 100) : 0;
+const fechaHora = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : fechaCorta(iso);
+};
+
+const paquetes: Array<{ grupo: 'Directorio' | 'Servicios'; nombre: string; precio: string; detalle: string; tipo: 'stripe' | 'servicio' }> = [
+  { grupo: 'Directorio', nombre: PLANES.ficha.nombre, precio: PLANES.ficha.precio, detalle: 'Publicación con todas las funciones; sin prioridad ni bloque de destacados.', tipo: 'stripe' },
+  { grupo: 'Directorio', nombre: PLANES.propina.nombre, precio: `$${PLANES.propina.sugerencias.join(' / $')} USD/mes`, detalle: 'Apoyo voluntario (sugerido $10). No da prioridad ni descuentos.', tipo: 'stripe' },
+  { grupo: 'Directorio', nombre: PLANES.destacado.nombre, precio: PLANES.destacado.precio, detalle: PLANES.destacado.detalle, tipo: 'stripe' },
+  ...PLANES.impulsos.map((p) => ({ grupo: 'Directorio' as const, nombre: `${p.nombre} de 24 h`, precio: p.precio, detalle: p.detalle, tipo: 'stripe' as const })),
+  { grupo: 'Servicios', nombre: SERVICIOS.logo.nombre, precio: `${SERVICIOS.logo.precio} USD`, detalle: 'Pago único; 2–3 propuestas y 2 rondas de ajustes.', tipo: 'servicio' },
+  { grupo: 'Servicios', nombre: SERVICIOS.landing.nombre, precio: `${SERVICIOS.landing.precio} USD`, detalle: 'Pago único; 1 ronda de cambios y publicación.', tipo: 'servicio' },
+  { grupo: 'Servicios', nombre: SERVICIOS.combo.nombre, precio: `${SERVICIOS.combo.precio} USD`, detalle: 'Logo + landing; ahorra $97 frente a comprarlos por separado.', tipo: 'servicio' },
+  { grupo: 'Servicios', nombre: SERVICIOS.mantenimiento.nombre, precio: SERVICIOS.mantenimiento.precio, detalle: SERVICIOS.mantenimiento.resumen, tipo: 'servicio' },
+];
+const estadoSub: Record<string, string> = { activa: 'Activa', pago_pendiente: 'Pago pendiente' };
+---
+
+<BaseAdmin titulo="Monetización · Admin · LatinoYP.com" activa="monetizacion" pendientes={pendientes}>
+  <header class="pd-cab">
+    <div>
+      <h1 class="pagina-titulo">Monetización</h1>
+      <p class="pagina-sub">Ingresos recurrentes, impulsos, solicitudes de servicios y paquetes publicados en LatinoYP.com.</p>
+    </div>
+    <div class="pd-cab__acciones">
+      <a class="boton boton--contorno" href="/para-negocios/" target="_blank" rel="noopener"><Icono nombre="globo" tam={18} /> Ver planes</a>
+      <a class="boton boton--contorno" href="/servicios/" target="_blank" rel="noopener"><Icono nombre="bombilla" tam={18} /> Ver servicios</a>
+    </div>
+  </header>
+
+  <section class="pd-resumen ad-resumen" aria-label="Indicadores de monetización">
+    <div class="pd-kpi">
+      <span>MRR estimado</span>
+      <strong>{formatearUsd(mrrUsd)}</strong>
+      <small>{subs.length} {subs.length === 1 ? 'suscripción activa' : 'suscripciones activas'} · {nDestacado} Destacado · {nSolidario} Solidario</small>
+    </div>
+    <div class="pd-kpi">
+      <span>Cobrado · últimos 30 días</span>
+      <strong>{formatearUsd(cobrado30 / 100)}</strong>
+      <small>{pagos30Count} {pagos30Count === 1 ? 'pago' : 'pagos'} de suscripción · {impulsos30.compras} {impulsos30.compras === 1 ? 'compra' : 'compras'} de impulsos</small>
+    </div>
+    <div class="pd-kpi">
+      <span>Impulsos vendidos</span>
+      <strong>{formatearUsd(impulsosTotal.centavos / 100)}</strong>
+      <small>{impulsosTotal.compras} {impulsosTotal.compras === 1 ? 'compra' : 'compras'} · {impulsosTotal.creditos} créditos · {impulsosTotal.compras ? 'estimado a precios actuales' : 'sin ventas aún'}</small>
+    </div>
+    <div class="pd-kpi">
+      <span>Fichas activas</span>
+      <strong>{fichas.activos}</strong>
+      <small>{fichas.destacados} destacadas · {fichas.solidarios} solidarias · {fichas.impulsadas} impulsadas ahora</small>
+    </div>
+  </section>
+
+  <div class="ad-grid">
+    <div class="ad-col">
+      <section class="carta ad-bloque" aria-labelledby="t-subs">
+        <div class="ad-bloque__cab">
+          <h2 id="t-subs">Suscripciones activas</h2>
+          <span class="mz-nota">{formatearUsd(mrrUsd)} / mes</span>
+        </div>
+        {subs.length === 0 ? (
+          <div class="ad-vacio">
+            <span class="ad-vacio__icono" aria-hidden="true"><Icono nombre="grafica" tam={20} /></span>
+            <div>
+              <p><strong>Aún no hay suscripciones activas.</strong></p>
+              <p class="campo__ayuda">Cuando un negocio contrate Destacado ($79/mes) o Solidario ($5–$50/mes) aparecerá aquí con su monto y fecha de renovación.</p>
+              <div class="ad-vacio__acciones">
+                <a class="boton boton--contorno boton--chico" href="/para-negocios/" target="_blank" rel="noopener">Ver planes públicos</a>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <ul class="mz-lista">
+            {subs.map((s) => (
+              <li class="mz-fila">
+                <div class="mz-fila__id">
+                  <a class="mz-nombre" href={`/admin/negocios?q=${encodeURIComponent(s.negocio_slug)}`}>{s.negocio_nombre}</a>
+                  <p class="mz-meta">
+                    <span class:list={['pill', s.tipo === 'destacado' ? 'pill--destacado' : 'pill--apoyo']}>
+                      {s.tipo === 'destacado' ? 'Destacado' : 'Solidario'}
+                    </span>
+                    <span>{estadoSub[s.estado] || s.estado}</span>
+                    {s.periodo_fin && <span>· renueva {fechaCorta(s.periodo_fin)}</span>}
+                  </p>
+                </div>
+                <strong class="mz-monto">{formatearCentavos(s.monto_centavos)}<small>/mes</small></strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section class="carta ad-bloque" aria-labelledby="t-paquetes">
+        <div class="ad-bloque__cab">
+          <h2 id="t-paquetes">Paquetes publicados</h2>
+          <span class="mz-nota">{stripeListo ? (stripeLive ? 'Stripe LIVE' : 'Stripe prueba') : 'Stripe sin configurar'}</span>
+        </div>
+        <div class="mz-grupos">
+          {(['Directorio', 'Servicios'] as const).map((grupo) => (
+            <div>
+              <h3 class="mz-grupo-tit">{grupo === 'Directorio' ? 'Directorio (cobro con Stripe)' : 'Servicios de logo y página web (cotización)'}</h3>
+              <ul class="mz-lista">
+                {paquetes.filter((p) => p.grupo === grupo).map((p) => (
+                  <li class="mz-fila mz-fila--paquete">
+                    <div class="mz-fila__id">
+                      <span class="mz-nombre">{p.nombre}</span>
+                      <p class="mz-meta">{p.detalle}</p>
+                    </div>
+                    <div class="mz-paquete-der">
+                      <strong class="mz-monto">{p.precio}</strong>
+                      <span class:list={['pill', p.tipo === 'stripe' ? 'pill--activo' : 'pill--pausado']}>{p.tipo === 'stripe' ? 'Stripe' : 'Servicio'}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p class="campo__ayuda" style="margin-top: 10px;">
+          Los precios viven en <code>src/data/siteConfig.ts</code> y en los <code>STRIPE_PRICE_*</code> de <code>wrangler.jsonc</code>. Los price IDs anteriores quedaron archivados en Stripe.
+        </p>
+      </section>
+    </div>
+
+    <div class="ad-col">
+      <section class="carta ad-bloque" aria-labelledby="t-recurrente">
+        <h2 id="t-recurrente">Ingresos recurrentes por tipo</h2>
+        <div class="mz-barras" role="img" aria-label={`Destacado ${pctDestacado}% y Solidario ${pctSolidario}% del MRR`}>
+          <div class="mz-barra">
+            <span>Destacado · {nDestacado}</span>
+            <span class="mz-barra__track"><span class="mz-barra__fill mz-barra__fill--dest" style={`width:${pctDestacado}%`}></span></span>
+            <strong>{formatearCentavos(mrrDestacado)}</strong>
+          </div>
+          <div class="mz-barra">
+            <span>Solidario · {nSolidario}</span>
+            <span class="mz-barra__track"><span class="mz-barra__fill mz-barra__fill--sol" style={`width:${pctSolidario}%`}></span></span>
+            <strong>{formatearCentavos(mrrSolidario)}</strong>
+          </div>
+        </div>
+        <p class="campo__ayuda" style="margin-top: 10px;">
+          {mrr > 0
+            ? `MRR total ${formatearCentavos(mrr)} al mes. Cartera de impulsos sin usar: ${cartera.saldo} créditos en ${cartera.cuentas} ${cartera.cuentas === 1 ? 'cuenta' : 'cuentas'}.`
+            : `Aún sin ingresos recurrentes. Cartera de impulsos sin usar: ${cartera.saldo} créditos en ${cartera.cuentas} ${cartera.cuentas === 1 ? 'cuenta' : 'cuentas'}.`}
+        </p>
+      </section>
+
+      <section class="carta ad-bloque" aria-labelledby="t-impulsos">
+        <div class="ad-bloque__cab">
+          <h2 id="t-impulsos">Últimas compras de impulsos</h2>
+          <span class="mz-nota">{formatearUsd(impulsosTotal.centavos / 100)} histórico</span>
+        </div>
+        {impCompras.length === 0 ? (
+          <p class="campo__ayuda">Sin compras de impulsos todavía. Los paquetes vigentes son 5 por $19 USD y 10 por $29 USD.</p>
+        ) : (
+          <ul class="mz-lista">
+            {impCompras.map((c) => (
+              <li class="mz-fila">
+                <div class="mz-fila__id">
+                  <span class="mz-nombre">{c.cantidad} impulsos · {c.correo || 'cuenta eliminada'}</span>
+                  <p class="mz-meta">{c.motivo || 'Compra de impulsos'} · {fechaCorta(c.creado)}</p>
+                </div>
+                <strong class="mz-monto">{formatearUsd((c.cantidad === 5 ? 1900 : c.cantidad === 10 ? 2900 : 0) / 100)}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section class="carta ad-bloque" aria-labelledby="t-pagos">
+        <h2 id="t-pagos">Pagos recientes de suscripción</h2>
+        {pagosRecientes.length === 0 ? (
+          <p class="campo__ayuda">Aún no hay pagos registrados por el webhook de Stripe.</p>
+        ) : (
+          <ul class="mz-lista">
+            {pagosRecientes.map((p) => (
+              <li class="mz-fila">
+                <div class="mz-fila__id">
+                  <span class="mz-nombre">{p.negocio_nombre || 'Negocio'}</span>
+                  <p class="mz-meta">{fechaHora(p.fecha)} · {p.estado === 'pagado' ? 'Pagado' : 'Fallido'}</p>
+                </div>
+                <strong class="mz-monto">{formatearCentavos(p.monto_centavos)}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section class="carta ad-bloque" aria-labelledby="t-leads-serv">
+        <div class="ad-bloque__cab">
+          <h2 id="t-leads-serv">Solicitudes de servicios</h2>
+          <span class="mz-nota">{leadsServiciosTotal} en total</span>
+        </div>
+        {leadsServicios.length === 0 ? (
+          <p class="campo__ayuda">Aún no hay solicitudes de logo o página web desde <code>/servicios/</code>. Los servicios publicados son logo $397, landing $897, combo $1,197 y mantenimiento $29–$49/mes.</p>
+        ) : (
+          <ul class="mz-lista">
+            {leadsServicios.map((l) => (
+              <li class="mz-fila">
+                <div class="mz-fila__id">
+                  <span class="mz-nombre">{l.negocio} · {l.nombre}</span>
+                  <p class="mz-meta">{l.servicio} · {l.email} · {fechaCorta(l.created_at)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  </div>
+</BaseAdmin>
+
+<style>
+  .mz-nota {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: -0.01em;
+    color: var(--suave);
+    white-space: nowrap;
+  }
+  .mz-lista { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 0; }
+  .mz-fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px 14px;
+    padding: 11px 0;
+    border-top: 1px solid var(--linea);
+    min-width: 0;
+  }
+  .mz-fila:first-child { border-top: 0; }
+  .mz-fila__id { min-width: 0; flex: 1 1 190px; }
+  .mz-nombre { display: block; font: 600 0.88rem/1.3 var(--texto); color: var(--tinta); overflow-wrap: anywhere; }
+  a.mz-nombre:hover { color: var(--acento); }
+  .mz-meta { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 0.76rem; line-height: 1.4; color: var(--suave); overflow-wrap: anywhere; }
+  .mz-meta .pill { padding: 3px 8px; font-size: 0.64rem; }
+  .mz-monto { font: 700 0.92rem/1.2 var(--mono); color: var(--tinta); white-space: nowrap; }
+  .mz-monto small { font: 500 0.68rem/1 var(--texto); color: var(--suave); margin-left: 2px; }
+  .mz-paquete-der { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+  .mz-paquete-der .pill { padding: 3px 8px; font-size: 0.64rem; }
+  .mz-grupos { display: grid; gap: 16px; margin-top: 4px; }
+  .mz-grupo-tit { margin: 10px 0 0; font: 700 0.72rem/1.3 var(--texto); letter-spacing: 0.08em; text-transform: uppercase; color: var(--suave); }
+  .mz-barras { display: grid; gap: 12px; margin-top: 12px; }
+  .mz-barra { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; font-size: 0.82rem; color: var(--tinta-2); }
+  .mz-barra > span:first-child { grid-column: 1; }
+  .mz-barra strong { grid-column: 2; grid-row: 1 / span 2; font: 700 0.92rem/1 var(--mono); color: var(--tinta); white-space: nowrap; }
+  .mz-barra__track { grid-column: 1; height: 8px; border-radius: 999px; background: var(--fondo); overflow: hidden; }
+  .mz-barra__fill { display: block; height: 100%; border-radius: 999px; background: var(--acento); }
+  .mz-barra__fill--dest { background: var(--acento); }
+  .mz-barra__fill--sol { background: #c58a2b; }
+  @media (max-width: 420px) {
+    .mz-paquete-der { align-items: flex-start; }
+  }
+</style>

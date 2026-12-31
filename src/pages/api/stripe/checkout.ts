@@ -19,9 +19,9 @@ const panelUrl = (negocioId: string | null | undefined, consulta: string) =>
 
 /**
  * Inicia un Checkout de Stripe (GET desde botones del panel y páginas de planes).
- * - plan=propina|solidario&monto=300|500|1000|2500 (+ negocio_id)
- * - plan=destacado (+ negocio_id)
- * - plan=impulsos&pack=5|10 (+ negocio_id opcional para volver a esa ficha)
+ * - plan=propina|solidario&monto=500|1000|2500|5000 (+ negocio_id)
+ * - plan=destacado (+ negocio_id) → $79 USD/mes
+ * - plan=impulsos&pack=5|10 (+ negocio_id opcional para volver a esa ficha) → 5/$19 o 10/$29
  * Si no hay sesión, manda a /entrar conservando esta URL como `next`.
  */
 export const GET: APIRoute = async ({ request: _request, cookies, url, redirect }) => {
@@ -50,7 +50,7 @@ export const GET: APIRoute = async ({ request: _request, cookies, url, redirect 
   let creditos = 0;
 
   if (esPropina) {
-    const monto = Math.trunc(Number(url.searchParams.get('monto') || 500));
+    const monto = Math.trunc(Number(url.searchParams.get('monto') || 1000));
     if (!(MONTOS_SOLIDARIO as readonly number[]).includes(monto)) {
       return redirect(panelUrl(null, 'pago=error'), 303);
     }
@@ -58,12 +58,11 @@ export const GET: APIRoute = async ({ request: _request, cookies, url, redirect 
     montoCentavos = monto;
   } else if (esDestacado) {
     priceId = precioDestacado(env);
-    montoCentavos = 2900;
+    montoCentavos = 7900;
   } else {
-    let pack = Math.trunc(Number(url.searchParams.get('pack') || 0));
+    const pack = Math.trunc(Number(url.searchParams.get('pack') || 0));
     if (pack !== 5 && pack !== 10) {
-      const monto = Math.trunc(Number(url.searchParams.get('monto') || 0));
-      pack = monto === 1000 ? 10 : 5;
+      return redirect(panelUrl(null, 'pago=error'), 303);
     }
     const precio = precioImpulsos(env, pack);
     if (precio) {

@@ -1,7 +1,7 @@
 import type { D1, Entorno } from './tipos';
 
 /** Montos permitidos de Solidario en centavos (USD). */
-export const MONTOS_SOLIDARIO = [300, 500, 1000, 2500] as const;
+export const MONTOS_SOLIDARIO = [500, 1000, 2500, 5000] as const;
 
 export function stripeActivo(env: Entorno | null | undefined): boolean {
   return Boolean(env?.STRIPE_SECRET_KEY);
@@ -9,14 +9,14 @@ export function stripeActivo(env: Entorno | null | undefined): boolean {
 
 export function precioSolidario(env: Entorno | null | undefined, montoCentavos: number): string | null {
   switch (montoCentavos) {
-    case 300:
-      return env?.STRIPE_PRICE_SOLIDARIO_3 || null;
     case 500:
       return env?.STRIPE_PRICE_SOLIDARIO_5 || null;
     case 1000:
       return env?.STRIPE_PRICE_SOLIDARIO_10 || null;
     case 2500:
       return env?.STRIPE_PRICE_SOLIDARIO_25 || null;
+    case 5000:
+      return env?.STRIPE_PRICE_SOLIDARIO_50 || null;
     default:
       return null;
   }
@@ -31,10 +31,10 @@ export function precioImpulsos(
   pack: number
 ): { priceId: string; creditos: number; montoCentavos: number } | null {
   if (pack === 5 && env?.STRIPE_PRICE_IMPULSOS_5) {
-    return { priceId: env.STRIPE_PRICE_IMPULSOS_5, creditos: 5, montoCentavos: 500 };
+    return { priceId: env.STRIPE_PRICE_IMPULSOS_5, creditos: 5, montoCentavos: 1900 };
   }
   if (pack === 10 && env?.STRIPE_PRICE_IMPULSOS_10) {
-    return { priceId: env.STRIPE_PRICE_IMPULSOS_10, creditos: 10, montoCentavos: 1000 };
+    return { priceId: env.STRIPE_PRICE_IMPULSOS_10, creditos: 10, montoCentavos: 2900 };
   }
   return null;
 }

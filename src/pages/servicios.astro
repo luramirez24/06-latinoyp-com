@@ -1,0 +1,727 @@
+---
+import LandingLayout from '../layouts/LandingLayout.astro';
+import Icono from '../components/Icono.astro';
+import { SERVICIOS, SITIO } from '../data/siteConfig';
+
+const faqs = [
+  {
+    q: '¿Los precios incluyen dominio y hosting?',
+    a: 'El pago de la página web cubre diseño, armado y publicación. El dominio y el hosting se pagan aparte y quedan a tu nombre; te ayudamos a configurarlos. El plan de mantenimiento opcional ($29–$49 USD/mes) incluye dominio, hosting y cambios menores acordados.',
+  },
+  {
+    q: '¿Cuánto tarda mi proyecto?',
+    a: 'Logo: 5 a 7 días hábiles. Página web de una página: 7 a 10 días hábiles. Combo: 10 a 14 días hábiles. El plazo empieza a contar cuando recibimos el anticipo y tu material completo.',
+  },
+  {
+    q: '¿Cuántas revisiones incluye?',
+    a: 'El logo incluye 2 rondas de ajustes y la página web 1 ronda de cambios. Cualquier cambio adicional se cotiza antes de hacerlo, sin cargos sorpresa.',
+  },
+  {
+    q: '¿Cómo pago?',
+    a: '50% de anticipo al aceptar la propuesta y 50% al entregar. Te compartimos la forma de pago al confirmar el proyecto. No pedimos propinas ni cargos extra.',
+  },
+  {
+    q: '¿Puedo contratar solo el logo o solo la página?',
+    a: 'Sí. Son servicios separados. Si contratas los dos juntos, el combo cuesta $1,197 USD y ahorras $97 frente a comprarlos por separado.',
+  },
+  {
+    q: '¿Trabajan con negocios de otras ciudades?',
+    a: 'Sí. Trabajamos en línea con negocios de Estados Unidos. Todo el proceso se puede hacer por WhatsApp, correo o videollamada.',
+  },
+  {
+    q: '¿Qué pasa si necesito cambios después de la entrega?',
+    a: 'Los cambios fuera de las rondas incluidas se cotizan antes de hacerlos. Si quieres mantenimiento continuo, el plan mensual opcional cuesta entre $29 y $49 USD según lo que necesites.',
+  },
+  {
+    q: '¿Me garantizan más ventas?',
+    a: 'No. Un buen logo y una página clara mejoran cómo te perciben y facilitan que te contacten, pero no garantizan ventas ni clientes. Cualquiera que te prometa eso te está vendiendo humo.',
+  },
+];
+
+const serviceLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Logo y página web para tu negocio',
+  serviceType: 'Diseño de logo y página web de una página',
+  description:
+    'Diseño de logo profesional y página web de una sola página para negocios latinos en Estados Unidos. Precio fijo, entrega en días y publicación lista para recibir WhatsApp, llamadas y solicitudes.',
+  provider: {
+    '@type': 'Organization',
+    name: 'LatinoYP.com',
+    url: SITIO.url,
+    logo: `${SITIO.url}/marca/isotipo-512.png`,
+  },
+  areaServed: { '@type': 'Country', name: 'Estados Unidos' },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Servicios para negocios',
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        name: 'Logo profesional',
+        price: '397',
+        priceCurrency: 'USD',
+        url: `${SITIO.url}/servicios/#servicios`,
+        itemOffered: { '@type': 'Service', name: 'Diseño de logo profesional' },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Página web de 1 página',
+        price: '897',
+        priceCurrency: 'USD',
+        url: `${SITIO.url}/servicios/#servicios`,
+        itemOffered: { '@type': 'Service', name: 'Página web de 1 página' },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Combo logo + página web',
+        price: '1197',
+        priceCurrency: 'USD',
+        url: `${SITIO.url}/servicios/#servicios`,
+        itemOffered: { '@type': 'Service', name: 'Combo de logo y página web' },
+      },
+    ],
+  },
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const waMensaje = encodeURIComponent('Hola, me interesa un logo o una página web para mi negocio.');
+const waLink = `https://wa.me/${SERVICIOS.whatsapp}?text=${waMensaje}`;
+const correoConsulta = `mailto:${SITIO.correo}?subject=${encodeURIComponent('Consulta de servicios web y logo')}`;
+---
+
+<LandingLayout
+  titulo="Logo y página web para tu negocio | LatinoYP Servicios"
+  descripcion="Diseñamos tu logo y una página web de una sola página para que te veas profesional y te contacten por WhatsApp. Logo $397, página web $897, combo $1,197 USD. Precio fijo y entrega en días."
+  canonicalPath="/servicios/"
+  jsonLd={[serviceLd, faqLd]}
+>
+  <header class="ls-cab">
+    <div class="ls-wrap ls-cab-in">
+      <a class="h-logo" href="/" aria-label="LatinoYP.com, ir al inicio">
+        <span class="h-word">LatinoYP<span class="h-com"><span class="h-dot">.</span>com</span></span>
+      </a>
+
+      <nav class="ls-nav" id="ls-nav" aria-label="Servicios de LatinoYP">
+        <a href="#problema">El problema</a>
+        <a href="#servicios">Servicios</a>
+        <a href="#proceso">Cómo funciona</a>
+        <a href="#preguntas">Preguntas</a>
+        <a class="boton boton--acento ls-nav-cta" href="#cotizar">Cotizar mi proyecto</a>
+      </nav>
+
+      <div class="ls-cab-acciones">
+        <a class="boton boton--acento ls-cab-cta" href="#cotizar">Cotizar mi proyecto</a>
+        <button class="ls-menu-btn" type="button" aria-controls="ls-nav" aria-expanded="false" aria-label="Abrir menú">
+          <Icono nombre="menu" tam={20} clase="ls-abrir" />
+          <Icono nombre="cerrar" tam={20} clase="ls-cerrar" />
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="ls-hero" aria-labelledby="ls-hero-titulo">
+    <div class="ls-wrap ls-hero-grid">
+      <div>
+        <h1 id="ls-hero-titulo">Un logo y una página web que te hacen <em>ver profesional</em>.</h1>
+        <p class="ls-lead">
+          Diseñamos tu logo y una página web de una sola página, lista para recibir WhatsApp, llamadas y
+          solicitudes de clientes. Precio fijo antes de empezar y entrega en días, no en meses.
+        </p>
+        <p class="ls-hero-precio">
+          <strong>Logo {SERVICIOS.logo.precio}</strong>
+          <span class="ls-sep" aria-hidden="true">·</span>
+          <strong>Página web {SERVICIOS.landing.precio}</strong>
+          <span class="ls-sep" aria-hidden="true">·</span>
+          <strong>Combo {SERVICIOS.combo.precio}</strong>
+          <span>USD</span>
+        </p>
+        <div class="ls-hero-acciones">
+          <a class="boton boton--acento" href="#cotizar">
+            Cotizar mi proyecto <Icono nombre="flecha-der" tam={18} />
+          </a>
+          <a
+            class="boton boton--contorno"
+            href={waLink}
+            target="_blank"
+            rel="noopener"
+            data-wa
+            data-origen="servicios_hero"
+            data-servicio="logo_web"
+          >
+            <Icono nombre="whatsapp" tam={18} /> Preguntar por WhatsApp
+          </a>
+        </div>
+        <p class="ls-micro">Respuesta en 1 día hábil. Sin compromiso. Pago 50% al iniciar y 50% al entregar.</p>
+      </div>
+
+      <aside class="ls-oferta" aria-label="Resumen de servicios y precios">
+        <div class="ls-oferta-top">
+          <span class="ls-oferta-kicker">Precios claros</span>
+          <span class="ls-oferta-badge">Cupo: 4 proyectos/mes</span>
+        </div>
+        <h2>Lo que puedes contratar hoy</h2>
+        <div class="ls-oferta-lista">
+          <div class="ls-oferta-item">
+            <span>Logo profesional</span>
+            <strong>{SERVICIOS.logo.precio} USD</strong>
+          </div>
+          <div class="ls-oferta-item">
+            <span>Página web de 1 página</span>
+            <strong>{SERVICIOS.landing.precio} USD</strong>
+          </div>
+          <div class="ls-oferta-item ls-oferta-item--combo">
+            <span>Combo logo + página web</span>
+            <strong>{SERVICIOS.combo.precio} USD</strong>
+          </div>
+        </div>
+        <p class="ls-oferta-pie">
+          <strong>Precio fijo por escrito.</strong> Sin mensualidades escondidas ni propinas en los servicios pagados.
+          Mantenimiento opcional desde $29 USD/mes.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="ls-trust" aria-label="Qué puedes esperar de estos servicios">
+    <div class="ls-wrap">
+      <div class="ls-trust-grid">
+        <div class="ls-trust-item">
+          <Icono nombre="escudo" tam={20} />
+          <div><strong>Precio fijo</strong><span>Lo que ves es lo que pagas.</span></div>
+        </div>
+        <div class="ls-trust-item">
+          <Icono nombre="check-circulo" tam={20} />
+          <div><strong>50% y 50%</strong><span>Anticipo y entrega. Sin permanencia.</span></div>
+        </div>
+        <div class="ls-trust-item">
+          <Icono nombre="reloj" tam={20} />
+          <div><strong>Entrega en días</strong><span>Logo 5–7 días; landing 7–10 días hábiles.</span></div>
+        </div>
+        <div class="ls-trust-item">
+          <Icono nombre="usuario" tam={20} />
+          <div><strong>Trato directo</strong><span>Hablas con quien hace tu proyecto.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-seccion" id="problema" aria-labelledby="ls-problema-titulo">
+    <div class="ls-wrap ls-problema-grid">
+      <div class="ls-cabecera">
+        <h2 id="ls-problema-titulo">Si tu negocio no se ve profesional, el cliente ni siquiera pregunta.</h2>
+        <p>
+          No necesitas una agencia enorme ni un sitio con veinte páginas. Necesitas que quien te busca entienda
+          en segundos qué haces, por qué confiar en ti y cómo contactarte.
+        </p>
+      </div>
+
+      <div>
+        <div class="ls-problema-lista">
+          <article class="ls-problema-item">
+            <h3>Te buscan y no encuentran nada tuyo</h3>
+            <p>
+              O peor: encuentran un perfil viejo, sin horario, sin teléfono y con la última publicación de hace
+              un año. El cliente se va con el que sí aparece completo.
+            </p>
+          </article>
+          <article class="ls-problema-item">
+            <h3>Tu logo no aguanta una prueba</h3>
+            <p>
+              Se ve borroso en un letrero, en la camiseta o en la factura. Cada quien lo usa como puede y tu
+              marca pierde fuerza en cada impresión.
+            </p>
+          </article>
+          <article class="ls-problema-item">
+            <h3>El cliente pregunta por redes y se pierde</h3>
+            <p>
+              Entre mensajes, comentarios y publicaciones, el contacto se enfría. Una página propia recibe y
+              ordena la intención de compra, a cualquier hora.
+            </p>
+          </article>
+        </div>
+        <p class="ls-problema-nota">
+          Una página web no arregla un mal servicio. Pero deja de perder clientes que ya te estaban buscando.
+          <strong> Eso sí lo puedes arreglar hoy.</strong>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-seccion ls-seccion--papel" id="servicios" aria-labelledby="ls-servicios-titulo">
+    <div class="ls-wrap">
+      <div class="ls-cabecera">
+        <h2 id="ls-servicios-titulo">Tres formas de resolver tu presencia en internet</h2>
+        <p>Precios publicados, alcance claro y sin mensualidades escondidas. Elige lo que necesitas hoy.</p>
+      </div>
+
+      <div class="ls-planes">
+        <article class="ls-plan">
+          <div class="ls-plan-top">
+            <h3>Logo profesional</h3>
+            <span class="ls-plan-etq">Pago único</span>
+          </div>
+          <p class="ls-plan-precio"><strong>{SERVICIOS.logo.precio}</strong><span>USD</span></p>
+          <p class="ls-plan-sub">{SERVICIOS.logo.resumen}</p>
+          <ul class="ls-plan-lista">
+            <li><Icono nombre="check" tam={17} /> 2–3 propuestas de logo para elegir</li>
+            <li><Icono nombre="check" tam={17} /> 2 rondas de ajustes incluidas</li>
+            <li><Icono nombre="check" tam={17} /> Archivos SVG y PNG listos para usar</li>
+            <li><Icono nombre="check" tam={17} /> Versión a color y versión monocromática</li>
+            <li><Icono nombre="check" tam={17} /> Entrega estimada: 5–7 días hábiles</li>
+          </ul>
+          <ul class="ls-plan-lista ls-plan-lista--no">
+            <li><Icono nombre="cerrar" tam={16} /> No incluye manual de marca completo ni papelería</li>
+          </ul>
+          <div class="ls-plan-pie">
+            <a class="boton boton--contorno boton--ancho" href="#cotizar" data-elegir-servicio="logo">Cotizar logo</a>
+          </div>
+        </article>
+
+        <article class="ls-plan ls-plan--destacado">
+          <div class="ls-plan-top">
+            <h3>Página web de 1 página</h3>
+            <span class="ls-plan-etq ls-plan-etq--acento">Más pedido</span>
+          </div>
+          <p class="ls-plan-precio"><strong>{SERVICIOS.landing.precio}</strong><span>USD · pago único</span></p>
+          <p class="ls-plan-sub">{SERVICIOS.landing.resumen}</p>
+          <ul class="ls-plan-lista">
+            <li><Icono nombre="check" tam={17} /> 1 página con hasta 5 secciones claras</li>
+            <li><Icono nombre="check" tam={17} /> Diseño responsive: móvil, tableta y escritorio</li>
+            <li><Icono nombre="check" tam={17} /> Botón de WhatsApp y formulario de contacto</li>
+            <li><Icono nombre="check" tam={17} /> SEO básico: título, descripción y datos del negocio</li>
+            <li><Icono nombre="check" tam={17} /> 1 ronda de cambios incluida</li>
+            <li><Icono nombre="check" tam={17} /> Entrega estimada: 7–10 días hábiles</li>
+          </ul>
+          <ul class="ls-plan-lista ls-plan-lista--no">
+            <li><Icono nombre="cerrar" tam={16} /> No incluye tienda en línea, app ni reservas complejas</li>
+            <li><Icono nombre="cerrar" tam={16} /> Dominio y hosting se pagan aparte</li>
+          </ul>
+          <div class="ls-plan-pie">
+            <a class="boton boton--acento boton--ancho" href="#cotizar" data-elegir-servicio="landing">Cotizar página web</a>
+          </div>
+        </article>
+
+        <article class="ls-plan">
+          <div class="ls-plan-top">
+            <h3>Combo logo + página web</h3>
+            <span class="ls-plan-etq">Ahorras $97</span>
+          </div>
+          <p class="ls-plan-precio"><strong>{SERVICIOS.combo.precio}</strong><span>USD</span></p>
+          <p class="ls-plan-sub">{SERVICIOS.combo.resumen}</p>
+          <ul class="ls-plan-lista">
+            <li><Icono nombre="check" tam={17} /> Todo lo del logo profesional</li>
+            <li><Icono nombre="check" tam={17} /> Todo lo de la página web de 1 página</li>
+            <li><Icono nombre="check" tam={17} /> Misma paleta, tipografía y tono en ambos</li>
+            <li><Icono nombre="check" tam={17} /> Prioridad en la agenda del mes</li>
+            <li><Icono nombre="check" tam={17} /> Entrega estimada: 10–14 días hábiles</li>
+          </ul>
+          <div class="ls-plan-pie">
+            <a class="boton boton--contorno boton--ancho" href="#cotizar" data-elegir-servicio="combo">Cotizar combo</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="ls-mantenimiento">
+        <span>
+          <strong>Mantenimiento web opcional:</strong> {SERVICIOS.mantenimiento.precio}. Dominio, hosting y cambios
+          menores acordados. Sin permanencia.
+        </span>
+        <a class="enlace" href="#cotizar" data-elegir-servicio="mantenimiento">Preguntar por mantenimiento</a>
+      </div>
+      <p class="ls-micro">
+        Precios en dólares de EE. UU. (USD). El dominio y el hosting no están incluidos en el pago único de la página:
+        se pagan aparte y quedan a tu nombre. Te ayudamos a configurarlos.
+      </p>
+    </div>
+  </section>
+
+  <section class="ls-seccion" id="proceso" aria-labelledby="ls-proceso-titulo">
+    <div class="ls-wrap">
+      <div class="ls-cabecera">
+        <h2 id="ls-proceso-titulo">Así trabajamos, sin vueltas</h2>
+        <p>Un proceso corto, con fechas claras y un solo interlocutor de principio a fin.</p>
+      </div>
+
+      <div class="ls-proceso">
+        <article class="ls-paso">
+          <span class="ls-paso-num" aria-hidden="true">1</span>
+          <div>
+            <h3>Hablamos 15 minutos</h3>
+            <p>Por WhatsApp o llamada revisamos tu negocio, lo que necesitas y si el servicio te conviene. Si no, te lo decimos.</p>
+          </div>
+        </article>
+        <article class="ls-paso">
+          <span class="ls-paso-num" aria-hidden="true">2</span>
+          <div>
+            <h3>Propuesta y anticipo</h3>
+            <p>Te enviamos alcance, precio fijo y fecha por escrito. Con el 50% de anticipo apartamos tu lugar en la agenda.</p>
+          </div>
+        </article>
+        <article class="ls-paso">
+          <span class="ls-paso-num" aria-hidden="true">3</span>
+          <div>
+            <h3>Diseño y revisión</h3>
+            <p>Recibes las propuestas de logo o el primer diseño de la página. Incluye las rondas de ajustes indicadas; lo extra se cotiza antes.</p>
+          </div>
+        </article>
+        <article class="ls-paso">
+          <span class="ls-paso-num" aria-hidden="true">4</span>
+          <div>
+            <h3>Entrega y publicación</h3>
+            <p>Pagas el 50% restante, recibes tus archivos o publicamos la página y te mostramos cómo usarla y compartirla.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="ls-proceso-pie">
+        <span>
+          <strong>Qué necesito de ti:</strong> nombre y giro del negocio, WhatsApp, ideas o textos de lo que ofreces,
+          fotos si tienes y referencias que te gusten. Te guiamos con la estructura; si necesitas redacción completa
+          de textos, se cotiza aparte.
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-seccion ls-seccion--papel" id="para-quien" aria-labelledby="ls-encaje-titulo">
+    <div class="ls-wrap">
+      <div class="ls-cabecera">
+        <h2 id="ls-encaje-titulo">¿Tiene sentido para tu negocio?</h2>
+        <p>No es para cualquier negocio ni para cualquier momento. Estas señales te dirán si vale la pena la llamada.</p>
+      </div>
+
+      <div class="ls-encaje">
+        <article class="ls-encaje-card ls-encaje-card--si">
+          <h3><Icono nombre="check-circulo" tam={20} /> Sí, si…</h3>
+          <ul class="ls-encaje-lista">
+            <li><Icono nombre="check" tam={17} /> Ya tienes clientes y quieres verte más profesional.</li>
+            <li><Icono nombre="check" tam={17} /> Te buscan en Google o redes y no encuentran un lugar claro con tu información.</li>
+            <li><Icono nombre="check" tam={17} /> Quieres recibir WhatsApp, llamadas o solicitudes desde el celular.</li>
+            <li><Icono nombre="check" tam={17} /> Puedes compartirnos tus textos, fotos o ideas esta semana.</li>
+            <li><Icono nombre="check" tam={17} /> Buscas precio fijo y una fecha de entrega clara.</li>
+          </ul>
+        </article>
+
+        <article class="ls-encaje-card ls-encaje-card--no">
+          <h3><Icono nombre="cerrar" tam={20} /> Probablemente no, si…</h3>
+          <ul class="ls-encaje-lista">
+            <li><Icono nombre="cerrar" tam={17} /> Necesitas una tienda en línea con cientos de productos.</li>
+            <li><Icono nombre="cerrar" tam={17} /> Quieres una app móvil o un sistema a la medida.</li>
+            <li><Icono nombre="cerrar" tam={17} /> Tu proyecto es para mañana.</li>
+            <li><Icono nombre="cerrar" tam={17} /> Solo te importa el precio más bajo, sin revisar el alcance.</li>
+            <li><Icono nombre="cerrar" tam={17} /> No tienes tiempo para darnos información de tu negocio.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-seccion" id="preguntas" aria-labelledby="ls-faq-titulo">
+    <div class="ls-wrap">
+      <div class="ls-cabecera">
+        <h2 id="ls-faq-titulo">Lo que suele preguntarse antes de empezar</h2>
+        <p>Y si falta algo, lo vemos en la conversación.</p>
+      </div>
+      <div class="ls-faq">
+        {faqs.map((f, i) => (
+          <details open={i === 0}>
+            <summary>{f.q}</summary>
+            <div class="ls-faq-a"><p>{f.a}</p></div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="ls-seccion ls-seccion--oscura" id="cotizar" aria-labelledby="ls-contacto-titulo">
+    <div class="ls-wrap ls-contacto-grid">
+      <div class="ls-contacto-copy">
+        <h2 id="ls-contacto-titulo">Cuéntanos qué necesitas y te damos precio y fecha.</h2>
+        <p>
+          Llena el formulario o escríbenos por WhatsApp. Respondemos en 1 día hábil con alcance, precio fijo y fecha
+          de entrega. Sin compromiso.
+        </p>
+        <ul class="ls-contacto-puntos">
+          <li><Icono nombre="check" tam={18} /> <span>Respuesta en 1 día hábil.</span></li>
+          <li><Icono nombre="check" tam={18} /> <span>Precio fijo por escrito antes de empezar.</span></li>
+          <li><Icono nombre="check" tam={18} /> <span>Si no somos la opción adecuada para tu negocio, te lo decimos.</span></li>
+          <li><Icono nombre="check" tam={18} /> <span>Sin propinas ni cargos extra en los servicios pagados.</span></li>
+        </ul>
+        <div class="ls-contacto-links">
+          <a href={waLink} target="_blank" rel="noopener" data-wa data-origen="servicios_contacto" data-servicio="logo_web">
+            <Icono nombre="whatsapp" tam={18} /> WhatsApp: {SERVICIOS.whatsappVisible}
+          </a>
+          <a href={correoConsulta} data-email data-origen="servicios_contacto" data-servicio="logo_web">
+            <Icono nombre="sobre" tam={18} /> {SITIO.correo}
+          </a>
+        </div>
+      </div>
+
+      <div class="ls-form-card">
+        <div class="ls-form-card-cab">
+          <h3>Cotiza tu proyecto</h3>
+          <p>Cuéntanos lo básico. No hay compromiso.</p>
+        </div>
+
+        <form class="ls-form" id="form-servicios" method="post" action="/api/servicios">
+          <div class="ls-hp" aria-hidden="true">
+            <label for="ls-empresa">Empresa (no llenar)</label>
+            <input id="ls-empresa" name="empresa" type="text" tabindex="-1" autocomplete="off" readonly />
+          </div>
+          <input type="hidden" name="ts" value="" />
+
+          <div class="ls-form-grid">
+            <div class="ls-campo">
+              <label for="ls-nombre">Tu nombre *</label>
+              <input id="ls-nombre" name="nombre" type="text" autocomplete="name" maxlength="120" required />
+            </div>
+            <div class="ls-campo">
+              <label for="ls-negocio">Nombre de tu negocio *</label>
+              <input id="ls-negocio" name="negocio" type="text" autocomplete="organization" maxlength="160" required />
+            </div>
+            <div class="ls-campo">
+              <label for="ls-whatsapp">WhatsApp *</label>
+              <input id="ls-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="(713) 555-0123" required />
+            </div>
+            <div class="ls-campo">
+              <label for="ls-correo">Correo *</label>
+              <input id="ls-correo" name="correo" type="email" autocomplete="email" maxlength="180" required />
+            </div>
+            <div class="ls-campo ls-campo--ancho">
+              <label for="ls-servicio">¿Qué te interesa? *</label>
+              <select id="ls-servicio" name="servicio" required>
+                <option value="" disabled selected>Selecciona una opción</option>
+                <option value="logo">Logo profesional · $397 USD</option>
+                <option value="landing">Página web de 1 página · $897 USD</option>
+                <option value="combo">Combo logo + página web · $1,197 USD</option>
+                <option value="mantenimiento">Mantenimiento web · $29–$49 USD/mes</option>
+                <option value="no-se">Todavía no sé; quiero orientación</option>
+              </select>
+            </div>
+            <div class="ls-campo ls-campo--ancho">
+              <label for="ls-mensaje">Cuéntanos de tu negocio <span class="ls-opcional">(opcional)</span></label>
+              <textarea id="ls-mensaje" name="mensaje" rows="3" maxlength="1000" placeholder="Ej. Tengo una taquería en Houston y quiero una página para pedidos por WhatsApp."></textarea>
+            </div>
+          </div>
+
+          <label class="ls-check" for="ls-consent">
+            <input id="ls-consent" name="consent" type="checkbox" required />
+            <span>Acepto el <a href="/aviso-de-privacidad/" target="_blank" rel="noopener">aviso de privacidad</a> y que LatinoYP me contacte por esta solicitud. *</span>
+          </label>
+
+          <button class="boton boton--acento boton--ancho" type="submit" data-form-boton>
+            Enviar solicitud <Icono nombre="flecha-der" tam={18} />
+          </button>
+          <p class="ls-form-status" data-form-status role="status" aria-live="polite"></p>
+          <p class="campo-ayuda" style="margin: 0; font-size: 0.78rem; line-height: 1.45; color: var(--suave);">
+            También puedes escribirnos a <a class="enlace" href={correoConsulta}>{SITIO.correo}</a>.
+          </p>
+          <noscript>
+            <p class="campo-ayuda" style="margin: 0; font-size: 0.78rem; line-height: 1.45; color: var(--suave);">
+              Para enviar tu solicitud activa JavaScript o escríbenos por
+              <a class="enlace" href={waLink} target="_blank" rel="noopener">WhatsApp</a> o a
+              <a class="enlace" href={correoConsulta}>{SITIO.correo}</a>.
+            </p>
+          </noscript>
+        </form>
+
+        <div class="ls-form-exito" data-form-exito tabindex="-1" hidden>
+          <h3>Recibimos tu solicitud</h3>
+          <p>
+            Te responderemos en 1 día hábil con alcance, precio fijo y fecha de entrega. Si quieres adelantar algo,
+            escríbenos por WhatsApp.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="ls-pie">
+    <div class="ls-wrap">
+      <div class="ls-pie-grid">
+        <div>
+          <a class="h-logo" href="/" aria-label="LatinoYP.com, ir al inicio">
+            <span class="h-word">LatinoYP<span class="h-com"><span class="h-dot">.</span>com</span></span>
+          </a>
+          <p>
+            Servicios de logo y página web para negocios latinos en Estados Unidos. De latinos para latinos.
+          </p>
+        </div>
+        <div>
+          <h2>Directorio</h2>
+          <ul>
+            <li><a href="/">Inicio</a></li>
+            <li><a href="/buscar/">Buscar negocios</a></li>
+            <li><a href="/categorias/">Categorías</a></li>
+            <li><a href="/crear-ficha/">Agregar mi negocio</a></li>
+            <li><a href="/para-negocios/">Planes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Servicios</h2>
+          <ul>
+            <li><a href="#servicios">Precios</a></li>
+            <li><a href="#proceso">Cómo funciona</a></li>
+            <li><a href="#preguntas">Preguntas</a></li>
+            <li><a href="#cotizar">Cotizar proyecto</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Contacto</h2>
+          <ul>
+            <li>
+              <a href={waLink} target="_blank" rel="noopener" data-wa data-origen="servicios_footer" data-servicio="logo_web">
+                <Icono nombre="whatsapp" tam={16} /> {SERVICIOS.whatsappVisible}
+              </a>
+            </li>
+            <li>
+              <a href={correoConsulta} data-email data-origen="servicios_footer" data-servicio="logo_web">
+                <Icono nombre="sobre" tam={16} /> {SITIO.correo}
+              </a>
+            </li>
+            <li><a href="/aviso-de-privacidad/">Aviso de privacidad</a></li>
+            <li><a href="/politica-de-reembolsos/">Cancelaciones y reembolsos</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ls-pie-legal">
+        <span>{SITIO.copyright}</span>
+        <span>
+          Servicios operados por
+          <a href="https://tuwebeconomica.com/" target="_blank" rel="noopener">Tu Web Económica</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+</LandingLayout>
+
+<script>
+  const w = window as unknown as {
+    lypEvento?: (nombre: string, params?: Record<string, string>) => void;
+    tweTrack?: (nombre: string, meta?: Record<string, unknown>) => void;
+    tweAnalytics?: { visitorId?: string; sessionId?: string; device?: string };
+  };
+
+  // Menú móvil del embudo.
+  const menuBtn = document.querySelector<HTMLButtonElement>('.ls-menu-btn');
+  const nav = document.getElementById('ls-nav');
+  const setMenu = (abierto: boolean) => {
+    if (!menuBtn || !nav) return;
+    menuBtn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+    menuBtn.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
+    nav.classList.toggle('is-open', abierto);
+  };
+  menuBtn?.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+  nav?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuBtn?.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (menuBtn?.getAttribute('aria-expanded') !== 'true') return;
+    const t = e.target as Node;
+    if (nav?.contains(t) || menuBtn.contains(t)) return;
+    setMenu(false);
+  });
+  window.matchMedia('(min-width: 940px)').addEventListener('change', (e) => {
+    if (e.matches) setMenu(false);
+  });
+
+  // Formulario de cotización.
+  const form = document.getElementById('form-servicios') as HTMLFormElement | null;
+  const status = document.querySelector<HTMLElement>('[data-form-status]');
+  const exito = document.querySelector<HTMLElement>('[data-form-exito]');
+  const boton = document.querySelector<HTMLButtonElement>('[data-form-boton]');
+  const tsInput = form?.querySelector<HTMLInputElement>('input[name="ts"]');
+  if (tsInput) tsInput.value = String(Date.now());
+
+  if (form) {
+    let inicioEnviado = false;
+    form.addEventListener('focusin', () => {
+      if (inicioEnviado) return;
+      inicioEnviado = true;
+      w.tweTrack?.('form_start', { tipo: 'servicios' });
+    });
+
+    // Los botones de las tarjetas preseleccionan el servicio.
+    document.querySelectorAll<HTMLElement>('[data-elegir-servicio]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const valor = el.dataset.elegirServicio || '';
+        const select = form.querySelector<HTMLSelectElement>('select[name="servicio"]');
+        if (select && [...select.options].some((o) => o.value === valor)) select.value = valor;
+      });
+    });
+
+    const mostrarError = (texto: string) => {
+      if (!status) return;
+      status.className = 'ls-form-status ls-form-status--error';
+      status.textContent = texto;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      if (status) {
+        status.className = 'ls-form-status';
+        status.textContent = '';
+      }
+      if (boton) boton.disabled = true;
+
+      const fd = new FormData(form);
+      const payload = {
+        nombre: String(fd.get('nombre') || ''),
+        negocio: String(fd.get('negocio') || ''),
+        whatsapp: String(fd.get('whatsapp') || ''),
+        correo: String(fd.get('correo') || ''),
+        servicio: String(fd.get('servicio') || ''),
+        mensaje: String(fd.get('mensaje') || ''),
+        consent: fd.get('consent') === 'on',
+        empresa: String(fd.get('empresa') || ''),
+        ts: Number(fd.get('ts') || 0),
+        visitor_id: w.tweAnalytics?.visitorId || '',
+        session_id: w.tweAnalytics?.sessionId || '',
+        device: w.tweAnalytics?.device || '',
+        pagina: location.pathname,
+      };
+
+      try {
+        const r = await fetch('/api/servicios', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (r.ok && data.ok) {
+          form.hidden = true;
+          if (exito) {
+            exito.hidden = false;
+            exito.focus();
+          }
+          w.lypEvento?.('form_submit', { origen: 'servicios', servicio: payload.servicio });
+          return;
+        }
+        mostrarError(
+          data.error || 'No pudimos enviar tu solicitud. Inténtalo de nuevo o escríbenos a soporte@latinoyp.com.'
+        );
+      } catch {
+        mostrarError('No pudimos enviar tu solicitud. Revisa tu conexión o escríbenos a soporte@latinoyp.com.');
+      }
+      if (boton) boton.disabled = false;
+    });
+  }
+</script>

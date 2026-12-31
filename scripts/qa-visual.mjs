@@ -190,7 +190,8 @@ const PAGINAS = [
   { nombre: 'alta-negocio', ruta: '/crear-ficha/negocio', sesion: true, capturas: [390, 1440] },
   { nombre: 'alta-listo', ruta: '/crear-ficha/listo?n=taqueria-el-buen-pastor', sesion: true, capturas: [390, 1440] },
   { nombre: 'entrar', ruta: '/entrar/', sesion: false, capturas: [390] },
-  { nombre: 'planes', ruta: '/para-negocios/', sesion: false, capturas: [1440] },
+  { nombre: 'planes', ruta: '/para-negocios/', sesion: false, capturas: [320, 390, 768, 1440] },
+  { nombre: 'servicios', ruta: '/servicios/', sesion: false, capturas: [320, 390, 768, 1440] },
   { nombre: 'apoya', ruta: '/apoya/', sesion: false, capturas: [390, 1440] },
   { nombre: 'terminos', ruta: '/terminos/', sesion: false, capturas: [390] },
   { nombre: 'privacidad', ruta: '/aviso-de-privacidad/', sesion: false, capturas: [390] },
@@ -207,6 +208,8 @@ const PAGINAS = [
   { nombre: 'admin-usuarios', ruta: '/admin/usuarios', sesion: true, capturas: [390, 1440] },
   { nombre: 'admin-demanda', ruta: '/admin/demanda', sesion: true, capturas: [390, 1440] },
   { nombre: 'admin-cuenta', ruta: '/admin/cuenta', sesion: true, capturas: [390, 1440] },
+  { nombre: 'admin-monetizacion', ruta: '/admin/monetizacion', sesion: true, capturas: [320, 390, 768, 1440] },
+  { nombre: 'admin-alta', ruta: '/admin/negocios/nuevo', sesion: true, capturas: [390, 1440] },
 ];
 const ANCHOS = [320, 360, 390, 430, 768, 1024, 1440];
 

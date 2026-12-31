@@ -1,0 +1,23 @@
+---
+import Icono from './Icono.astro';
+import TarjetaNegocio from './TarjetaNegocio.astro';
+import type { Negocio } from '../lib/tipos';
+
+interface Props {
+  negocios: Array<Negocio & { distancia_mi?: number | null }>;
+  titulo?: string;
+}
+const { negocios, titulo = 'Negocios destacados' } = Astro.props;
+---
+
+{negocios.length > 0 && (
+  <section class="caja h-destacados" aria-labelledby="t-destacados">
+    <div class="h-destacados-cab">
+      <h2 id="t-destacados"><Icono nombre="estrella-llena" tam={20} /> {titulo}</h2>
+      <p>Estos negocios pagan por aparecer aquí. El resto se ordena por cercanía y actividad reciente.</p>
+    </div>
+    <div class="h-destacados-grid">
+      {negocios.map((n) => <TarjetaNegocio negocio={n} enDestacados />)}
+    </div>
+  </section>
+)}

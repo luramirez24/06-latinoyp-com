@@ -181,7 +181,7 @@ console.log('\n1) Portada y páginas públicas');
   const ficha404 = await pedir('/no-existe-xyz/');
   revisar('Ficha inexistente responde 404', ficha404.estado === 404, String(ficha404.estado));
 
-  for (const ruta of ['/categorias/', '/crear-ficha/', '/entrar/', '/para-negocios/', '/apoya/', '/terminos/', '/aviso-de-privacidad/', '/politica-de-reembolsos/']) {
+  for (const ruta of ['/categorias/', '/crear-ficha/', '/entrar/', '/para-negocios/', '/servicios/', '/apoya/', '/terminos/', '/aviso-de-privacidad/', '/politica-de-reembolsos/']) {
     const r = await pedir(ruta);
     revisar(`GET ${ruta} 200`, r.estado === 200, String(r.estado));
   }
@@ -200,6 +200,31 @@ console.log('\n1) Portada y páginas públicas');
   const salud = await pedir('/api/salud');
   revisar('/api/salud ok', salud.estado === 200 && salud.datos?.ok === true);
 }
+
+
+  // Página de servicios (embudo) y API del formulario.
+  const servicios = await pedir('/servicios/');
+  revisar('GET /servicios/ 200 con precio fijo de logo, página y combo', servicios.estado === 200 && servicios.texto.includes('$397') && servicios.texto.includes('$897') && servicios.texto.includes('$1,197'));
+  revisar('Servicios con JSON-LD de Service y FAQPage', servicios.texto.includes('"@type":"Service"') && servicios.texto.includes('"@type":"FAQPage"'));
+  revisar('Servicios con enlace a WhatsApp y formulario propios', servicios.texto.includes('data-wa') && servicios.texto.includes('id="form-servicios"') && servicios.texto.includes('/api/servicios'));
+  higiene(servicios.texto, 'servicios');
+
+  const ipServ = `203.0.113.${(parseInt(sufijo, 36) % 200) + 10}`;
+  const serviciosInvalido = await pedir('/api/servicios', { metodo: 'POST', headers: { 'cf-connecting-ip': ipServ }, json: { nombre: 'A', negocio: '', whatsapp: '123', correo: 'mal', servicio: 'otro', ts: hace(8000) } });
+  revisar('API /api/servicios rechaza campos inválidos → 422', serviciosInvalido.estado === 422 && serviciosInvalido.datos?.ok === false && Boolean(serviciosInvalido.datos?.campos));
+  const serviciosHoneypot = await pedir('/api/servicios', { metodo: 'POST', headers: { 'cf-connecting-ip': ipServ }, json: { nombre: 'Ana', negocio: 'Taquería', whatsapp: '7135550100', correo: 'ana@ejemplo.com', servicio: 'logo', consent: true, empresa: 'bot', ts: hace(8000) } });
+  revisar('API /api/servicios descarta honeypot en silencio → 200 ok', serviciosHoneypot.estado === 200 && serviciosHoneypot.datos?.ok === true);
+  const serviciosRapido = await pedir('/api/servicios', { metodo: 'POST', headers: { 'cf-connecting-ip': ipServ }, json: { nombre: 'Ana', negocio: 'Taquería', whatsapp: '7135550100', correo: 'ana@ejemplo.com', servicio: 'logo', consent: true, ts: Date.now() } });
+  revisar('API /api/servicios descarta trampa de tiempo (<3 s) → 200 ok', serviciosRapido.estado === 200 && serviciosRapido.datos?.ok === true);
+  const serviciosPitch = await pedir('/api/servicios', { metodo: 'POST', headers: { 'cf-connecting-ip': ipServ }, json: { nombre: 'Ana', negocio: 'Agencia', whatsapp: '7135550100', correo: 'ana@ejemplo.com', servicio: 'logo', mensaje: 'Ofrecemos SEO y backlinks para aumentar tu tráfico, visita www.ejemplo.com y www.otro.com', consent: true, ts: hace(8000) } });
+  revisar('API /api/servicios descarta pitch en silencio → 200 ok', serviciosPitch.estado === 200 && serviciosPitch.datos?.ok === true);
+  const ipLimite = `198.51.100.${(parseInt(sufijo, 36) % 200) + 10}`;
+  const estadosLimite = [];
+  for (let i = 0; i < 7; i += 1) {
+    const r = await pedir('/api/servicios', { metodo: 'POST', headers: { 'cf-connecting-ip': ipLimite }, json: { nombre: 'A', negocio: '', whatsapp: '1', correo: 'x', servicio: 'otro', ts: hace(8000) } });
+    estadosLimite.push(r.estado);
+  }
+  revisar('API /api/servicios limita a 6 intentos por hora y el 7.º → 429', estadosLimite.slice(0, 6).every((e) => e === 422) && estadosLimite[6] === 429, estadosLimite.join(','));
 
 console.log('\n2) ZIP, geolocalización y ubicación');
 {
@@ -444,6 +469,56 @@ let negocioSlug = '';
   revisar('Admin: Demanda con periodo y CTA de invitación', adminDemanda.estado === 200 && adminDemanda.texto.includes('Qué buscan y no encuentran') && adminDemanda.texto.includes('Invitar negocios') && adminDemanda.texto.includes('?dias=7'));
   higiene(adminPulso.texto, 'admin pulso');
   higiene(adminNegocios.texto, 'admin negocios');
+
+  const adminMonetizacion = await pedir('/admin/monetizacion', { sesion: sesionAdmin });
+  revisar('Admin: Monetización con KPIs, paquetes y suscripciones', adminMonetizacion.estado === 200 && adminMonetizacion.texto.includes('Monetización') && adminMonetizacion.texto.includes('MRR estimado') && adminMonetizacion.texto.includes('Paquetes publicados') && adminMonetizacion.texto.includes('$79 USD/mes') && adminMonetizacion.texto.includes('$397 USD') && adminMonetizacion.texto.includes('$897 USD'));
+  higiene(adminMonetizacion.texto, 'admin monetización');
+  const adminAltaNueva = await pedir('/admin/negocios/nuevo', { sesion: sesionAdmin });
+  revisar('Admin: alta de negocio abre formulario propio', adminAltaNueva.estado === 200 && adminAltaNueva.texto.includes('Alta de negocio') && adminAltaNueva.texto.includes('action="/api/admin/negocios"') && adminAltaNueva.texto.includes('data-destino="admin"'));
+  higiene(adminAltaNueva.texto, 'admin alta de negocio');
+  const ownerAltaAdmin = await pedir('/admin/negocios/nuevo', { sesion: sesionDueno });
+  revisar('Admin: dueño normal no entra al alta de admin → /mi-negocio', ownerAltaAdmin.estado === 303 && ownerAltaAdmin.ubicacion === '/mi-negocio');
+  const payloadAdmin = {
+    nombre: 'QA Admin Servicios ' + sufijo,
+    categoria_id: 'servicios',
+    descripcion: 'Ficha creada desde administración para validar el alta interna con datos completos y publicación inmediata.',
+    sobre: '',
+    productos: '',
+    telefono: '2125550199',
+    whatsapp: '',
+    correo_publico: '',
+    sitio_web: '',
+    facebook: '',
+    instagram: '',
+    zip: '10001',
+    direccion: '350 5th Ave',
+    precio_desde: '',
+    habla_espanol: true,
+    abierto_24h: false,
+    a_domicilio: false,
+    cita_previa: false,
+    horario: {},
+    empresa: '',
+    ts: sello,
+  };
+  const ownerAltaApi = await pedir('/api/admin/negocios', { metodo: 'POST', sesion: sesionDueno, json: payloadAdmin });
+  revisar('API admin de alta rechaza a dueño normal → 403', ownerAltaApi.estado === 403);
+  const adminAltaInvalida = await pedir('/api/admin/negocios', { metodo: 'POST', sesion: sesionAdmin, json: { nombre: 'A', empresa: '', ts: sello } });
+  revisar('API admin de alta valida campos → 422', adminAltaInvalida.estado === 422 && Boolean(adminAltaInvalida.datos?.campos));
+  const adminAltaOk = await pedir('/api/admin/negocios', { metodo: 'POST', sesion: sesionAdmin, json: payloadAdmin });
+  const adminNegocioId = String(adminAltaOk.datos?.id || '');
+  const adminNegocioSlug = String(adminAltaOk.datos?.slug || '');
+  revisar('Admin: alta de negocio publica al instante', adminAltaOk.estado === 200 && adminAltaOk.datos?.ok === true && Boolean(adminNegocioId) && Boolean(adminNegocioSlug));
+  const adminCreada = await pedir('/admin/negocios?creada=' + encodeURIComponent(adminNegocioSlug), { sesion: sesionAdmin });
+  revisar('Admin: aviso de ficha creada y aparece en Negocios', adminCreada.estado === 200 && adminCreada.texto.includes('Ficha publicada correctamente') && adminCreada.texto.includes(payloadAdmin.nombre));
+  const adminEditarPagina = await pedir('/admin/negocios/' + encodeURIComponent(adminNegocioId), { sesion: sesionAdmin });
+  revisar('Admin: página de edición de ficha carga el formulario', adminEditarPagina.estado === 200 && adminEditarPagina.texto.includes('Editar ficha') && adminEditarPagina.texto.includes('action="/api/admin/negocios/actualizar"'));
+  const adminEditarApi = await pedir('/api/admin/negocios/actualizar', { metodo: 'POST', sesion: sesionAdmin, json: { ...payloadAdmin, id: adminNegocioId, descripcion: 'Descripción editada desde administración para confirmar que los cambios se guardan y se publican en la ficha.' } });
+  revisar('Admin: editar ficha desde administración → 200', adminEditarApi.estado === 200 && adminEditarApi.datos?.ok === true);
+  const fichaAdmin = await pedir('/' + adminNegocioSlug + '/');
+  revisar('Admin: ficha creada es pública y muestra la edición', fichaAdmin.estado === 200 && fichaAdmin.texto.includes('Descripción editada desde administración'));
+  await pedir('/api/admin/negocio', { metodo: 'POST', sesion: sesionAdmin, json: { id: adminNegocioId, accion: 'retirar' } });
+
   const reportePublico = await pedir('/api/reportar', { metodo: 'POST', json: { negocio: negocioId, motivo: 'datos_falsos', detalle: 'Reporte QA automatizado', empresa: '', ts: sello } });
   revisar('Reporte público de ficha → 200', reportePublico.estado === 200 && reportePublico.datos?.ok === true);
   const moderacion = await pedir('/admin/moderacion', { sesion: sesionAdmin });
@@ -658,10 +733,10 @@ console.log('\n7) Stripe Fase 2 (si está configurado en local)');
     revisar('Checkout sin Stripe redirige al panel con aviso', checkoutImp.estado === 303 && String(checkoutImp.ubicacion || '').includes('pago=no-disponible'));
   } else {
     revisar('Checkout de impulsos 5 crea sesión real de Stripe', stripeOn);
-    const checkoutSol = await pedir(`/api/stripe/checkout?plan=propina&monto=500&negocio_id=${negocioId}`, { sesion: sesionDueno });
-    revisar('Checkout Solidario $5 crea sesión real de Stripe', checkoutSol.estado === 303 && String(checkoutSol.ubicacion || '').startsWith('https://checkout.stripe.com/'));
+    const checkoutSol = await pedir(`/api/stripe/checkout?plan=propina&monto=1000&negocio_id=${negocioId}`, { sesion: sesionDueno });
+    revisar('Checkout Solidario $10 crea sesión real de Stripe', checkoutSol.estado === 303 && String(checkoutSol.ubicacion || '').startsWith('https://checkout.stripe.com/'));
     const checkoutDest = await pedir(`/api/stripe/checkout?plan=destacado&negocio_id=${negocioId}`, { sesion: sesionDueno });
-    revisar('Checkout Destacado $29 crea sesión real de Stripe', checkoutDest.estado === 303 && String(checkoutDest.ubicacion || '').startsWith('https://checkout.stripe.com/'));
+    revisar('Checkout Destacado $79 crea sesión real de Stripe', checkoutDest.estado === 303 && String(checkoutDest.ubicacion || '').startsWith('https://checkout.stripe.com/'));
     const checkoutMalo = await pedir(`/api/stripe/checkout?plan=propina&monto=123&negocio_id=${negocioId}`, { sesion: sesionDueno });
     revisar('Checkout rechaza monto no permitido', checkoutMalo.estado === 303 && String(checkoutMalo.ubicacion || '').includes('pago=error'));
     const checkoutAjeno = await pedir('/api/stripe/checkout?plan=destacado&negocio_id=no-existe', { sesion: sesionDueno });
@@ -673,9 +748,9 @@ console.log('\n7) Stripe Fase 2 (si está configurado en local)');
     const panelStripe = await pedir(`/mi-negocio/${negocioId}`, { sesion: sesionDueno });
     revisar('Panel Boost muestra Solidario, Destacado, impulsos y portal', panelStripe.estado === 200 && panelStripe.texto.includes('Hazte Solidario') && panelStripe.texto.includes(`negocio_id=${negocioId}`) && panelStripe.texto.includes('Comprar 5 impulsos') && panelStripe.texto.includes('Comprar 10 impulsos') && panelStripe.texto.includes('Destacar mi negocio') && panelStripe.texto.includes('Administrar mis pagos y suscripciones'));
     const planes = await pedir('/para-negocios');
-    revisar('Planes muestra botones activos de Stripe', planes.estado === 200 && planes.texto.includes('/api/stripe/checkout?plan=propina&monto=500') && !planes.texto.includes('Muy pronto'));
+    revisar('Planes muestra botones activos de Stripe y precios nuevos', planes.estado === 200 && planes.texto.includes('/api/stripe/checkout?plan=propina&monto=1000') && planes.texto.includes('$79 USD/mes') && planes.texto.includes('$19') && planes.texto.includes('$29') && !planes.texto.includes('Muy pronto'));
     const apoya = await pedir('/apoya');
-    revisar('/apoya muestra botón activo de Solidario', apoya.estado === 200 && apoya.texto.includes('/api/stripe/checkout?plan=propina&monto=500') && apoya.texto.includes('Invitar un café de $5 USD/mes'));
+    revisar('/apoya muestra botón activo de Solidario', apoya.estado === 200 && apoya.texto.includes('plan=propina') && apoya.texto.includes('monto=1000') && apoya.texto.includes('Apoyar con $10 USD/mes') && apoya.texto.includes('monto=5000'));
     const sinFirma = await pedir('/api/stripe/webhook', { metodo: 'POST', json: { id: 'evt_qa', type: 'customer.created' } });
     revisar('Webhook sin firma → 400', sinFirma.estado === 400);
     const rutaVars = join(process.cwd(), '.dev.vars');
@@ -693,7 +768,7 @@ console.log('\n7) Stripe Fase 2 (si está configurado en local)');
             id: 'cs_test_qa',
             mode: 'payment',
             payment_status: 'paid',
-            amount_total: 500,
+            amount_total: 1900,
             currency: 'usd',
             metadata: { lyp_tipo: 'impulsos', lyp_usuario_id: 'usuario-inexistente-qa', lyp_creditos: '5' },
           },

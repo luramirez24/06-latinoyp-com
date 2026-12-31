@@ -20,7 +20,7 @@ interface Props {
 const { activo = false, compacta = false, sinLema = false, negocioId = '' } = Astro.props;
 const p = PLANES.propina;
 const baseCheckout = `/api/stripe/checkout?plan=propina${negocioId ? `&negocio_id=${encodeURIComponent(negocioId)}` : ''}`;
-const hrefInicial = `${baseCheckout}&monto=500`;
+const hrefInicial = `${baseCheckout}&monto=1000`;
 ---
 
 <section
@@ -36,10 +36,10 @@ const hrefInicial = `${baseCheckout}&monto=500`;
     {p.sugerencias.map((monto) => (
       <button
         type="button"
-        class:list={['tarjeta-propina__monto', { 'tarjeta-propina__monto--activo': monto === 5 }]}
+        class:list={['tarjeta-propina__monto', { 'tarjeta-propina__monto--activo': monto === 10 }]}
         data-propina-monto={monto}
         disabled={!activo}
-        aria-pressed={monto === 5 ? 'true' : 'false'}
+        aria-pressed={monto === 10 ? 'true' : 'false'}
       >
         {'$'}{monto} USD
       </button>
@@ -49,12 +49,12 @@ const hrefInicial = `${baseCheckout}&monto=500`;
   <div class="tarjeta-propina__acciones">
     {activo ? (
       <a class="boton" href={hrefInicial} data-propina-cta data-checkout-iniciado="solidario" data-negocio={negocioId} target="_blank" rel="noopener">
-        <Icono nombre="cafe" tam={18} /> <span data-propina-cta-texto>Invitar un café de $5 USD/mes</span>
+        <Icono nombre="cafe" tam={18} /> <span data-propina-cta-texto>Invitar un café de $10 USD/mes</span>
       </a>
     ) : (
       <span class="etiqueta etiqueta--apoyo">Muy pronto</span>
     )}
-    <p class="campo__ayuda">No es obligatorio. Tú eliges el monto (mínimo $3 USD). Cancelas cuando quieras.</p>
+    <p class="campo__ayuda">No es obligatorio. Tú eliges el monto (mínimo $5 USD, sugerido $10 USD). Cancelas cuando quieras.</p>
   </div>
 
   {!compacta && <a class="tarjeta-propina__ahora" href="/mi-negocio">Ahora no, gracias</a>}
@@ -68,7 +68,7 @@ const hrefInicial = `${baseCheckout}&monto=500`;
 
   tarjeta?.querySelectorAll<HTMLButtonElement>('[data-propina-monto]').forEach((boton) => {
     boton.addEventListener('click', () => {
-      const monto = Number(boton.dataset.propinaMonto || 5);
+      const monto = Number(boton.dataset.propinaMonto || 10);
       if (!Number.isFinite(monto) || monto <= 0) return;
       tarjeta.querySelectorAll<HTMLButtonElement>('[data-propina-monto]').forEach((otro) => {
         const activo = otro === boton;

@@ -106,7 +106,7 @@ export const POST: APIRoute = async ({ request }) => {
           }
           const usuarioId = String(meta.lyp_usuario_id || '');
           const creditos = Number(meta.lyp_creditos);
-          const esperado = creditos === 5 ? 500 : creditos === 10 ? 1000 : 0;
+          const esperado = creditos === 5 ? 1900 : creditos === 10 ? 2900 : 0;
           const monto = Number(sesion.amount_total ?? -1);
           const moneda = String(sesion.currency || '').toLowerCase();
           if (!usuarioId || !esperado || monto !== esperado || moneda !== 'usd') {
@@ -150,7 +150,7 @@ export const POST: APIRoute = async ({ request }) => {
           } catch (err) {
             // Si Stripe no responde, activamos con los metadatos de la sesión; subscription.created lo confirmará después.
             console.error('[stripe/checkout-session]', err instanceof Error ? err.message : 'error');
-            const monto = Number(meta.lyp_monto_centavos || (tipoMeta === 'destacado' ? 2900 : 500));
+            const monto = Number(meta.lyp_monto_centavos || (tipoMeta === 'destacado' ? 7900 : 1000));
             const priceId =
               tipoMeta === 'destacado' ? env.STRIPE_PRICE_DESTACADO : precioSolidario(env, monto) || undefined;
             const status =

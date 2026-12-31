@@ -11,7 +11,7 @@ export const GET: APIRoute = async () => {
   const db = env?.LATINOYP_DB || null;
   const base = urlSitio(env);
 
-  const estaticas = ['/', '/buscar/', '/categorias/', '/para-negocios/', '/apoya/', '/crear-ficha/', '/terminos/', '/aviso-de-privacidad/', '/politica-de-reembolsos/'];
+  const estaticas = ['/', '/buscar/', '/categorias/', '/para-negocios/', '/servicios/', '/apoya/', '/crear-ficha/', '/terminos/', '/aviso-de-privacidad/', '/politica-de-reembolsos/'];
 
   let categorias: Array<{ id: string }> = [];
   let negocios: Array<{ slug: string; actualizado: string }> = [];

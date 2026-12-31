@@ -217,7 +217,7 @@ const qrUrl = `/qr/${n.slug}.svg`;
 
       {!!n.apoya_comunidad && (
         <p class="aviso aviso--ok" style="margin-bottom: 14px;">
-          <strong>Gracias por hacerte Solidario.</strong> Apoyas con {apoyoMonto || '$5'} USD al mes{n.apoyo_desde ? ` desde el ${fechaCorta(n.apoyo_desde)}` : ''}. Tu insignia Solidario ya se muestra en tu ficha.
+          <strong>Gracias por hacerte Solidario.</strong> Apoyas con {apoyoMonto || '$10'} USD al mes{n.apoyo_desde ? ` desde el ${fechaCorta(n.apoyo_desde)}` : ''}. Tu insignia Solidario ya se muestra en tu ficha.
         </p>
       )}
 
@@ -225,16 +225,16 @@ const qrUrl = `/qr/${n.slug}.svg`;
 
       <div class="plan-apoyo">
         <div>
-          <h3 class="plan-apoyo__titulo">Destacado <span class="plan-apoyo__precio">$29 USD/mes</span></h3>
+          <h3 class="plan-apoyo__titulo">Destacado <span class="plan-apoyo__precio">$79 USD/mes</span></h3>
           <p class="campo__ayuda">
-            Aparece primero en tu ZIP Code, tu ciudad y tu área (mismo prefijo ZIP), con la etiqueta «Destacado» y el aviso «Pagan por aparecer aquí».
+            Aparece primero en la búsqueda y categorías de tu zona, con tarjeta destacada (logo o foto), insignia «Destacado» y presencia en el bloque «Negocios destacados» de la portada y categorías. El aviso «Pagan por aparecer aquí» se mantiene.
           </p>
         </div>
         {destacadoVigente ? (
           <p class="aviso aviso--ok">Tu ficha está <strong>Destacada</strong> hasta el {fechaCorta(n.destacado_hasta)}.</p>
         ) : stripeActivo ? (
           <a class="boton boton--primario" href={`/api/stripe/checkout?plan=destacado&negocio_id=${encodeURIComponent(n.id)}`} data-checkout-iniciado="destacado" data-negocio={n.id} target="_blank" rel="noopener">
-            Destacar mi negocio · $29 USD/mes
+            Destacar mi negocio · $79 USD/mes
           </a>
         ) : (
           <div class="plan-apoyo__pronto">
@@ -247,7 +247,7 @@ const qrUrl = `/qr/${n.slug}.svg`;
       <div class="pe-impulsos" id="impulsos">
         <h3 class="pe-impulsos__titulo">Impulsos de 24 h</h3>
         <p class="campo__ayuda">
-          Un impulso sube esta ficha en los resultados y la portada durante 24 h. Los impulsos quedan en tu billetera y los aplicas a cualquiera de tus fichas (1 impulso por ficha).
+          Un impulso sube esta ficha en los resultados y la portada durante 24 h. Los Destacados siempre van primero; los impulsos te ponen por encima de las fichas gratis y recientes. Los créditos quedan en tu billetera y los aplicas a cualquiera de tus fichas (1 impulso por ficha).
         </p>
 
         {impulsoVigente && (
@@ -275,10 +275,10 @@ const qrUrl = `/qr/${n.slug}.svg`;
             </div>
             <div class="pe-impulsos__acciones">
               <a class="boton boton--contorno boton--chico" href={`/api/stripe/checkout?plan=impulsos&pack=5&negocio_id=${encodeURIComponent(n.id)}`} data-checkout-iniciado="impulsos_5" data-negocio={n.id} target="_blank" rel="noopener">
-                Comprar 5 impulsos · $5 USD
+                Comprar 5 impulsos · $19 USD
               </a>
               <a class="boton boton--contorno boton--chico" href={`/api/stripe/checkout?plan=impulsos&pack=10&negocio_id=${encodeURIComponent(n.id)}`} data-checkout-iniciado="impulsos_10" data-negocio={n.id} target="_blank" rel="noopener">
-                Comprar 10 impulsos · $10 USD
+                Comprar 10 impulsos · $29 USD
               </a>
             </div>
             {puedePortal && (
@@ -292,9 +292,21 @@ const qrUrl = `/qr/${n.slug}.svg`;
           </>
         ) : (
           <p class="campo__ayuda pe-impulsos-nota">
-            Impulsos de 24 h: 5 por $5 USD o 10 por $10 USD. <span class="etiqueta">Muy pronto</span>
+            Impulsos de 24 h: 5 por $19 USD o 10 por $29 USD. <span class="etiqueta">Muy pronto</span>
           </p>
         )}
+      </div>
+
+      <div class="plan-apoyo">
+        <div>
+          <h3 class="plan-apoyo__titulo">¿Necesitas logo o página web?</h3>
+          <p class="campo__ayuda">
+            Servicios acotados con precio fijo: logo $397, página web de 1 página $897 y combo $1,197. Sin propinas ni cargos sorpresa.
+          </p>
+        </div>
+        <a class="boton boton--contorno" href="/servicios/" target="_blank" rel="noopener">
+          Ver servicios <Icono nombre="flecha-der" tam={16} />
+        </a>
       </div>
     </section>
   </aside>

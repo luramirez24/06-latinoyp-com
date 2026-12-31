@@ -7,7 +7,7 @@ import { SITIO } from '../data/siteConfig';
 interface Props {
   titulo?: string;
   descripcion?: string;
-  activa?: 'pulso' | 'negocios' | 'moderacion' | 'usuarios' | 'demanda' | 'cuenta';
+  activa?: 'pulso' | 'negocios' | 'moderacion' | 'usuarios' | 'demanda' | 'monetizacion' | 'cuenta';
   pendientes?: number;
 }
 
@@ -24,6 +24,7 @@ const enlaces = [
   { id: 'moderacion', href: '/admin/moderacion', texto: 'Moderación', icono: 'escudo' },
   { id: 'usuarios', href: '/admin/usuarios', texto: 'Usuarios', icono: 'usuario' },
   { id: 'demanda', href: '/admin/demanda', texto: 'Demanda', icono: 'buscar' },
+  { id: 'monetizacion', href: '/admin/monetizacion', texto: 'Monetización', icono: 'grafica' },
 ] as const;
 ---
 

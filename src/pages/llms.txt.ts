@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { PLANES, SITIO } from '../data/siteConfig';
+import { PLANES, SERVICIOS, SITIO } from '../data/siteConfig';
 
 export const prerender = true;
 
@@ -29,19 +29,31 @@ export const GET: APIRoute = () => {
     `- Precio: ${PLANES.ficha.precio}`,
     `- Detalle: ${PLANES.ficha.detalle}`,
     '',
+    `### ${PLANES.destacado.nombre}`,
+    `- Precio: ${PLANES.destacado.precio}`,
+    `- Detalle: ${PLANES.destacado.detalle}`,
+    '',
+    '### Impulsos de 24 h',
+    ...PLANES.impulsos.map((p) => `- ${p.nombre}: ${p.precio} (${p.detalle})`),
+    '',
     `### ${PLANES.propina.nombre}`,
     `- Precio: ${PLANES.propina.detalle}`,
     `- Detalle: ${PLANES.propina.texto}`,
     '',
-    `### ${PLANES.destacado.nombre}`,
-    `- Precio: ${PLANES.destacado.precio}`,
-    `- Detalle: ${PLANES.destacado.detalle}`,
+    '## Servicios de logo y página web',
+    `- Página: ${base}/servicios/`,
+    `- Logo profesional: ${SERVICIOS.logo.precio} USD (pago único). ${SERVICIOS.logo.resumen}`,
+    `- Página web de 1 página: ${SERVICIOS.landing.precio} USD (pago único). ${SERVICIOS.landing.resumen}`,
+    `- Combo logo + página web: ${SERVICIOS.combo.precio} USD (pago único). ${SERVICIOS.combo.resumen}`,
+    `- Mantenimiento web opcional: ${SERVICIOS.mantenimiento.precio}. ${SERVICIOS.mantenimiento.resumen}`,
+    '- Pago 50% al iniciar y 50% al entregar. Dominio y hosting se pagan aparte.',
     '',
     '## Páginas importantes',
     `- Inicio: ${base}/`,
     `- Buscar: ${base}/buscar`,
     `- Categorías: ${base}/categorias`,
     `- Para negocios: ${base}/para-negocios/`,
+    `- Servicios de logo y página web: ${base}/servicios/`,
     `- Términos: ${base}/terminos`,
     `- Política de reembolsos: ${base}/politica-de-reembolsos/`,
     `- Aviso de privacidad: ${base}/aviso-de-privacidad/`,

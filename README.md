@@ -28,7 +28,7 @@ horaria, términos legales).
 | Imágenes | Cloudflare R2 `latinoyp-publico` (binding `MEDIA_R2`); en local se sirven por `/media/…` |
 | Correo inmediato | **Resend** · `LatinoYP <notificaciones@tuwebeconomica.com>` · código de 6 dígitos, enlace mágico y bienvenida |
 | Recordatorio mensual | **Amazon SES v2** (`us-east-2`) · `LatinoYP <hola@latinoyp.com>` · solo el Cron del día 1 (Fase 2) |
-| Cobros | **Stripe** (**modo LIVE**): Solidario $3/$5/$10/$25 USD/mes, Destacado $29 USD/mes e Impulsos 5/$5 y 10/$10 USD (pago único, créditos por cuenta). **Todo en USD** (`adaptive_pricing` desactivado) |
+| Cobros | **Stripe** (**modo LIVE**): Solidario $5/$10/$25/$50 USD/mes, Destacado $79 USD/mes e Impulsos 5/$19 y 10/$29 USD (pago único, créditos por cuenta). **Todo en USD** (`adaptive_pricing` desactivado) |
 | Tipografía | `Figtree` (texto y titulares) + `Bricolage Grotesque` (solo la marca LatinoYP.com), autoalojadas en `public/fuentes/` (OFL) |
 | ZIPs | GeoNames (CC BY 4.0) + `tz-lookup` en script de importación; sin APIs de pago |
 
@@ -36,7 +36,7 @@ horaria, términos legales).
 
 - **Fase 0 (andamiaje, esquema D1, ZIPs, QA de marca):** completa.
 - **Fase 1 (MVP público + alta de fichas + panel del dueño + Admin MVP):** completa, **en producción** en
-  https://latinoyp.com (`astro check` 0/0/0, build limpio, **224 pruebas HTTP** en local, 28 pantallas ×
+  https://latinoyp.com (`astro check` 0/0/0, build limpio, **246 pruebas HTTP** en local, 31 pantallas ×
   7 anchos sin desbordes; Resend, R2, enlace mágico y Stripe live verificados). Incluye panel de control
   con shell propio, oportunidades, Mi cuenta con contraseña opcional, calidad de ficha, campos
   **Productos y marcas** (búsqueda FTS + bloque citable), kit para compartir con URL corta/OG/QR/historia
@@ -49,7 +49,9 @@ horaria, términos legales).
   `STRIPE_WEBHOOK_SECRET` cargados en **modo LIVE**. Cloudflare–Git despliega automáticamente desde `main`.
 - **Fase 2 (Stripe):** **completa y en modo LIVE** (Solidario, Destacado, Portal de pagos, billetera de
   Impulsos 24 h y webhook firmado/idempotente) con productos, precios, webhook y secretos reales cargados
-  en el Worker. Pendientes de Fase 2: reseñas, favoritos con cuenta y recordatorio mensual SES.
+  en el Worker. **Precios fijados el 31 dic 2026:** Solidario $5/$10/$25/$50 (sugerido $10), Destacado $79 e
+  Impulsos 5/$19 y 10/$29; los precios anteriores quedaron archivados en Stripe. Incluye el embudo
+  `/servicios/` (logo y página web). Pendientes de Fase 2: reseñas, favoritos con cuenta y recordatorio mensual SES.
 - **Fase 3 (SuperAdmin, importación, crecimiento):** pendiente. Detalle y pendientes recomendados en
   [`docs/ESTADO.md`](docs/ESTADO.md).
 
@@ -90,7 +92,7 @@ serie `555-01xx` (reservada para ficción en EE. UU.). **Nunca cargar estos dato
 | `npm run db:local` | Aplica migraciones a la D1 local |
 | `npm run zips` | Importa ZIPs a D1 local (`node scripts/importar-zips.mjs --local`; `--remote` para producción) |
 | `npm run seed:local` | Carga los datos demo en la D1 local |
-| `npm run qa` | 224 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, productos/marcas, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites, tracker del hub, accesos, demanda sin bots) |
+| `npm run qa` | 246 pruebas HTTP contra el dev server local (rutas, geo, anti-spam, alta, fotos, productos/marcas, panel, oportunidades, cuenta, contraseña, compartir, OG/QR, enlace mágico, admin, Stripe, límites, tracker del hub, accesos, demanda sin bots) |
 | `npm run qa:marca` | Guardia de marca + revisión de `dist/` (si existe) |
 | `npm run verify:prod` | Verificación de producción tras cada push: GTM, `index, follow` en páginas públicas, Stripe activo, `noindex`/sin GTM en `/entrar`, redirección de rutas privadas, cabeceras de seguridad y `/api/dev/demo` 404 |
 | `node scripts/qa-visual.mjs --capturas` | Revisión de desbordes a 320–1440 px en 21 pantallas con Chrome headless y capturas en `docs/capturas/` |
@@ -106,18 +108,20 @@ panel del dueño ni `/entrar`.
 
 | Ruta | Qué es |
 |---|---|
-| `/` | Portada: “¿Qué necesitas hoy?” + lema, buscador con ejemplo “Ej. Plomero, tacos, mecánico en Houston…”, ubicación (por defecto **En Houston, TX · Cambiar**), chips, Destacados (pagan por aparecer), cercanos y CTA de dueños |
+| `/` | Portada: “¿Qué necesitas hoy?” + lema, buscador con ejemplo “Ej. tacos, plomero…”, ubicación (por defecto **Houston, TX 77023**), chips, bloque **Negocios destacados** (tarjetas con logo o foto, «Pagan por aparecer aquí»), cercanos y CTA de dueños |
 | `/buscar` | Resultados con `q`, `zip`, `radio` (10/25/50 mi), `espanol`, `veinticuatro`, `domicilio`, `cita`, `cat`, `pagina`; orden destacados vigentes → más recientes |
-| `/categoria/[slug]` | Landings de las 5 categorías: `comida-antojitos`, `talleres-mecanica`, `construccion-handyman`, `servicios`, `tiendas` |
+| `/categoria/[slug]` | Landings de las 5 categorías (`comida-antojitos`, `talleres-mecanica`, `construccion-handyman`, `servicios`, `tiendas`) con bloque **Negocios destacados** arriba de los resultados |
 | `/categorias` | Índice de categorías con conteo |
 | `/[slug]` | Ficha pública con URL corta: contacto directo (WhatsApp con link de ficha en el mensaje, llamar, SMS, Cómo llegar), fotos con lightbox, horario, «Productos y marcas» (opcional), bloque citable «Información del negocio», JSON-LD `LocalBusiness` + `knowsAbout`, OG por negocio, barra fija móvil, guardar/compartir. |
 | `/og/[slug].png` · `/kit/[slug]/historia.png` · `/qr/[slug].svg` | Tarjeta Open Graph 1200×630, historia vertical 1080×1920 y QR descargable por negocio |
-| `/admin` · `/admin/negocios` · `/admin/moderacion` · `/admin/usuarios` · `/admin/demanda` · `/admin/cuenta` | Administración general (solo rol admin o `ADMIN_EMAILS`): pulso, negocios, moderación de reportes, usuarios, demanda y cuenta/contraseña del administrador. La cuenta admin no usa `/mi-negocio`: si cae ahí se redirige a `/admin` (y `/mi-negocio/cuenta` a `/admin/cuenta`); las APIs de dueño rechazan cuentas admin con 403 |
+| `/admin` · `/admin/negocios` · `/admin/moderacion` · `/admin/usuarios` · `/admin/demanda` · `/admin/cuenta` | Administración general (solo rol admin o `ADMIN_EMAILS`): pulso, negocios (con alta y edición propias), moderación de reportes, usuarios, demanda, **monetización** (MRR, cobros, impulsos, paquetes y solicitudes de servicios) y cuenta/contraseña del administrador. La cuenta admin no usa `/mi-negocio`: si cae ahí se redirige a `/admin` (y `/mi-negocio/cuenta` a `/admin/cuenta`); las APIs de dueño rechazan cuentas admin con 403 |
+| `/admin/negocios/nuevo` · `/admin/negocios/[id]` | Alta y edición de fichas desde administración (la ficha queda a nombre de la cuenta admin; APIs `POST /api/admin/negocios` y `POST /api/admin/negocios/actualizar`) |
 | `/crear-ficha` → `/crear-ficha/negocio` → `/crear-ficha/listo` | Alta en 3 pasos: código de 6 dígitos al correo → formulario → publicación inmediata + confirmación |
 | `/entrar` · `/entrar/enlace` | Acceso en dos pasos: primero solo el correo; si no existe, lleva a `/crear-ficha/?correo=…&nueva=1` con el correo prefiltrado; si existe, muestra las 3 opciones (enlace mágico, código de 6 dígitos o contraseña si ya se definió) sin volver a pedir el correo. Conserva `next` (también dentro del enlace del correo) y, sin `next`, manda a administradores a `/admin` y a dueños a `/mi-negocio`; con sesión activa redirige al destino que corresponde |
 | `/mi-negocio` · `/mi-negocio/oportunidades` · `/mi-negocio/nuevo` · `/mi-negocio/cuenta` · `/mi-negocio/[id]` | Panel de control con shell propio: listado horizontal con estadísticas, sello Impulsado y acciones (editar, ver ficha en URL corta, Boost funcional, pausar); oportunidades en pantalla propia; alta dentro del panel; cuenta y contraseña opcional; Boost con Solidario, Destacado e Impulsos (billetera, compra, aplicar a una o todas las fichas y portal de pagos) |
 | `/favoritos` | Guardados en `localStorage` del dispositivo |
-| `/para-negocios` · `/apoya` | Planes ($0 / Solidario desde $3 / Destacados $29) y transparencia del apoyo voluntario |
+| `/para-negocios` · `/apoya` | Planes (ficha $0 / Destacado $79 / Impulsos 5/$19 y 10/$29 / Solidario $5–$50 sugerido $10) y transparencia del apoyo voluntario |
+| `/servicios` | Embudo propio de servicios de logo y página web (logo $397, landing $897, combo $1,197, mantenimiento $29–$49/mes) con formulario `/api/servicios` |
 | `/terminos` · `/aviso-de-privacidad` · `/politica-de-reembolsos` | Legales para EE. UU. (CCPA/CPRA, CAN-SPAM, cancelaciones) |
 | `/sitemap.xml` · `/robots.txt` · `/api/salud` | SEO y salud |
 | `/api/*` | Ver tabla siguiente |
@@ -140,9 +144,11 @@ panel del dueño ni `/entrar`.
 | `POST /api/cuenta/password` | Cambia o quita solo la contraseña de la cuenta con sesión activa (PBKDF2-SHA256), sin exigir los datos personales del perfil |
 | `POST /api/salir` | Cierra sesión |
 | `POST /api/reportar` | Reporte público de una ficha (datos incorrectos, cerrado, spam, otro); anti-spam y límite por IP |
+| `POST /api/servicios` | Solicitud de cotización de `/servicios/`: valida campos, honeypot, trampa de tiempo, límite 6/h por IP hasheada, filtro de pitch, envía correo interno con Resend (`reply_to` del visitante) y guarda lead + `form_submit` en el hub |
+| `POST /api/admin/negocios` · `POST /api/admin/negocios/actualizar` | Alta y edición de fichas por administrador (gate `esAdminGeneral`, validación y bitácora); las fotos del alta admin se suben por `/api/negocios/fotos` porque la cuenta admin es la propietaria |
 | `POST /api/admin/negocio` | Admin: pausar, reactivar, retirar, destacar 30 días o quitar Destacado |
 | `POST /api/admin/moderacion` | Admin: resolver, descartar, reabrir, pausar o retirar la ficha desde un reporte |
-| `GET /api/stripe/checkout` | Inicia Checkout de Stripe en **USD**: `plan=propina&monto=300\|500\|1000\|2500`, `plan=destacado`, `plan=impulsos&pack=5\|10` (+ `negocio_id`). Crea/reutiliza cliente Stripe; sin sesión redirige a `/entrar?next=…`; `adaptive_pricing` desactivado |
+| `GET /api/stripe/checkout` | Inicia Checkout de Stripe en **USD**: `plan=propina&monto=500\|1000\|2500\|5000`, `plan=destacado`, `plan=impulsos&pack=5\|10` (+ `negocio_id`). Crea/reutiliza cliente Stripe; sin sesión redirige a `/entrar?next=…`; `adaptive_pricing` desactivado |
 | `POST /api/stripe/portal` | Abre el Portal de Clientes de Stripe (suscripciones, tarjetas, facturas) y vuelve al panel |
 | `POST /api/stripe/webhook` | Webhook firmado de Stripe (cuerpo crudo + `stripe-signature`, tolerancia 5 min, idempotencia por `evt_…`): acredita impulsos, sincroniza suscripciones, pagos, reembolsos y disputas |
 | `POST /api/impulsos/aplicar` | Aplica 1 impulso de 24 h a una ficha (`negocio_id`) o a todas las del usuario (`todos:true`), 1 crédito por ficha; extiende 24 h si ya está impulsada |
@@ -282,8 +288,8 @@ crear esas etiquetas. Al activar la medición se actualizó el aviso de privacid
 correos que obtienen rol `admin`), `SES_FROM_EMAIL`, `SES_FROM_NOMBRE`, `AWS_REGION`, `MEDIA_URL`
 (vacío: las imágenes se sirven por `/media/…`; opcional `https://media.latinoyp.com`), `PUBLIC_GTM_ID`
 (`GTM-P443GR8Z`), `PUBLIC_GA4_ID` y `PUBLIC_ADS_ID` (vacías: respaldo si algún día se quita GTM),
-`STRIPE_PRICE_SOLIDARIO_3`, `STRIPE_PRICE_SOLIDARIO_5`, `STRIPE_PRICE_SOLIDARIO_10`,
-`STRIPE_PRICE_SOLIDARIO_25`, `STRIPE_PRICE_DESTACADO`, `STRIPE_PRICE_IMPULSOS_5`,
+`STRIPE_PRICE_SOLIDARIO_5`, `STRIPE_PRICE_SOLIDARIO_10`, `STRIPE_PRICE_SOLIDARIO_25`,
+`STRIPE_PRICE_SOLIDARIO_50`, `STRIPE_PRICE_DESTACADO`, `STRIPE_PRICE_IMPULSOS_5`,
 `STRIPE_PRICE_IMPULSOS_10` (price IDs **live** en USD). En local, `.dev.vars` puede sobrescribirlos con los de prueba.
 
 ## Despliegue en Cloudflare Workers

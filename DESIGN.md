@@ -57,6 +57,13 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 - Paso 3: vista de la ficha publicada, nota, botón **«Ir a mi panel»** y, después, «De latinos para latinos en EE. UU.» → «¿Te gustó cómo quedó? Pronto recibirás nuevos clientes» → tarjeta **«Hazte Solidario»** con el texto aprobado, montos $3/$5/$10/$25, «No es obligatorio» y «Ahora no, gracias». La tarjeta nunca aparece antes de publicar.
 - Mensaje aprobado de invitación: «Estoy usando LatinoYP.com para encontrar negocios de latinos para latinos en EE. UU. Si tienes un negocio, publícalo gratis aquí: https://latinoyp.com/crear-ficha/».
 
+## Servicios (/servicios/)
+
+- **Embudo aparte del directorio:** layout propio `LandingLayout.astro` (sin cabecera ni pie públicos; conserva GTM/GA4 y el tracker del hub) con `servicios.css` sobre los tokens de `hibrido.css`: crema, espresso y magenta, Figtree + Bricolage solo en el logo. Cabecera sticky con anclas y CTA «Cotizar mi proyecto»; menú móvil colapsable de 44 px.
+- **Estructura:** hero con H1 de promesa, precio ancla (Logo $397 · Página web $897 · Combo $1,197 USD), CTA a formulario y WhatsApp, y tarjeta espresso de resumen de oferta; franja de confianza (precio fijo, 50/50, entrega en días, trato directo); problema editorial en dos columnas; tres tarjetas de precio (Logo, Página web destacada, Combo) con «incluye / no incluye» y mantenimiento opcional ($29–$49/mes); proceso numerado de 4 pasos; para quién sí/no; FAQ en `<details>`; sección oscura de contacto con formulario; pie propio con enlaces al directorio y crédito a Tu Web Económica.
+- **Sin kickers ni números decorativos:** solo se numeran los pasos del proceso (secuencia real). Copy en español `es-US`, USD, sin MXN ni «colonia».
+- **Formulario:** `#form-servicios` → `POST /api/servicios` (JSON): nombre, negocio, WhatsApp, correo, servicio, mensaje opcional, consentimiento y honeypot `empresa` oculto + sello `ts`. Validación nativa + errores del servidor en `role=status`; al recibir `ok:true` reemplaza el formulario por mensaje de éxito y dispara `form_submit`. En primer foco envía `form_start` al tracker. Los botones de cada tarjeta preseleccionan el servicio en el select.
+
 ## Panel de control del dueño
 
 - **Shell propio (`BasePanel.astro`):** sin cabecera ni pie públicos. Barra espresso con logo → `/mi-negocio`, «Oportunidades», «Ver sitio público» (`_blank`), «Cuenta» y «Salir».
@@ -76,6 +83,9 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 - **Negocios:** filtros por texto/estado/categoría; estados vacíos distintos para «aún no hay fichas» y «sin resultados con estos filtros»; filas con título, meta, sellos alineados a la izquierda, calidad, dueño y acciones (ver, pausar/reactivar, retirar, destacar 30 días).
 - **Moderación:** reportes de fichas enviados desde la ficha pública; estados pendientes/resueltos/descartados con títulos correctos; detalle del reporte en tarjeta completa (sin barra lateral); acciones de moderación.
 - **Usuarios y Demanda:** listado de cuentas con conteos en singular/plural («1 activa», «1 en total»), búsqueda y estado vacío con «Limpiar búsqueda»; demanda agregada por consulta/zona con periodo 7/30/90 y CTA de invitación.
+- **Monetización (`/admin/monetizacion`):** KPIs en panel espresso (`.pd-resumen`): MRR estimado, cobrado 30 días, impulsos vendidos e histórico, fichas activas. Debajo, cuadrícula `.ad-grid` con Suscripciones activas y Paquetes publicados (Directorio con badge Stripe / Servicios con badge Servicio, precios desde `siteConfig`) a la izquierda; Ingresos recurrentes por tipo (barras), últimas compras de impulsos, pagos recientes y solicitudes de servicios del hub a la derecha. En ≤519 px el shell admin acomoda las 6 pestañas en cuadrícula 3+3.
+- **Alta y edición de fichas desde admin:** `/admin/negocios/nuevo` y `/admin/negocios/[id]` reutilizan `FormularioNegocio` dentro de `BaseAdmin` (misma validación y subida de imágenes); «Abrir alta de negocios» apunta a la ruta admin, no a `/crear-ficha/`.
+
 ## Datos y migraciones
 
 - `0003_hibrido.sql`: etiquetas visibles de categorías (mismos slugs) + columna `negocios.cita_previa`.
@@ -87,8 +97,9 @@ Tipografía: **Figtree** (400–800) para todo; **Bricolage Grotesque** solo en 
 
 ## Stripe (Fase 2, modo LIVE)
 
-- Stripe activo con Solidario ($3/$5/$10/$25 USD/mes), Destacado ($29 USD/mes), Impulsos (5/$5 y 10/$10 USD, pago único) y Portal de Clientes. Todo en USD con `adaptive_pricing` desactivado.
-- El panel muestra billetera de impulsos, botón para aplicar 1 impulso de 24 h a la ficha o a todas las fichas, compra de paquetes y gestión de suscripciones en el portal. El listado del panel marca las fichas con sello «Impulsado».
-- Webhook firmado e idempotente (`/api/stripe/webhook`): acredita compras de impulsos una sola vez por sesión de Checkout, sincroniza suscripciones y pagos, y registra reembolsos/disputas.
-- Pendientes de Fase 2: reseñas, favoritos con cuenta y recordatorio mensual SES. Para cobros reales: sustituir price IDs y secretos de test por live.
-- Medición GA4/Ads cuando el cliente dé los IDs.
+- **Catálogo fijado el 31 dic 2026:** Solidario `$5 / $10 / $25 / $50 USD/mes` (sugerido $10), Destacado `$79 USD/mes`, Impulsos `5 por $19 USD` y `10 por $29 USD` (pago único). Los precios anteriores ($3, $29, 5/$5, 10/$10) quedaron archivados en Stripe; los price IDs live actuales viven en `wrangler.jsonc` y los de prueba en `.dev.vars`.
+- **Checkout:** `plan=propina&monto=500|1000|2500|5000`, `plan=destacado` ($79) y `plan=impulsos&pack=5|10` ($19/$29). Todo en USD con `adaptive_pricing` desactivado. El webhook valida los montos nuevos de Impulsos (1900/2900) y el respaldo de suscripciones usa $79 y $10.
+- **Panel Boost:** Solidario ($5/$10/$25/$50), Destacado $79/mes, Impulsos 5/$19 y 10/$29, Portal de Clientes y enlace a `/servicios/`.
+- **Servicios de logo y página web:** no pasan por Stripe; se cobran 50% de anticipo y 50% al entregar según la propuesta escrita y se solicitan desde `/servicios/`.
+- **Webhook firmado e idempotente** (`/api/stripe/webhook`): acredita compras de impulsos una sola vez por sesión de Checkout, sincroniza suscripciones y pagos, y registra reembolsos/disputas.
+- Pendientes de Fase 2: reseñas, favoritos con cuenta y recordatorio mensual SES. Medición GA4/Ads cuando el cliente dé los IDs.
