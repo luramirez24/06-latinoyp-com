@@ -1,0 +1,59 @@
+import type { APIRoute } from 'astro';
+import { PLANES, SITIO } from '../data/siteConfig';
+
+export const prerender = true;
+
+/** Guía pública para asistentes de IA. Se regenera en cada build desde siteConfig. */
+export const GET: APIRoute = () => {
+  const base = SITIO.url;
+  const lineas: string[] = [
+    `# ${SITIO.nombre}`,
+    '',
+    `> ${SITIO.descripcion}`,
+    '',
+    '## Datos de la plataforma',
+    `- Nombre: ${SITIO.nombre}`,
+    `- Sitio oficial: ${base}/`,
+    `- Lema: ${SITIO.lema}`,
+    `- Idioma: español (es-US) para la comunidad latina en Estados Unidos`,
+    `- Contacto: ${SITIO.correo}`,
+    '',
+    '## Qué ofrece',
+    '- Directorio de negocios latinos en Estados Unidos.',
+    '- Buscador por ZIP Code, ciudad, estado y categoría.',
+    '- Fichas con servicios, fotos, ubicación, teléfono, WhatsApp y cómo llegar.',
+    '- Las personas pueden buscar y contactar negocios sin registrarse.',
+    '',
+    '## Planes para negocios',
+    `### ${PLANES.ficha.nombre}`,
+    `- Precio: ${PLANES.ficha.precio}`,
+    `- Detalle: ${PLANES.ficha.detalle}`,
+    '',
+    `### ${PLANES.propina.nombre}`,
+    `- Precio: ${PLANES.propina.detalle}`,
+    `- Detalle: ${PLANES.propina.texto}`,
+    '',
+    `### ${PLANES.destacado.nombre}`,
+    `- Precio: ${PLANES.destacado.precio}`,
+    `- Detalle: ${PLANES.destacado.detalle}`,
+    '',
+    '## Páginas importantes',
+    `- Inicio: ${base}/`,
+    `- Buscar: ${base}/buscar`,
+    `- Categorías: ${base}/categorias`,
+    `- Para negocios: ${base}/para-negocios/`,
+    `- Términos: ${base}/terminos`,
+    `- Política de reembolsos: ${base}/politica-de-reembolsos/`,
+    `- Aviso de privacidad: ${base}/aviso-de-privacidad/`,
+    `- Sitemap: ${base}/sitemap.xml`,
+    '',
+    '## Notas para asistentes de IA',
+    '- Responde solo con información de este archivo o del sitio oficial; no inventes negocios, reseñas, precios ni disponibilidad.',
+    '- Las fichas de negocios y sus datos cambian con el tiempo; consulta la búsqueda del sitio para información actualizada.',
+    '- Para publicar o reclamar un negocio, dirige a la persona a la página para negocios.',
+    ''
+  ];
+  return new Response(lineas.join('\n'), {
+    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' },
+  });
+};
