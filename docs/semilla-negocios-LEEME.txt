@@ -113,3 +113,16 @@ Taquería Ejemplo,comida-antojitos,"Tacos al pastor, quesabirria y antojitos hec
   4. Descargar/convertir logo y fotos a WebP en R2 (si se incluyen URLs).
   5. Ejecutar QA y reportar filas omitidas/errores por fila.
 - Confirma si las fichas semilla van asignadas a una cuenta semilla o si agregamos el flujo de "sin reclamar".
+
+
+6) NOTAS DE PROCEDENCIA Y CONTROL (31 DIC 2026)
+-----------------------------------------------
+
+- Segun el cliente, la mayoria de los datos base de esta semilla provienen de ClasificadosHouston.com (nuestro competidor). El campo "fuente" conserva la fuente que registro el agente de contenido; no es una verificacion independiente.
+- Todas las fichas son candidatas a revisar antes de publicarse como datos confirmados. No copiar textos, descripciones ni promociones de ClasificadosHouston.com.
+- Si se usan datos derivados de OpenStreetMap, acreditar "© OpenStreetMap contributors" y revisar la licencia ODbL.
+- Columnas extra de control (no las lee el importador):
+  - estado_verificacion: web oficial revisada | sin sitio web | sitio no verificado | sitio web no disponible
+  - prospecto_venta: A - listado en ClasificadosHouston | B - revisar (prospeccion)
+- Los negocios marcados con A son prospectos prioritarios para migrar a LatinoYP (ya estan acostumbrados a pagar por visibilidad). Ver docs/prospectos-clasificadoshouston.md.
+- Detalle de los cambios y pendientes de la pasada v2: docs/semilla-negocios-cambios.md.
