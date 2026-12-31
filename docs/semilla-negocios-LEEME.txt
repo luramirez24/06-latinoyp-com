@@ -1,0 +1,115 @@
+PLANTILLA DE SEMILLA · LatinoYP.com
+====================================
+
+Archivo para llenar: docs/semilla-negocios.csv
+Formato: CSV UTF-8, una fila por negocio, con la primera fila de encabezados.
+Puedes agregar columnas extra para tu control (ID interno, fuente, notas); el importador solo leerá las columnas de esta lista.
+
+1) COLUMNAS OBLIGATORIAS PARA PUBLICAR
+--------------------------------------
+
+- nombre
+  Nombre comercial del negocio. 2 a 90 caracteres. Sin enlaces.
+
+- categoria_id
+  Debe ser exactamente uno de estos 5 valores:
+    comida-antojitos       = Restaurante / comida
+    talleres-mecanica      = Taller / Autos
+    construccion-handyman  = Construcción / Handyman
+    servicios              = Servicios
+    tiendas                = Tiendas
+
+- descripcion
+  Descripción corta: 40 a 280 caracteres, en una sola línea, sin URLs ni enlaces.
+  Ej.: "Tacos al pastor, quesabirria y antojitos hechos al momento. Servimos desayunos, comidas y cenas todos los días."
+  Si tu fuente no la trae, déjala vacía y dime: el importador puede generar una base con nombre/categoría/ciudad, pero es mejor que la revises.
+
+- telefono
+  Teléfono de EE. UU. de 10 dígitos (se puede escribir 7135550199 o (713) 555-0199).
+  Es el contacto principal de la ficha. No uses teléfonos de México.
+
+- zip
+  ZIP Code de EE. UU. de 5 dígitos. Debe existir en el catálogo de 40,977 ZIP.
+  La ciudad, estado, latitud, longitud y zona horaria se calculan automáticamente desde el ZIP; no hace falta incluirlas.
+  Todos los negocios deben estar en EE. UU.
+
+
+2) COLUMNAS OPCIONALES RECOMENDADAS
+-----------------------------------
+
+- whatsapp
+  Número de WhatsApp de EE. UU. de 10 dígitos. Si está vacío, se usa el mismo que telefono.
+
+- correo_publico
+  Correo público del negocio (se muestra en la ficha). Ej.: contacto@minegocio.com
+
+- sitio_web
+  Dominio o URL. Ej.: minegocio.com o https://minegocio.com
+
+- facebook / instagram
+  Enlace completo o usuario. Ej.: @minegocio o facebook.com/minegocio
+
+- direccion
+  Calle y número (sin ciudad, estado ni ZIP). Ej.: 4520 S Avalon Blvd. Máx. 130 caracteres.
+
+- precio_desde
+  Número entero en dólares de EE. UU. (USD), sin $ ni comas. Ej.: 12. Déjalo vacío si no aplica.
+
+- a_domicilio / cita_previa / abierto_24h
+  Escribe 1 si aplica o 0 si no. Déjalo vacío si no aplica (se toma como 0).
+
+- horario_lun, horario_mar, horario_mie, horario_jue, horario_vie, horario_sab, horario_dom
+  Formato de 24 horas: HH:MM-HH:MM. Ej.: 09:00-18:00.
+  Déjalo vacío si ese día está cerrado o no se conoce.
+  Un solo horario por día (no turnos partidos). Si abierto_24h=1, los horarios se ignoran.
+
+- sobre
+  Texto "Quiénes somos": hasta 1200 caracteres, sin URLs. Historia, especialidades, formas de pago, estacionamiento, etc.
+
+- productos
+  Lista de productos o marcas separados con el carácter | (pipe), máximo 25 términos de 2 a 40 caracteres cada uno, sin URLs ni duplicados.
+  Ej.: insulina|glucómetro|vitaminas|Truper
+  Sirve para búsquedas específicas y para el bloque "Información del negocio". Ideal para farmacias, ferreterías y tiendas.
+
+- logo_url
+  URL pública del logo (o nombre de archivo si lo entregas en una carpeta). Opcional; se convierte a WebP y se sube a R2.
+
+- fotos_urls
+  Hasta 4 URLs de fotos separadas con | (o nombres de archivo de una carpeta). Opcional; solo imágenes propias o con permiso de uso.
+  Si no hay fotos, la ficha se publica igual.
+
+- propietario_correo / propietario_nombre
+  Opcionales. Úsalos solo si ya tienes el correo del dueño para asociar la ficha a su cuenta.
+  Si van vacíos, hay que decidir si las fichas semilla se asignan a una cuenta semilla de la agencia o si se agrega un estado "sin reclamar" con enlace de reclamo (hoy el sistema exige propietario_id y no tiene flujo de reclamo).
+
+
+3) REGLAS DE CAPTURA
+--------------------
+
+- Una fila por negocio; no dejes filas vacías.
+- Si un texto lleva coma, comillas o salto de línea, enciérralo entre comillas dobles y duplica las comillas internas.
+- Para listas (productos, fotos) usa | como separador, nunca comas.
+- No pegues enlaces en nombre, descripcion, sobre ni productos.
+- No inventes teléfonos, correos ni direcciones: solo datos verificables del negocio.
+- No importes planes, destacados, reseñas ni contraseñas; eso lo maneja el sistema después.
+- El archivo debe guardarse como CSV UTF-8 (en Excel: "CSV UTF-8 (delimitado por comas)").
+
+
+4) EJEMPLO DE FILA (datos ficticios, no importar)
+-------------------------------------------------
+
+nombre,categoria_id,descripcion,telefono,whatsapp,correo_publico,sitio_web,facebook,instagram,direccion,zip,precio_desde,a_domicilio,cita_previa,abierto_24h,horario_lun,horario_mar,horario_mie,horario_jue,horario_vie,horario_sab,horario_dom,sobre,productos,logo_url,fotos_urls,propietario_correo,propietario_nombre
+Taquería Ejemplo,comida-antojitos,"Tacos al pastor, quesabirria y antojitos hechos al momento en el sur de Los Ángeles.",2135550142,,contacto@taqueriaejemplo.com,taqueriaejemplo.com,,@taqueriaejemplo,4520 S Avalon Blvd,90011,12,1,0,0,09:00-22:00,09:00-22:00,09:00-22:00,09:00-22:00,09:00-22:00,09:00-22:00,09:00-22:00,"Somos una taquería familiar. Aceptamos efectivo y tarjeta.",tacos al pastor|quesabirria|antojitos|tortas,,,,
+
+
+5) PENDIENTE ANTES DE IMPORTAR
+------------------------------
+
+- Aún no existe un script de importación de semilla en el repo; este CSV es el contrato de datos.
+- Cuando devuelvas el CSV lleno, el importador deberá:
+  1. Validar campos y ZIP contra la tabla zips.
+  2. Resolver/decidir el propietario de cada ficha semilla.
+  3. Generar slug único, insertar en negocios y actualizar FTS.
+  4. Descargar/convertir logo y fotos a WebP en R2 (si se incluyen URLs).
+  5. Ejecutar QA y reportar filas omitidas/errores por fila.
+- Confirma si las fichas semilla van asignadas a una cuenta semilla o si agregamos el flujo de "sin reclamar".
